@@ -9,73 +9,170 @@
 </head>
 <body class="antialiased">
 
+  <!-- Navbar -->
   <nav class="navbar">
     <div class="navbar-inner">
       <a href="/" class="logo">
         <div class="logo-icon">IOT</div>
         <span>IoT Smart Home Co.</span>
       </a>
+
       <div class="nav-links hidden md:flex">
         <a href="/" class="nav-link">Home</a>
-        <a href="/products.html" class="nav-link">Products</a>
-        <a href="/about.html" class="nav-link">About</a>
+        <a href="/services.html" class="nav-link">Services</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link">Team</a>
+        <a href="/company.html" class="nav-link">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
         <a href="/contact.html" class="nav-link active">Contact</a>
       </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" id="ctLoginBtn">Login</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
     </div>
   </nav>
 
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Contact Us</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Have a question or need a custom IoT solution? We'd love to hear from you.</p>
+  </section>
+
+  <!-- Contact Content -->
   <section class="section">
-    <div class="section-header text-center" style="max-width:700px; margin:0 auto 3rem;">
-      <h2>Contact Us</h2>
-      <p>Have a question or need a custom IoT solution? We'd love to hear from you.</p>
-    </div>
+    <div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+      
+      <!-- Contact Form -->
+      <div class="auth-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 1.5rem;">Send us a message</h2>
+        
+        <div id="contactMsg" class="alert alert-success hidden" style="margin-bottom: 1rem;"></div>
+        <div id="contactErr" class="alert alert-error hidden" style="margin-bottom: 1rem;"></div>
 
-    <div style="max-width:700px; margin:0 auto;">
-      <form class="auth-card" id="contactForm" style="max-width:600px;">
-        <h2 style="font-size:1.5rem; font-weight:700; color:var(--primary); text-align:center; margin-bottom:1.5rem;">Send us a message</h2>
-        <div class="form-group">
-          <label>Name</label>
-          <input type="text" name="name" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" name="email" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label>Subject</label>
-          <input type="text" name="subject" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label>Message</label>
-          <textarea name="message" class="form-control" rows="4" required></textarea>
-        </div>
-        <button type="submit" class="btn-block w-full mt-4">Send Message</button>
-      </form>
+        <form id="contactForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" name="phone" class="form-control" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label>Company</label>
+            <input type="text" name="company" class="form-control" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label>Service Interest</label>
+            <select name="service_interest" class="form-control">
+              <option value="">Select a service</option>
+              <option value="smart-home-implementation">Smart Home Implementation</option>
+              <option value="iot-consulting">IoT Consulting</option>
+              <option value="custom-development">Custom IoT Development</option>
+              <option value="maintenance-support">Maintenance &amp; Support</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea name="message" class="form-control" rows="4" required placeholder="Tell us about your project..."></textarea>
+          </div>
+          <button type="submit" class="btn-block w-full mt-4" id="submitBtn">Send Message</button>
+        </form>
+      </div>
 
-      <div style="margin-top:2rem; display:flex; gap:2rem; justify-content:center;">
-        <div class="feature-card" style="text-align:center; padding:1.5rem; flex:1; max-width:250px;">
-          <div style="font-size:2rem; margin-bottom:0.5rem;">&#9993;</div>
-          <div style="font-weight:600; color:var(--primary);">Email</div>
-          <div style="color:var(--text-muted); font-size:0.9rem;">support@iotsmarthome.example</div>
+      <!-- Contact Info -->
+      <div class="feature-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 1.5rem;">Get in Touch</h2>
+        
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#9993;</div>
+          <div style="font-weight: 600; color: var(--primary);">Email</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">support@iotsmarthome.example</div>
         </div>
-        <div class="feature-card" style="text-align:center; padding:1.5rem; flex:1; max-width:250px;">
-          <div style="font-size:2rem; margin-bottom:0.5rem;">&#9742;</div>
-          <div style="font-weight:600; color:var(--primary);">Phone</div>
-          <div style="color:var(--text-muted); font-size:0.9rem;">+1 (555) 010-2030</div>
+
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#9742;</div>
+          <div style="font-weight: 600; color: var(--primary);">Phone</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">+1 (555) 010-2030</div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128199;</div>
+          <div style="font-weight: 600; color: var(--primary);">Office Hours</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">Mon - Fri: 9:00 AM - 6:00 PM</div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 1rem;">Follow Us</h3>
+          <div style="display: flex; gap: 1rem;">
+            <a href="#" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: #f1f5f9; color: var(--primary); border-radius: 8px; font-size: 1.25rem;">&#129491;</a>
+            <a href="#" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: #f1f5f9; color: var(--primary); border-radius: 8px; font-size: 1.25rem;">&#128278;</a>
+            <a href="#" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: #f1f5f9; color: var(--primary); border-radius: 8px; font-size: 1.25rem;">&#128279;</a>
+          </div>
         </div>
       </div>
+
     </div>
   </section>
 
+  <!-- Footer -->
   <footer>
-    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co.</div>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
   </footer>
 
+  <script src="/static/js/api.js"></script>
   <script>
-    document.getElementById("contactForm").addEventListener("submit", (e) => {
+    const loginBtn = document.getElementById("ctLoginBtn");
+    if (loginBtn) {
+      const token = localStorage.getItem("iot_auth_token");
+      if (token) {
+        loginBtn.textContent = "Client Portal";
+        loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "/login.html"; };
+      }
+    }
+
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      alert("Thank you! Your message has been sent (demo).");
-      e.target.reset();
+      const msg = document.getElementById("contactMsg");
+      const err = document.getElementById("contactErr");
+      const btn = document.getElementById("submitBtn");
+      msg.classList.add("hidden");
+      err.classList.add("hidden");
+
+      const formData = {
+        name: e.target.name.value.trim(),
+        email: e.target.email.value.trim(),
+        phone: e.target.phone.value.trim(),
+        company: e.target.company.value.trim(),
+        service_interest: e.target.service_interest.value,
+        message: e.target.message.value.trim(),
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      try {
+        await api.post("/api/inquiries", formData);
+        msg.textContent = "Thank you! Your message has been sent. We'll get back to you soon.";
+        msg.classList.remove("hidden");
+        e.target.reset();
+      } catch (errObj) {
+        err.textContent = errObj.message || "Failed to send message. Please try again.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Message";
+      }
     });
   </script>
 </body>

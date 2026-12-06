@@ -3,95 +3,176 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Products | IoT Smart Home Co.</title>
+  <title>Technology Partners | IoT Smart Home Co.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body class="antialiased">
 
+  <!-- Navbar -->
   <nav class="navbar">
     <div class="navbar-inner">
       <a href="/" class="logo">
         <div class="logo-icon">IOT</div>
         <span>IoT Smart Home Co.</span>
       </a>
+
       <div class="nav-links hidden md:flex">
         <a href="/" class="nav-link">Home</a>
-        <a href="/products.html" class="nav-link active">Products</a>
-        <a href="/about.html" class="nav-link">About</a>
+        <a href="/services.html" class="nav-link">Services</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link">Team</a>
+        <a href="/company.html" class="nav-link">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
         <a href="/contact.html" class="nav-link">Contact</a>
       </div>
+
       <div class="flex items-center gap-3">
-        <button class="nav-btn" id="storeLoginBtn">Login</button>
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" id="tpLoginBtn">Login</button>
       </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
     </div>
   </nav>
 
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Technology Partners</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">We work with leading IoT brands to deliver reliable, interoperable smart solutions.</p>
+  </section>
+
+  <!-- Categories -->
   <section class="section">
-    <div class="section-header text-center">
-      <h2>Our Products</h2>
-      <p>Browse our catalog of smart home devices.</p>
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Solution Categories</h2>
+      <p style="color: var(--text-muted);">The types of systems we design and implement.</p>
     </div>
-    <div class="products-grid" id="storeGrid">
-      <div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Loading products...</div>
+
+    <div class="category-grid" id="categoryGrid">
+      <!-- Categories injected by JS from devices API -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading categories...</div>
     </div>
   </section>
 
+  <!-- Brands We Work With -->
+  <section class="section" style="background: #fff;">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Brands We Trust</h2>
+      <p style="color: var(--text-muted);">Partnering with industry-leading manufacturers.</p>
+    </div>
+    <div class="brand-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; max-width: 900px; margin: 0 auto;">
+      <div class="feature-card" style="text-align: center; padding: 1.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">&#128165;</div>
+        <div style="font-weight: 600; color: var(--primary);">Philips Hue</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Smart Lighting</div>
+      </div>
+      <div class="feature-card" style="text-align: center; padding: 1.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">&#127906;</div>
+        <div style="font-weight: 600; color: var(--primary);">Nest</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Climate Control</div>
+      </div>
+      <div class="feature-card" style="text-align: center; padding: 1.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">&#128274;</div>
+        <div style="font-weight: 600; color: var(--primary);">August</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Smart Locks</div>
+      </div>
+      <div class="feature-card" style="text-align: center; padding: 1.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">&#128269;</div>
+        <div style="font-weight: 600; color: var(--primary);">Arlo</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Security Cameras</div>
+      </div>
+      <div class="feature-card" style="text-align: center; padding: 1.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">&#128187;</div>
+        <div style="font-weight: 600; color: var(--primary);">TP-Link Kasa</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Smart Plugs</div>
+      </div>
+      <div class="feature-card" style="text-align: center; padding: 1.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">&#128187;</div>
+        <div style="font-weight: 600; color: var(--primary);">Amazon Echo</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Voice Hubs</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Need help choosing?</h2>
+    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Our consultants can help you select the right technology for your needs.</p>
+    <a href="/contact.html" class="btn-primary">Request a Consultation</a>
+  </section>
+
+  <!-- Footer -->
   <footer>
     <div class="footer-grid">
       <div class="footer-col">
         <h4>IoT Smart Home Co.</h4>
-        <p style="color:#94a3b8; font-size:0.9rem;">Smart Living, Simplified.</p>
+        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified.</p>
       </div>
       <div class="footer-col">
-        <h4>Shop</h4>
+        <h4>Services</h4>
         <ul>
-          <li><a href="/dashboard.html">Customer Dashboard</a></li>
-          <li><a href="/login.html">Login</a></li>
-          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/services.html">Smart Home Implementation</a></li>
+          <li><a href="/services.html">IoT Consulting</a></li>
+          <li><a href="/services.html">Custom Development</a></li>
+          <li><a href="/services.html">Maintenance &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/company.html">About Us</a></li>
+          <li><a href="/team.html">Our Team</a></li>
+          <li><a href="/case-studies.html">Case Studies</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="/support.html">Support Portal</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+          <li><a href="/login.html">Client Login</a></li>
         </ul>
       </div>
     </div>
-    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co.</div>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
   </footer>
-
-  <script>
-    window.logout = function() {
-      localStorage.removeItem("iot_auth_token");
-      window.location.href = "/login.html";
-    };
-    const btn = document.getElementById("storeLoginBtn");
-    if (localStorage.getItem("iot_auth_token")) {
-      btn.textContent = "Dashboard";
-      btn.onclick = () => { window.location.href = "/dashboard.html"; };
-    } else {
-      btn.onclick = () => { window.location.href = "/login.html"; };
-    }
-  </script>
 
   <script src="/static/js/api.js"></script>
   <script>
-    async function loadProducts() {
-      try {
-        const data = await api.get("/devices");
-        const grid = document.getElementById("storeGrid");
-        grid.innerHTML = data.devices.map(d => `
-          <div class="product-card">
-            <div class="product-image">&#128187;</div>
-            <div class="product-info">
-              <h3>${d.name}</h3>
-              <div class="product-meta">${d.category} &#8226; ${d.brand || ''} ${d.model || ''}</div>
-              <div class="product-price">$${parseFloat(d.price || 0).toFixed(2)}</div>
-              <span class="product-status status-${d.status==='online'?'online':'offline'}">${d.status}</span>
-              ${d.description ? `<p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.75rem;">${d.description}</p>` : ''}
-            </div>
-          </div>
-        `).join("");
-      } catch (e) {
-        document.getElementById("storeGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load products.</div>';
+    const loginBtn = document.getElementById("tpLoginBtn");
+    if (loginBtn) {
+      const token = localStorage.getItem("iot_auth_token");
+      if (token) {
+        loginBtn.textContent = "Client Portal";
+        loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "/login.html"; };
       }
     }
-    loadProducts();
+
+    async function loadCategories() {
+      try {
+        const data = await api.get("/devices");
+        const categories = [...new Set(data.devices.map(d => d.category))];
+        const grid = document.getElementById("categoryGrid");
+        grid.innerHTML = categories.map(cat => {
+          const count = data.devices.filter(d => d.category === cat).length;
+          return `
+            <div class="feature-card">
+              <div class="feature-icon" style="font-size: 2rem;">&#128187;</div>
+              <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${cat.charAt(0).toUpperCase() + cat.slice(1)}</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem;">${count} device types we work with</p>
+              <a href="/services.html" style="font-size: 0.85rem; color: var(--accent); font-weight: 600; text-decoration: none;">Learn more &#8594;</a>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        document.getElementById("categoryGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load categories.</div>';
+      }
+    }
+    loadCategories();
   </script>
 </body>
 </html>

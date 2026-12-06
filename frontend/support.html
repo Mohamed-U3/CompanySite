@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/services.html" class="nav-link">Services</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link">Team</a>
+        <a href="/company.html" class="nav-link">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
+        <a href="/contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" id="spLoginBtn">Login</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Support Center</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">We're here to help you get the most from your IoT system.</p>
+  </section>
+
+  <!-- Support Options -->
+  <section class="section">
+    <div style="max-width: 900px; margin: 0 auto;">
+      <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+        <h2 style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">How Can We Help?</h2>
+      </div>
+
+      <div class="support-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+        <div class="feature-card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#9993;</div>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Email Support</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Have a question or need technical assistance? Email our support team and we'll respond within 24 hours.</p>
+          <div style="margin-top: 1rem;">
+            <a href="mailto:support@iotsmarthome.example" style="color: var(--accent); font-weight: 600; text-decoration: none;">support@iotsmarthome.example</a>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#9742;</div>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Phone Support</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Prefer to speak with someone directly? Call our support line during business hours.</p>
+          <div style="margin-top: 1rem;">
+            <a href="tel:+15550102030" style="color: var(--accent); font-weight: 600; text-decoration: none;">+1 (555) 010-2030</a>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#128200;</div>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Client Dashboard</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Log in to your client portal to monitor devices, view service history, and request support.</p>
+          <div style="margin-top: 1rem;">
+            <a href="/dashboard.html" style="color: var(--accent); font-weight: 600; text-decoration: none;">Go to Dashboard &#8594;</a>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#128214;</div>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Request Service</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Need maintenance, repair, or an upgrade? Submit a service request and we'll get back to you.</p>
+          <div style="margin-top: 1rem;">
+            <a href="/contact.html" style="color: var(--accent); font-weight: 600; text-decoration: none;">Submit Request &#8594;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Frequently Asked Questions</h2>
+    </div>
+    <div style="max-width: 700px; margin: 0 auto;">
+      <div class="faq-item" style="border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          How do I reset my smart device? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          Most devices can be reset by holding the reset button for 10 seconds. Refer to your device manual or contact us for specific instructions.
+        </div>
+      </div>
+      <div class="faq-item" style="border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          Do you offer installation services? &#9660;
+        </button>
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          Do you offer installation services? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          Yes, we provide full installation and integration services for all our IoT solutions. Contact us to schedule an installation.
+        </div>
+      </div>
+      <div class="faq-item" style="border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          What areas do you serve? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          We serve the greater metropolitan area and surrounding regions. Remote consulting is available nationwide.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>IoT Smart Home Co.</h4>
+        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="/services.html">Smart Home Implementation</a></li>
+          <li><a href="/services.html">IoT Consulting</a></li>
+          <li><a href="/services.html">Custom Development</a></li>
+          <li><a href="/services.html">Maintenance &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/company.html">About Us</a></li>
+          <li><a href="/team.html">Our Team</a></li>
+          <li><a href="/case-studies.html">Case Studies</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="/support.html">Support Portal</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+          <li><a href="/login.html">Client Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const loginBtn = document.getElementById("spLoginBtn");
+    if (loginBtn) {
+      const token = localStorage.getItem("iot_auth_token");
+      if (token) {
+        loginBtn.textContent = "Client Portal";
+        loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "/login.html"; };
+      }
+    }
+
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      const isOpen = answer.style.display === 'block';
+      // Close all
+      document.querySelectorAll('.faq-answer').forEach(a => a.style.display = 'none');
+      document.querySelectorAll('.faq-question').forEach(q => {
+        q.textContent = q.textContent.replace(' &#9662;', ' &#9660;');
+      });
+      if (!isOpen) {
+        answer.style.display = 'block';
+        btn.textContent = btn.textContent.replace(' &#9660;', ' &#9662;');
+      }
+    }
+  </script>
+</body>
+</html>

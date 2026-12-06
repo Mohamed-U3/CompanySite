@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Team | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/services.html" class="nav-link">Services</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link active">Team</a>
+        <a href="/company.html" class="nav-link">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
+        <a href="/contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" id="tmLoginBtn">Login</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Meet Our Team</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Certified IoT engineers, implementation specialists, and smart home experts.</p>
+  </section>
+
+  <!-- Team Grid -->
+  <section class="section">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Experts You Can Trust</h2>
+      <p style="color: var(--text-muted);">Our team brings decades of combined experience in IoT, embedded systems, and smart building technology.</p>
+    </div>
+
+    <div class="team-grid" id="teamGrid">
+      <!-- Team injected by JS -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading team...</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Work with our experts</h2>
+    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Schedule a consultation with our IoT specialists.</p>
+    <a href="/contact.html" class="btn-primary">Request a Consultation</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>IoT Smart Home Co.</h4>
+        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="/services.html">Smart Home Implementation</a></li>
+          <li><a href="/services.html">IoT Consulting</a></li>
+          <li><a href="/services.html">Custom Development</a></li>
+          <li><a href="/services.html">Maintenance &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/company.html">About Us</a></li>
+          <li><a href="/team.html">Our Team</a></li>
+          <li><a href="/case-studies.html">Case Studies</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="/support.html">Support Portal</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+          <li><a href="/login.html">Client Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const loginBtn = document.getElementById("tmLoginBtn");
+    if (loginBtn) {
+      const token = localStorage.getItem("iot_auth_token");
+      if (token) {
+        loginBtn.textContent = "Client Portal";
+        loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "/login.html"; };
+      }
+    }
+
+    async function loadTeam() {
+      try {
+        const data = await api.get("/team");
+        const grid = document.getElementById("teamGrid");
+        grid.innerHTML = data.team.map(t => `
+          <div class="feature-card team-card" style="text-align: center;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: #f1f5f9; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--text-muted);">
+              👤
+            </div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">${t.name}</h3>
+            <div style="font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-bottom: 0.5rem;">${t.role}</div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">${t.bio}</div>
+            <div style="display: flex; gap: 0.75rem; justify-content: center; font-size: 0.85rem; color: var(--text-muted);">
+              ${t.email ? `<span>&#9993; ${t.email}</span>` : ''}
+              ${t.phone ? `<span>&#9742; ${t.phone}</span>` : ''}
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        document.getElementById("teamGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load team.</div>';
+      }
+    }
+    loadTeam();
+  </script>
+</body>
+</html>

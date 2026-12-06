@@ -684,3 +684,38 @@ footer {
   .sidebar { display: none; }
   .stats-grid { grid-template-columns: 1fr; }
 }
+
+/* ===== Company Pages ===== */
+.services-grid, .case-grid, .team-grid, .category-grid, .testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.service-card, .case-card, .team-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.case-card .product-image {
+  height: 180px;
+  background: #f1f5f9;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+}
+
+.blog-card .product-image {
+  height: 180px;
+  background: #f1f5f9;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+}
+
+.process-steps {
+  padding-left: 2rem;
+  border-left: 2px solid var(--accent);
+}
+
+.faq-answer {
+  transition: all 0.3s ease;
+}

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/services.html" class="nav-link active">Services</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link">Team</a>
+        <a href="/company.html" class="nav-link">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
+        <a href="/contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" id="svcLoginBtn">Login</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Our Services</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Professional IoT implementation, consulting, and development for homes and businesses.</p>
+  </section>
+
+  <!-- Services Grid -->
+  <section class="section" style="padding-top: 2rem;">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">What We Offer</h2>
+      <p style="color: var(--text-muted);">End-to-end IoT solutions from strategy to deployment and support.</p>
+    </div>
+
+    <div class="services-grid" id="servicesGrid">
+      <!-- Services injected by JS -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading services...</div>
+    </div>
+  </section>
+
+  <!-- Service Process -->
+  <section class="section" style="background: #fff;">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Our Process</h2>
+      <p style="color: var(--text-muted);">From first conversation to ongoing support, we're with you every step.</p>
+    </div>
+
+    <div style="max-width: 900px; margin: 0 auto;">
+      <div class="process-steps" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+          <div style="flex-shrink: 0; width: 40px; height: 40px; background: var(--accent); color: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">1</div>
+          <div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Discovery &amp; Consultation</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">We assess your needs, evaluate your space, and define the right IoT solution for your goals.</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+          <div style="flex-shrink: 0; width: 40px; height: 40px; background: var(--accent); color: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">2</div>
+          <div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Design &amp; Planning</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">We create a custom architecture, select hardware, and plan the implementation timeline.</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+          <div style="flex-shrink: 0; width: 40px; height: 40px; background: var(--accent); color: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">3</div>
+          <div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Installation &amp; Integration</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Our certified technicians install and integrate all devices into a unified system.</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+          <div style="flex-shrink: 0; width: 40px; height: 40px; background: var(--accent); color: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">4</div>
+          <div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Training &amp; Support</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">We train your team and provide ongoing monitoring, updates, and support.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Ready to build your smart solution?</h2>
+    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Schedule a free consultation with our IoT experts.</p>
+    <a href="/contact.html" class="btn-primary">Request a Quote</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>IoT Smart Home Co.</h4>
+        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="/services.html">Smart Home Implementation</a></li>
+          <li><a href="/services.html">IoT Consulting</a></li>
+          <li><a href="/services.html">Custom Development</a></li>
+          <li><a href="/services.html">Maintenance &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/company.html">About Us</a></li>
+          <li><a href="/team.html">Our Team</a></li>
+          <li><a href="/case-studies.html">Case Studies</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="/support.html">Support Portal</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+          <li><a href="/login.html">Client Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    // Login button state
+    const loginBtn = document.getElementById("svcLoginBtn");
+    if (loginBtn) {
+      const token = localStorage.getItem("iot_auth_token");
+      if (token) {
+        loginBtn.textContent = "Client Portal";
+        loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "/login.html"; };
+      }
+    }
+
+    // Load services
+    async function loadServices() {
+      try {
+        const data = await api.get("/services");
+        const grid = document.getElementById("servicesGrid");
+        grid.innerHTML = data.services.map(s => {
+          const features = s.features ? JSON.parse(s.features) : [];
+          return `
+            <div class="feature-card service-card">
+              <div class="feature-icon" style="font-size: 2rem;">${s.icon || '🔧'}</div>
+              <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${s.title}</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">${s.subtitle || ''}</p>
+              <div style="margin-bottom: 1rem;">
+                ${features.map(f => `<div style="display:flex; align-items:start; gap:0.5rem; font-size:0.85rem; color:var(--text-muted); margin-bottom:0.25rem;"><span style="color:var(--accent);">&#10003;</span> ${f}</div>`).join('')}
+              </div>
+              <div style="font-size:0.85rem; color:var(--text-muted); text-transform:uppercase; font-weight:600;">${s.category}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        document.getElementById("servicesGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load services.</div>';
+      }
+    }
+    loadServices();
+  </script>
+</body>
+</html>

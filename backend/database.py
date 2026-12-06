@@ -149,6 +149,34 @@ def init_database():
         ("devices:create", "Add new devices", "devices", "create"),
         ("devices:update", "Edit device details", "devices", "update"),
         ("devices:delete", "Delete devices", "devices", "delete"),
+        # Services
+        ("services:read", "View service list", "services", "read"),
+        ("services:create", "Create new services", "services", "create"),
+        ("services:update", "Edit service details", "services", "update"),
+        ("services:delete", "Delete services", "services", "delete"),
+        # Inquiries
+        ("inquiries:read", "View inquiry list", "inquiries", "read"),
+        ("inquiries:update", "Update inquiry status", "inquiries", "update"),
+        # Testimonials
+        ("testimonials:read", "View testimonials", "testimonials", "read"),
+        ("testimonials:create", "Create testimonials", "testimonials", "create"),
+        ("testimonials:update", "Edit testimonials", "testimonials", "update"),
+        ("testimonials:delete", "Delete testimonials", "testimonials", "delete"),
+        # Team
+        ("team:read", "View team members", "team", "read"),
+        ("team:create", "Create team members", "team", "create"),
+        ("team:update", "Edit team members", "team", "update"),
+        ("team:delete", "Delete team members", "team", "delete"),
+        # Case Studies
+        ("case_studies:read", "View case studies", "case_studies", "read"),
+        ("case_studies:create", "Create case studies", "case_studies", "create"),
+        ("case_studies:update", "Edit case studies", "case_studies", "update"),
+        ("case_studies:delete", "Delete case studies", "case_studies", "delete"),
+        # Blog
+        ("blog:read", "View blog posts", "blog", "read"),
+        ("blog:create", "Create blog posts", "blog", "create"),
+        ("blog:update", "Edit blog posts", "blog", "update"),
+        ("blog:delete", "Delete blog posts", "blog", "delete"),
         # Dashboard
         ("dashboard:read", "View dashboard statistics", "dashboard", "read"),
         # System
@@ -169,12 +197,24 @@ def init_database():
         "admin": [
             "users:create", "users:read", "users:update", "users:delete", "users:manage_roles",
             "devices:read", "devices:control", "devices:create", "devices:update", "devices:delete",
+            "services:read", "services:create", "services:update", "services:delete",
+            "inquiries:read", "inquiries:update",
+            "testimonials:read", "testimonials:create", "testimonials:update", "testimonials:delete",
+            "team:read", "team:create", "team:update", "team:delete",
+            "case_studies:read", "case_studies:create", "case_studies:update", "case_studies:delete",
+            "blog:read", "blog:create", "blog:update", "blog:delete",
             "dashboard:read",
             "settings:read", "settings:update", "logs:read",
         ],
         "manager": [
             "users:create", "users:read", "users:update",
             "devices:read", "devices:control", "devices:create", "devices:update",
+            "services:read", "services:create", "services:update",
+            "inquiries:read", "inquiries:update",
+            "testimonials:read", "testimonials:create", "testimonials:update",
+            "team:read", "team:create", "team:update",
+            "case_studies:read", "case_studies:create", "case_studies:update",
+            "blog:read", "blog:create", "blog:update",
             "dashboard:read",
             "settings:read", "logs:read",
         ],
@@ -233,6 +273,212 @@ def init_database():
                 INSERT INTO devices (name, category, brand, model, description, price, status, location, owner_id, is_smart_home, image_url)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, d)
+
+    # -------------------------------------------------
+    # Services table (IoT implementation services)
+    # -------------------------------------------------
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS services (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            subtitle TEXT,
+            description TEXT,
+            icon TEXT,
+            features TEXT,                          -- JSON array of feature strings
+            category TEXT,                          -- implementation / consulting / development / maintenance
+            is_featured INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # -------------------------------------------------
+    # Inquiries / Quote requests table
+    # -------------------------------------------------
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS inquiries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            phone TEXT,
+            company TEXT,
+            service_interest TEXT,
+            message TEXT,
+            status TEXT DEFAULT 'new',              -- new / contacted / quoted / closed
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # -------------------------------------------------
+    # Blog posts table
+    # -------------------------------------------------
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS blog_posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            slug TEXT UNIQUE NOT NULL,
+            excerpt TEXT,
+            content TEXT,
+            featured_image TEXT,
+            author_id INTEGER,
+            status TEXT DEFAULT 'draft',            -- draft / published
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (author_id) REFERENCES users(id)
+        )
+    """)
+
+    # -------------------------------------------------
+    # Testimonials table
+    # -------------------------------------------------
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS testimonials (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            client_name TEXT NOT NULL,
+            client_company TEXT,
+            client_role TEXT,
+            content TEXT NOT NULL,
+            rating INTEGER DEFAULT 5,
+            image_url TEXT,
+            is_featured INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # -------------------------------------------------
+    # Team members table
+    # -------------------------------------------------
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS team_members (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            role TEXT NOT NULL,
+            bio TEXT,
+            image_url TEXT,
+            email TEXT,
+            phone TEXT,
+            linkedin_url TEXT,
+            is_featured INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # -------------------------------------------------
+    # Case studies table
+    # -------------------------------------------------
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS case_studies (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            client_name TEXT,
+            client_industry TEXT,
+            challenge TEXT,
+            solution TEXT,
+            results TEXT,                           -- JSON array of result strings
+            image_url TEXT,
+            is_featured INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # -------------------------------------------------
+    # Seed sample services
+    # -------------------------------------------------
+    sample_services = [
+        ("Smart Home Implementation", "Full-home IoT integration",
+         "Complete smart home design and installation — lighting, climate, security, and entertainment systems unified under one dashboard.",
+         "🏠", '["Consultation & design", "Device installation", "System integration", "Training & support"]',
+         "implementation", 1),
+        ("IoT Consulting", "Expert IoT strategy",
+         "We help businesses plan, architect, and deploy IoT solutions that reduce costs and improve operational efficiency.",
+         "📊", '["IoT roadmap", "Technology selection", "Vendor evaluation", "ROI analysis"]',
+         "consulting", 1),
+        ("Custom IoT Development", "Bespoke IoT solutions",
+         "Tailored IoT firmware, mobile apps, and cloud platforms built for your specific business requirements.",
+         "💻", '["Firmware development", "Mobile applications", "Cloud backend", "API integration"]',
+         "development", 1),
+        ("Maintenance & Support", "Ongoing system care",
+         "Proactive monitoring, firmware updates, and technical support to keep your smart systems running reliably.",
+         "🔧", '["24/7 monitoring", "Firmware updates", "Troubleshooting", "Performance optimization"]',
+         "maintenance", 0),
+    ]
+    cur.execute("SELECT COUNT(*) FROM services")
+    count = cur.fetchone()[0]
+    if count == 0:
+        for s in sample_services:
+            cur.execute("""
+                INSERT INTO services (title, subtitle, description, icon, features, category, is_featured)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, s)
+
+    # -------------------------------------------------
+    # Seed sample testimonials
+    # -------------------------------------------------
+    sample_testimonials = [
+        ("Sarah Chen", "GreenLeaf Offices", "Office Manager",
+         "IoT Smart Home Co. transformed our office into a fully automated workspace. The lighting and climate controls alone cut our energy bills by 30%.",
+         5, "/static/images/client-1.jpg", 1),
+        ("Marcus Rodriguez", "Riverbend Manufacturing", "Operations Director",
+         "Their custom IoT development team built us a sensor network that tracks equipment health in real-time. Downtime has dropped significantly.",
+         5, "/static/images/client-2.jpg", 1),
+        ("Emily Watson", "Harborview Hotel", "General Manager",
+         "From smart locks to guest room automation, the implementation was seamless. Our guests love the experience.",
+         4, "/static/images/client-3.jpg", 0),
+    ]
+    cur.execute("SELECT COUNT(*) FROM testimonials")
+    count = cur.fetchone()[0]
+    if count == 0:
+        for t in sample_testimonials:
+            cur.execute("""
+                INSERT INTO testimonials (client_name, client_company, client_role, content, rating, image_url, is_featured)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, t)
+
+    # -------------------------------------------------
+    # Seed sample team members
+    # -------------------------------------------------
+    sample_team = [
+        ("David Park", "Founder & CEO", "15+ years in IoT and smart building systems.",
+         "/static/images/team-1.jpg", "david@iotsmarthome.example", "+1 (555) 010-1001", 1),
+        ("Lisa Nakamura", "CTO", "Expert in embedded systems, firmware, and cloud IoT platforms.",
+         "/static/images/team-2.jpg", "lisa@iotsmarthome.example", "+1 (555) 010-1002", 1),
+        ("Robert Kim", "Lead Implementation Engineer", "Certified smart home installer with 200+ residential projects.",
+         "/static/images/team-3.jpg", "robert@iotsmarthome.example", "+1 (555) 010-1003", 0),
+    ]
+    cur.execute("SELECT COUNT(*) FROM team_members")
+    count = cur.fetchone()[0]
+    if count == 0:
+        for tm in sample_team:
+            cur.execute("""
+                INSERT INTO team_members (name, role, bio, image_url, email, phone, is_featured)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, tm)
+
+    # -------------------------------------------------
+    # Seed sample case studies
+    # -------------------------------------------------
+    sample_case_studies = [
+        ("Smart Office Retrofit", "TechStart Inc.", "Technology",
+         "Outdated lighting and HVAC controls causing high energy costs.",
+         "Installed IoT sensors, smart thermostats, and automated lighting controlled via a central dashboard.",
+         '["Energy costs reduced 35%", "Occupancy-based lighting", "Remote HVAC management"]',
+         "/static/images/case-1.jpg", 1),
+        ("Warehouse Monitoring System", "ColdChain Logistics", "Logistics",
+         "No visibility into temperature conditions across cold storage units.",
+         "Deployed wireless temperature sensors with real-time alerts and cloud dashboard.",
+         '["Zero temperature excursions", "Real-time alerts", "Automated compliance reporting"]',
+         "/static/images/case-2.jpg", 1),
+    ]
+    cur.execute("SELECT COUNT(*) FROM case_studies")
+    count = cur.fetchone()[0]
+    if count == 0:
+        for cs in sample_case_studies:
+            cur.execute("""
+                INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, is_featured)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, cs)
 
     conn.commit()
     conn.close()

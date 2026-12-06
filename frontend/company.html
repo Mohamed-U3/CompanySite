@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/services.html" class="nav-link">Services</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link">Team</a>
+        <a href="/company.html" class="nav-link active">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
+        <a href="/contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" id="coLoginBtn">Login</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">About Us</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Building connected homes and smarter businesses since day one.</p>
+  </section>
+
+  <!-- Company Info Grid -->
+  <section class="section">
+    <div style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+      <div class="feature-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 1rem;">Our Mission</h2>
+        <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 1.5rem;">
+          At IoT Smart Home Co., we believe technology should make life simpler, safer, and more sustainable. We design, develop, and implement smart home and business solutions that adapt to your lifestyle — not the other way around.
+        </p>
+        <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">What We Believe</h3>
+        <ul style="color: var(--text-muted); line-height: 1.8; padding-left: 1.25rem; margin-bottom: 1.5rem;">
+          <li>Technology should serve people, not complicate their lives</li>
+          <li>Every home and business deserves intelligent automation</li>
+          <li>Security and privacy are non-negotiable</li>
+          <li>Sustainability starts with smart energy management</li>
+        </ul>
+      </div>
+
+      <div class="feature-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 1rem;">Our Services</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <span class="badge badge-user" style="background: var(--accent); color: var(--primary-dark);">&#9993;</span>
+            <strong style="color: var(--primary);">Smart Home Implementation</strong><br>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Full-home automation design and installation</span>
+          </div>
+          <div>
+            <span class="badge badge-user" style="background: var(--accent); color: var(--primary-dark);">&#9993;</span>
+            <strong style="color: var(--primary);">IoT Consulting</strong><br>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Strategy, architecture, and vendor selection</span>
+          </div>
+          <div>
+            <span class="badge badge-user" style="background: var(--accent); color: var(--primary-dark);">&#9993;</span>
+            <strong style="color: var(--primary);">Custom IoT Development</strong><br>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Bespoke firmware, apps, and cloud platforms</span>
+          </div>
+          <div>
+            <span class="badge badge-user" style="background: var(--accent); color: var(--primary-dark);">&#9993;</span>
+            <strong style="color: var(--primary);">Maintenance &amp; Support</strong><br>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Monitoring, updates, and technical support</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Preview -->
+  <section class="section" style="background: #fff;">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">What Our Clients Say</h2>
+    </div>
+    <div class="testimonial-grid" id="testimonialGrid">
+      <!-- Testimonials injected by JS -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading testimonials...</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Ready to get started?</h2>
+    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Schedule a free consultation with our IoT experts today.</p>
+    <a href="/contact.html" class="btn-primary">Contact Us</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>IoT Smart Home Co.</h4>
+        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="/services.html">Smart Home Implementation</a></li>
+          <li><a href="/services.html">IoT Consulting</a></li>
+          <li><a href="/services.html">Custom Development</a></li>
+          <li><a href="/services.html">Maintenance &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/company.html">About Us</a></li>
+          <li><a href="/team.html">Our Team</a></li>
+          <li><a href="/case-studies.html">Case Studies</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="/support.html">Support Portal</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+          <li><a href="/login.html">Client Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const loginBtn = document.getElementById("coLoginBtn");
+    if (loginBtn) {
+      const token = localStorage.getItem("iot_auth_token");
+      if (token) {
+        loginBtn.textContent = "Client Portal";
+        loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "/login.html"; };
+      }
+    }
+
+    async function loadTestimonials() {
+      try {
+        const data = await api.get("/testimonials");
+        const grid = document.getElementById("testimonialGrid");
+        grid.innerHTML = data.testimonials.map(t => `
+          <div class="feature-card" style="padding: 1.5rem;">
+            <p style="color: var(--text-muted); font-style: italic; margin-bottom: 1rem;">"${t.content}"</p>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div style="font-weight: 600; color: var(--primary);">${t.client_name}</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted);">${t.client_company || ''}${t.client_role ? ' &#8226; ' + t.client_role : ''}</div>
+            </div>
+            <div style="color: var(--accent); margin-top: 0.5rem;">${'&#9733;'.repeat(t.rating || 5)}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        document.getElementById("testimonialGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load testimonials.</div>';
+      }
+    }
+    loadTestimonials();
+  </script>
+</body>
+</html>

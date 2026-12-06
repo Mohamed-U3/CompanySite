@@ -510,6 +510,336 @@ def update_settings():
 
 
 # ===========================================================================
+# SERVICES ROUTES (Public + Admin)
+# ===========================================================================
+@app.route("/api/services", methods=["GET"])
+def list_services():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM services ORDER BY is_featured DESC, id")
+    services = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"services": services})
+
+
+@app.route("/api/services", methods=["POST"])
+@require_permission("services:create")
+def create_service():
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    cur.execute("""
+        INSERT INTO services (title, subtitle, description, icon, features, category, is_featured)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        data.get("title"),
+        data.get("subtitle"),
+        data.get("description"),
+        data.get("icon"),
+        data.get("features"),
+        data.get("category"),
+        data.get("is_featured", 0),
+    ))
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"message": "Service created", "service_id": new_id}), 201
+
+
+@app.route("/api/services/<int:service_id>", methods=["PUT"])
+@require_permission("services:update")
+def update_service(service_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    fields = []
+    values = []
+    for col in ("title", "subtitle", "description", "icon", "features", "category", "is_featured"):
+        if col in data:
+            fields.append(f"{col} = ?")
+            values.append(data[col])
+    if not fields:
+        conn.close()
+        return jsonify({"error": "No fields to update"}), 400
+    fields.append("updated_at = CURRENT_TIMESTAMP")
+    values.append(service_id)
+    cur.execute(f"UPDATE services SET {', '.join(fields)} WHERE id = ?", values)
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Service updated"})
+
+
+@app.route("/api/services/<int:service_id>", methods=["DELETE"])
+@require_permission("services:delete")
+def delete_service(service_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM services WHERE id = ?", (service_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Service deleted"})
+
+
+# ===========================================================================
+# INQUIRIES / QUOTE REQUESTS (Public create, Admin read)
+# ===========================================================================
+@app.route("/api/inquiries", methods=["POST"])
+def create_inquiry():
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    cur.execute("""
+        INSERT INTO inquiries (name, email, phone, company, service_interest, message)
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        data.get("name"),
+        data.get("email"),
+        data.get("phone"),
+        data.get("company"),
+        data.get("service_interest"),
+        data.get("message"),
+    ))
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"message": "Inquiry submitted", "inquiry_id": new_id}), 201
+
+
+@app.route("/api/inquiries", methods=["GET"])
+@require_permission("inquiries:read")
+def list_inquiries():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM inquiries ORDER BY created_at DESC")
+    inquiries = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"inquiries": inquiries})
+
+
+@app.route("/api/inquiries/<int:inquiry_id>", methods=["PUT"])
+@require_permission("inquiries:update")
+def update_inquiry(inquiry_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    fields = []
+    values = []
+    for col in ("status",):
+        if col in data:
+            fields.append(f"{col} = ?")
+            values.append(data[col])
+    if not fields:
+        conn.close()
+        return jsonify({"error": "No fields to update"}), 400
+    fields.append("updated_at = CURRENT_TIMESTAMP")
+    values.append(inquiry_id)
+    cur.execute(f"UPDATE inquiries SET {', '.join(fields)} WHERE id = ?", values)
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Inquiry updated"})
+
+
+# ===========================================================================
+# TESTIMONIALS (Public read, Admin write)
+# ===========================================================================
+@app.route("/api/testimonials", methods=["GET"])
+def list_testimonials():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM testimonials WHERE is_featured = 1 ORDER BY id LIMIT 6")
+    testimonials = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"testimonials": testimonials})
+
+
+@app.route("/api/testimonials/all", methods=["GET"])
+@require_permission("testimonials:read")
+def list_all_testimonials():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM testimonials ORDER BY id")
+    testimonials = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"testimonials": testimonials})
+
+
+@app.route("/api/testimonials", methods=["POST"])
+@require_permission("testimonials:create")
+def create_testimonial():
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    cur.execute("""
+        INSERT INTO testimonials (client_name, client_company, client_role, content, rating, image_url, is_featured)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        data.get("client_name"),
+        data.get("client_company"),
+        data.get("client_role"),
+        data.get("content"),
+        data.get("rating", 5),
+        data.get("image_url"),
+        data.get("is_featured", 0),
+    ))
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"message": "Testimonial created", "testimonial_id": new_id}), 201
+
+
+# ===========================================================================
+# TEAM MEMBERS (Public read, Admin write)
+# ===========================================================================
+@app.route("/api/team", methods=["GET"])
+def list_team():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM team_members WHERE is_featured = 1 ORDER BY id")
+    team = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"team": team})
+
+
+@app.route("/api/team/all", methods=["GET"])
+@require_permission("team:read")
+def list_all_team():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM team_members ORDER BY id")
+    team = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"team": team})
+
+
+# ===========================================================================
+# CASE STUDIES (Public read, Admin write)
+# ===========================================================================
+@app.route("/api/case-studies", methods=["GET"])
+def list_case_studies():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM case_studies WHERE is_featured = 1 ORDER BY id LIMIT 6")
+    cases = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"case_studies": cases})
+
+
+@app.route("/api/case-studies/all", methods=["GET"])
+@require_permission("case_studies:read")
+def list_all_case_studies():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM case_studies ORDER BY id")
+    cases = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"case_studies": cases})
+
+
+@app.route("/api/case-studies", methods=["POST"])
+@require_permission("case_studies:create")
+def create_case_study():
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    cur.execute("""
+        INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, is_featured)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        data.get("title"),
+        data.get("client_name"),
+        data.get("client_industry"),
+        data.get("challenge"),
+        data.get("solution"),
+        data.get("results"),
+        data.get("image_url"),
+        data.get("is_featured", 0),
+    ))
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"message": "Case study created", "case_study_id": new_id}), 201
+
+
+# ===========================================================================
+# BLOG POSTS (Public read published, Admin full)
+# ===========================================================================
+@app.route("/api/blog", methods=["GET"])
+def list_blog():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT bp.id, bp.title, bp.slug, bp.excerpt, bp.featured_image,
+               bp.created_at, bp.updated_at, u.username AS author_name
+        FROM blog_posts bp
+        LEFT JOIN users u ON bp.author_id = u.id
+        WHERE bp.status = 'published'
+        ORDER BY bp.created_at DESC
+    """)
+    posts = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"blog_posts": posts})
+
+
+@app.route("/api/blog/<slug>", methods=["GET"])
+def get_blog_post(slug):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT bp.id, bp.title, bp.slug, bp.excerpt, bp.content, bp.featured_image,
+               bp.created_at, bp.updated_at, u.username AS author_name
+        FROM blog_posts bp
+        LEFT JOIN users u ON bp.author_id = u.id
+        WHERE bp.slug = ? AND bp.status = 'published'
+    """, (slug,))
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return jsonify({"error": "Post not found"}), 404
+    return jsonify(dict(row))
+
+
+@app.route("/api/blog/all", methods=["GET"])
+@require_permission("blog:read")
+def list_all_blog():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT bp.id, bp.title, bp.slug, bp.excerpt, bp.featured_image,
+               bp.status, bp.created_at, bp.updated_at, u.username AS author_name
+        FROM blog_posts bp
+        LEFT JOIN users u ON bp.author_id = u.id
+        ORDER BY bp.created_at DESC
+    """)
+    posts = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"blog_posts": posts})
+
+
+@app.route("/api/blog", methods=["POST"])
+@require_permission("blog:create")
+def create_blog_post():
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    cur.execute("""
+        INSERT INTO blog_posts (title, slug, excerpt, content, featured_image, author_id, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        data.get("title"),
+        data.get("slug"),
+        data.get("excerpt"),
+        data.get("content"),
+        data.get("featured_image"),
+        data.get("author_id"),
+        data.get("status", "draft"),
+    ))
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"message": "Blog post created", "post_id": new_id}), 201
+
+
+# ===========================================================================
 # SERVE FRONTEND (static files)
 # ===========================================================================
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "..", "frontend")
@@ -521,7 +851,8 @@ def serve_index():
 
 @app.route("/<path:page>.html")
 def serve_page(page):
-    allowed = ["login", "register", "dashboard", "admin", "devices", "products", "about", "contact"]
+    allowed = ["login", "register", "dashboard", "admin", "devices", "products",
+               "about", "contact", "services", "case-studies", "team", "company", "support", "blog"]
     if page not in allowed:
         return jsonify({"error": "Page not found"}), 404
     return send_from_directory(FRONTEND_DIR, f"{page}.html")

@@ -18,11 +18,18 @@
       </a>
 
       <div class="nav-links hidden md:flex">
-        <a href="/" class="nav-link">Home</a>
-        <a href="/products.html" class="nav-link">Products</a>
-        <a href="/about.html" class="nav-link">About</a>
+        <a href="/" class="nav-link active">Home</a>
+        <a href="/services.html" class="nav-link">Services</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link">Team</a>
+        <a href="/company.html" class="nav-link">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
         <a href="/contact.html" class="nav-link">Contact</a>
-        <button class="nav-btn" id="loginBtn">Login</button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" id="hpLoginBtn">Login</button>
       </div>
 
       <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
@@ -30,71 +37,62 @@
   </nav>
 
   <!-- Hero -->
-  <section class="hero">
-    <h1>Build Your Smart Home Today.</h1>
-    <p>Professional IoT devices and smart home implementation. From lighting and climate to security and entertainment — we develop, install, and manage your connected living space.</p>
-    <div class="hero-actions">
-      <a href="/products.html" class="btn-primary">Shop Devices</a>
-      <a href="/login.html" class="btn-outline">Customer Dashboard</a>
+  <section class="hero" style="padding: 5rem 2rem; text-align: center;">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <h1 style="font-size: 3.5rem; font-weight: 700; color: white; margin-bottom: 1.5rem; line-height: 1.1;">
+        Intelligent IoT Solutions <br>
+        for Homes &amp; Businesses
+      </h1>
+      <p style="font-size: 1.25rem; color: #cbd5e1; margin-bottom: 2rem; line-height: 1.6;">
+        We design, develop, and implement smart home and business automation systems — from lighting and climate to security and energy management.
+      </p>
+      <div class="hero-actions" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="/services.html" class="btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">Explore Our Services</a>
+        <a href="/contact.html" class="btn-outline" style="padding: 1rem 2rem; font-size: 1rem;">Request a Consultation</a>
+      </div>
     </div>
   </section>
 
-  <!-- Features -->
+  <!-- Services Preview -->
   <section class="section">
-    <div class="section-header">
-      <h2>Why Choose Us</h2>
-      <p>Complete IoT solutions for modern homes and businesses.</p>
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Our Core Services</h2>
+      <p style="color: var(--text-muted);">Complete IoT solutions from strategy to deployment.</p>
     </div>
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">&#128274;</div>
-        <h3>Smart Lighting</h3>
-        <p>Automated lighting with dimming, color control, and motion sensors. Save energy and set the perfect mood.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">&#128030;</div>
-        <h3>Climate Control</h3>
-        <p>Smart thermostats that learn your habits and keep your home comfortable while reducing energy bills.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">&#128737;</div>
-        <h3>Home Security</h3>
-        <p>Cameras, smart locks, and alarms with real-time alerts. Monitor your home from anywhere in the world.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">&#128187;</div>
-        <h3>Voice &amp; Hub</h3>
-        <p>Voice-controlled hubs that unify all your devices into one seamless smart home experience.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">&#128268;</div>
-        <h3>Power Management</h3>
-        <p>Smart plugs and energy monitors that track consumption and cut power to idle devices automatically.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">&#128179;</div>
-        <h3>Custom Development</h3>
-        <p>Bespoke IoT implementation and integration services tailored to your home or business needs.</p>
-      </div>
+    <div class="services-grid" id="homeServicesGrid">
+      <!-- Services injected by JS -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading services...</div>
     </div>
   </section>
 
-  <!-- Products Preview -->
-  <section class="section" style="background:#fff;">
-    <div class="section-header text-center">
-      <h2>Featured Products</h2>
-      <p>Our most popular smart home devices.</p>
+  <!-- Case Studies Preview -->
+  <section class="section" style="background: #fff;">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Featured Projects</h2>
+      <p style="color: var(--text-muted);">Real implementations with measurable results.</p>
     </div>
-    <div class="products-grid" id="productsGrid">
-      <!-- Products injected by JS -->
+    <div class="case-grid" id="homeCaseGrid">
+      <!-- Case studies injected by JS -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading projects...</div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Client Success Stories</h2>
+    </div>
+    <div class="testimonial-grid" id="homeTestimonialGrid">
+      <!-- Testimonials injected by JS -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading testimonials...</div>
     </div>
   </section>
 
   <!-- CTA -->
-  <section class="section" style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); color:white; text-align:center;">
-    <h2 style="font-size:2rem; font-weight:700; margin-bottom:1rem;">Ready to upgrade your home?</h2>
-    <p style="color:#cbd5e1; max-width:600px; margin:0 auto 2rem;">Join thousands of smart home owners. Create your account and start controlling your devices from one dashboard.</p>
-    <a href="/register.html" class="btn-primary">Get Started Free</a>
+  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Ready to build your smart solution?</h2>
+    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Schedule a free consultation with our IoT experts.</p>
+    <a href="/contact.html" class="btn-primary">Request a Quote</a>
   </section>
 
   <!-- Footer -->
@@ -102,75 +100,111 @@
     <div class="footer-grid">
       <div class="footer-col">
         <h4>IoT Smart Home Co.</h4>
-        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified. Professional IoT devices and smart home implementation.</p>
+        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified.</p>
       </div>
       <div class="footer-col">
-        <h4>Shop</h4>
+        <h4>Services</h4>
         <ul>
-          <li><a href="/products.html">All Products</a></li>
-          <li><a href="/products.html">Lighting</a></li>
-          <li><a href="/products.html">Security</a></li>
-          <li><a href="/products.html">Climate</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Support</h4>
-        <ul>
-          <li><a href="/dashboard.html">Customer Dashboard</a></li>
-          <li><a href="/login.html">Login</a></li>
-          <li><a href="/contact.html">Contact Us</a></li>
-          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/services.html">Smart Home Implementation</a></li>
+          <li><a href="/services.html">IoT Consulting</a></li>
+          <li><a href="/services.html">Custom Development</a></li>
+          <li><a href="/services.html">Maintenance &amp; Support</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>Company</h4>
         <ul>
-          <li><a href="/about.html">Our Story</a></li>
-          <li><a href="/contact.html">Partnerships</a></li>
-          <li><a href="/contact.html">Careers</a></li>
+          <li><a href="/company.html">About Us</a></li>
+          <li><a href="/team.html">Our Team</a></li>
+          <li><a href="/case-studies.html">Case Studies</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="/support.html">Support Portal</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+          <li><a href="/login.html">Client Login</a></li>
         </ul>
       </div>
     </div>
-    <div class="footer-bottom">
-      &copy; 2026 IoT Smart Home Co. All rights reserved.
-    </div>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
   </footer>
 
+  <script src="/static/js/api.js"></script>
   <script>
-    // Simple product cards injected into homepage preview
-    const products = [
-      { name: "Smart Bulb Living Room", category: "Lighting", price: 29.99, status: "online", icon: "&#128165;" },
-      { name: "Smart Thermostat", category: "Climate", price: 149.99, status: "online", icon: "&#127906;" },
-      { name: "Smart Door Lock", category: "Security", price: 199.99, status: "online", icon: "&#128274;" },
-      { name: "Security Camera", category: "Security", price: 179.99, status: "online", icon: "&#128269;" },
-    ];
-
-    const grid = document.getElementById("productsGrid");
-    if (grid) {
-      grid.innerHTML = products.map(p => `
-        <div class="product-card">
-          <div class="product-image">${p.icon}</div>
-          <div class="product-info">
-            <h3>${p.name}</h3>
-            <div class="product-meta">${p.category}</div>
-            <div class="product-price">$${p.price}</div>
-            <span class="product-status status-${p.status}">${p.status}</span>
-          </div>
-        </div>
-      `).join("");
-    }
-
     // Login button state
-    const loginBtn = document.getElementById("loginBtn");
+    const loginBtn = document.getElementById("hpLoginBtn");
     if (loginBtn) {
       const token = localStorage.getItem("iot_auth_token");
       if (token) {
-        loginBtn.textContent = "Dashboard";
+        loginBtn.textContent = "Client Portal";
         loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
       } else {
         loginBtn.onclick = () => { window.location.href = "/login.html"; };
       }
     }
+
+    async function loadHomeData() {
+      // Load services (featured)
+      try {
+        const data = await api.get("/services");
+        const grid = document.getElementById("homeServicesGrid");
+        grid.innerHTML = data.services
+          .filter(s => s.is_featured)
+          .slice(0, 4)
+          .map(s => `
+            <div class="feature-card service-card">
+              <div class="feature-icon" style="font-size: 2rem;">${s.icon || '🔧'}</div>
+              <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${s.title}</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem;">${s.subtitle || ''}</p>
+              <a href="/services.html" style="font-size: 0.85rem; color: var(--accent); font-weight: 600; text-decoration: none;">Learn more &#8594;</a>
+            </div>
+          `).join("");
+      } catch (e) {
+        document.getElementById("homeServicesGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load services.</div>';
+      }
+
+      // Load case studies (featured)
+      try {
+        const data = await api.get("/case-studies");
+        const grid = document.getElementById("homeCaseGrid");
+        grid.innerHTML = data.case_studies
+          .filter(c => c.is_featured)
+          .slice(0, 3)
+          .map(c => `
+            <div class="product-card case-card">
+              <div class="product-image" style="height: 160px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: var(--text-muted); font-size: 3rem;">&#128221;</div>
+              <div class="product-info" style="padding: 1.25rem;">
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">${c.client_name}</div>
+                <h3 style="font-size: 1rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${c.title}</h3>
+              </div>
+            </div>
+          `).join("");
+      } catch (e) {
+        document.getElementById("homeCaseGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load case studies.</div>';
+      }
+
+      // Load testimonials (featured)
+      try {
+        const data = await api.get("/testimonials");
+        const grid = document.getElementById("homeTestimonialGrid");
+        grid.innerHTML = data.testimonials.slice(0, 3).map(t => `
+          <div class="feature-card" style="padding: 1.5rem;">
+            <p style="color: var(--text-muted); font-style: italic; font-size: 0.95rem; margin-bottom: 1rem;">"${t.content}"</p>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div style="font-weight: 600; color: var(--primary); font-size: 0.9rem;">${t.client_name}</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">${t.client_company || ''}</div>
+            </div>
+            <div style="color: var(--accent); margin-top: 0.5rem;">${'&#9733;'.repeat(t.rating || 5)}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        document.getElementById("homeTestimonialGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load testimonials.</div>';
+      }
+    }
+    loadHomeData();
   </script>
 </body>
 </html>
