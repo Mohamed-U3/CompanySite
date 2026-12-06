@@ -216,11 +216,124 @@ function setButtonLoading(button, loading) {
   }
 }
 
+// ---------- Dark Mode ----------
+function initDarkMode() {
+  const darkToggle = document.getElementById("darkModeToggle");
+  const htmlEl = document.documentElement;
+  
+  // Check saved preference or system preference
+  const savedTheme = localStorage.getItem("iot_theme");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  
+  if (savedTheme === "dark" || (!savedTheme && systemDark)) {
+    htmlEl.classList.add("dark-theme");
+    if (darkToggle) darkToggle.innerHTML = "&#x1F319;"; // sun icon
+  } else {
+    htmlEl.classList.remove("dark-theme");
+    if (darkToggle) darkToggle.innerHTML = "&#x1F31A;"; // moon icon
+  }
+}
+
+function toggleDarkMode() {
+  const htmlEl = document.documentElement;
+  const darkToggle = document.getElementById("darkModeToggle");
+  const isDark = htmlEl.classList.toggle("dark-theme");
+  
+  localStorage.setItem("iot_theme", isDark ? "dark" : "light");
+  
+  if (darkToggle) {
+    darkToggle.innerHTML = isDark ? "&#x1F319;" : "&#x1F31A;";
+  }
+  
+  showToast(isDark ? "Dark mode enabled" : "Light mode enabled", "info");
+}
+
+// ---------- WebSocket ----------
+let socket = null;
+let wsConnected = false;
+
+function initWebSocket() {
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const wsUrl = `${protocol}//${window.location.host}`;
+  
+  try {
+    socket = io(wsUrl, { transports: ["websocket", "polling"] });
+    
+    socket.on("connect", () => {
+      wsConnected = true;
+      socket.emit("join_dashboard");
+      updateWSStatusUI(true);
+    });
+    
+    socket.on("disconnect", () => {
+      wsConnected = false;
+      updateWSStatusUI(false);
+    });
+    
+    socket.on("device_status_changed", (data) => {
+      // Show toast for real-time updates
+      showToast(`Device "${data.device_name}" is now ${data.new_status}`, "info", "Real-time Update");
+      
+      // Update dashboard if on dashboard page
+      if (typeof updateDeviceStatus === "function") {
+        updateDeviceStatus(data.device_id, data.new_status, data.device_name);
+      }
+      
+      // Update any device cards on the page
+      updateDeviceCardUI(data.device_id, data.new_status);
+    });
+    
+  } catch (e) {
+    console.warn("WebSocket connection failed:", e);
+    wsConnected = false;
+    updateWSStatusUI(false);
+  }
+}
+
+function updateWSStatusUI(connected) {
+  const wsIndicator = document.getElementById("wsStatusIndicator");
+  if (wsIndicator) {
+    wsIndicator.className = connected 
+      ? "ws-status ws-online" 
+      : "ws-status ws-offline";
+    wsIndicator.innerHTML = connected 
+      ? "&#x1F4E7; Live" 
+      : "&#x1F4E7; Disconnected";
+  }
+}
+
+function updateDeviceCardUI(deviceId, newStatus) {
+  // Update any device card on the current page
+  const cards = document.querySelectorAll(`[data-device="${deviceId}"], [data-device-id="${deviceId}"]`);
+  cards.forEach((card) => {
+    const isOnline = newStatus === "online";
+    card.classList.toggle("device-online", isOnline);
+    card.classList.toggle("device-offline", !isOnline);
+    
+    const statusEl = card.querySelector(".device-status");
+    if (statusEl) {
+      statusEl.textContent = isOnline ? "Online" : "Offline";
+      statusEl.className = `device-status status-${isOnline ? 'online' : 'offline'}`;
+    }
+    
+    const toggle = card.querySelector(".device-toggle");
+    if (toggle) {
+      if (isOnline) {
+        toggle.style.background = "#22c55e";
+        const knob = toggle.querySelector("::after") || toggle;
+        // Can't easily manipulate ::after, so we just toggle class
+      }
+    }
+  });
+}
+
 // ---------- Initialize on DOM Ready ----------
 document.addEventListener("DOMContentLoaded", () => {
   updateAuthUI();
   initMobileMenu();
   initNavbarScroll();
+  initDarkMode();
+  initWebSocket();
 
   // Initialize wow effects if available
   if (typeof initWowEffects === "function") {

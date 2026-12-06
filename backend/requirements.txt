@@ -1,6 +1,9 @@
 Flask==3.0.0
 Flask-CORS==4.0.0
+Flask-SocketIO==5.7.2
 PyJWT==2.8.0
 bcrypt==4.1.2
 python-dotenv==1.0.0
+python-socketio==5.19.0
 zeroconf==0.131.0
+eventlet==0.41.4

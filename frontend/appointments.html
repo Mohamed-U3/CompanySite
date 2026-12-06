@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Book IoT smart home installation and consultation appointments with our experts.">
+  <meta property="og:title" content="Book Appointment | IoT Smart Home Co.">
+  <meta property="og:type" content="website">
+  <title>Book Appointment | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/services.html" class="nav-link">Services</a>
+        <a href="/pricing.html" class="nav-link">Pricing</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link">Team</a>
+        <a href="/company.html" class="nav-link">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
+        <a href="/contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline" data-user-display></span>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Login</button>
+        <button class="nav-btn" data-login-btn data-auth-state="logged-in" style="display: none;">Dashboard</button>
+        <button class="nav-btn secondary" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">&#x1F31A;</button>
+        <span id="wsStatusIndicator" class="ws-status ws-offline">&#x1F4E7; Disconnected</span>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+    </div>
+  </nav>
+
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-menu-close">
+      <h3>IoT Smart Home Co.</h3>
+      <button id="mobileMenuClose">&#10006;</button>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/services.html">Services</a></li>
+        <li><a href="/pricing.html">Pricing</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/team.html">Team</a></li>
+        <li><a href="/company.html">Company</a></li>
+        <li><a href="/blog.html">Blog</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <section class="section">
+    <div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+      
+      <!-- Booking Form -->
+      <div class="auth-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">Book an Appointment</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Schedule a consultation or installation with our IoT experts.</p>
+
+        <div id="apptMsg" class="alert alert-success hidden" style="margin-bottom: 1rem;"></div>
+        <div id="apptErr" class="alert alert-error hidden" style="margin-bottom: 1rem;"></div>
+
+        <form id="appointmentForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="customer_name" class="form-control" required placeholder="John Smith">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="customer_email" class="form-control" required placeholder="john@example.com">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" name="customer_phone" class="form-control" placeholder="+1 (555) 000-0000">
+          </div>
+          <div class="form-group">
+            <label>Service Type</label>
+            <select name="service_type" class="form-control" required>
+              <option value="smart-home-implementation">Smart Home Implementation</option>
+              <option value="iot-consulting">IoT Consulting</option>
+              <option value="custom-development">Custom IoT Development</option>
+              <option value="maintenance-support">Maintenance &amp; Support</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" name="appointment_date" class="form-control" required min="2026-12-07">
+          </div>
+          <div class="form-group">
+            <label>Preferred Time</label>
+            <select name="appointment_time" class="form-control" required>
+              <option value="09:00">9:00 AM</option>
+              <option value="10:00">10:00 AM</option>
+              <option value="11:00">11:00 AM</option>
+              <option value="13:00">1:00 PM</option>
+              <option value="14:00">2:00 PM</option>
+              <option value="15:00">3:00 PM</option>
+              <option value="16:00">4:00 PM</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Additional Notes</label>
+            <textarea name="notes" class="form-control" rows="3" placeholder="Any specific requirements or questions..."></textarea>
+          </div>
+          <button type="submit" class="btn-block w-full mt-4" id="submitApptBtn">Book Appointment</button>
+        </form>
+      </div>
+
+      <!-- Service Info -->
+      <div class="feature-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">What to Expect</h2>
+        
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128200;</div>
+          <div style="font-weight: 600; color: var(--primary);">Free Consultation</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">We'll discuss your needs and recommend the right IoT solution.</div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128214;</div>
+          <div style="font-weight: 600; color: var(--primary);">Professional Installation</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">Our certified technicians install and configure everything.</div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128204;</div>
+          <div style="font-weight: 600; color: var(--primary);">Training &amp; Handoff</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">We'll show you how to use your new smart home system.</div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 1rem;">Office Hours</h3>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">
+            <p>Mon - Fri: 9:00 AM - 6:00 PM</p>
+            <p>Sat: 10:00 AM - 4:00 PM</p>
+            <p>Sun: Closed</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/wow.js"></script>
+  <script>
+    // Mobile dashboard button
+    const mobileDashboardBtn = document.getElementById("mobileDashboardBtn");
+    const mobileLoginBtn = document.getElementById("mobileLoginBtn");
+    if (mobileDashboardBtn) {
+      mobileDashboardBtn.onclick = () => {
+        document.getElementById("mobileMenu").classList.remove("open");
+        document.getElementById("mobileMenuOverlay").classList.remove("open");
+        document.body.style.overflow = "";
+        if (getToken()) { window.location.href = "/dashboard.html"; } else { window.location.href = "/login.html"; }
+      };
+    }
+    if (mobileLoginBtn) {
+      mobileLoginBtn.onclick = () => {
+        document.getElementById("mobileMenu").classList.remove("open");
+        document.getElementById("mobileMenuOverlay").classList.remove("open");
+        document.body.style.overflow = "";
+        window.location.href = "/login.html";
+      };
+    }
+
+    document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("apptMsg");
+      const err = document.getElementById("apptErr");
+      const btn = document.getElementById("submitApptBtn");
+      msg.classList.add("hidden");
+      err.classList.add("hidden");
+
+      const formData = {
+        customer_name: e.target.customer_name.value.trim(),
+        customer_email: e.target.customer_email.value.trim(),
+        customer_phone: e.target.customer_phone.value.trim(),
+        service_type: e.target.service_type.value,
+        appointment_date: e.target.appointment_date.value,
+        appointment_time: e.target.appointment_time.value,
+        notes: e.target.notes.value.trim(),
+      };
+
+      if (!formData.customer_name || !formData.customer_email || !formData.appointment_date || !formData.appointment_time) {
+        err.textContent = "Please fill in all required fields.";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      setButtonLoading(btn, true);
+
+      try {
+        const result = await api.post("/api/appointments", formData);
+        msg.textContent = result.message || "Appointment booked successfully! We'll confirm shortly.";
+        msg.classList.remove("hidden");
+        e.target.reset();
+        
+        // If logged in, show in dashboard too
+        showToast("Appointment booked!", "success");
+      } catch (errObj) {
+        err.textContent = errObj.message || "Failed to book appointment. Please try again.";
+        err.classList.remove("hidden");
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>

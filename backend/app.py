@@ -4,11 +4,13 @@ Provides:
 - Public pages (served by frontend)
 - REST API for auth, users, devices, dashboard, admin
 - JWT authentication + role-based access control
+- Real-time WebSocket for live device status updates
 """
 import os
 import bcrypt
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+from flask_socketio import SocketIO, emit
 
 from database import get_connection, init_database
 from auth import (
@@ -24,11 +26,57 @@ app.config["SECRET_KEY"] = SECRET_KEY
 # Allow frontend (served separately) to call the API
 CORS(app, supports_credentials=True)
 
+# SocketIO for real-time updates
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode="eventlet")
+
+# Store connected socket clients
+connected_clients = set()
+
 # ---------------------------------------------------------------------------
 # Initialize database on startup
 # ---------------------------------------------------------------------------
 with app.app_context():
     init_database()
+
+
+# ---------------------------------------------------------------------------
+# SocketIO Event Handlers
+# ---------------------------------------------------------------------------
+@socketio.on("connect")
+def handle_connect():
+    connected_clients.add(request.sid)
+    print(f"Client connected: {request.sid}. Total clients: {len(connected_clients)}")
+
+
+@socketio.on("disconnect")
+def handle_disconnect():
+    connected_clients.discard(request.sid)
+    print(f"Client disconnected: {request.sid}. Total clients: {len(connected_clients)}")
+
+
+@socketio.on("join_dashboard")
+def handle_join_dashboard():
+    """Client joins the dashboard room to receive real-time updates."""
+    from flask_socketio import join_room
+    join_room("dashboard")
+    print(f"Client {request.sid} joined dashboard room")
+
+
+@socketio.on("leave_dashboard")
+def handle_leave_dashboard():
+    from flask_socketio import leave_room
+    leave_room("dashboard")
+
+
+def broadcast_device_update(device_id, device_name, action, new_status):
+    """Broadcast device status change to all dashboard clients."""
+    socketio.emit("device_status_changed", {
+        "device_id": device_id,
+        "device_name": device_name,
+        "action": action,
+        "new_status": new_status,
+        "timestamp": __import__("datetime").datetime.now().isoformat(),
+    }, room="dashboard")
 
 
 # ---------------------------------------------------------------------------
@@ -423,6 +471,11 @@ def control_device(device_id):
         VALUES (?, ?, ?, ?)
     """, (device_id, user["id"], action, details))
     conn.commit()
+
+    # Broadcast real-time device status change to dashboard clients
+    if new_status != current_status:
+        broadcast_device_update(device_id, dev["name"], action, new_status)
+
     conn.close()
     return jsonify({"message": f"Device {action}", "device_id": device_id, "status": new_status})
 
@@ -840,6 +893,84 @@ def create_blog_post():
 
 
 # ===========================================================================
+# APPOINTMENTS ROUTES
+# ===========================================================================
+@app.route("/api/appointments", methods=["GET"])
+@require_permission("appointments:read")
+def list_appointments():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT * FROM appointments
+        ORDER BY appointment_date DESC, appointment_time DESC
+    """)
+    appointments = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"appointments": appointments})
+
+
+@app.route("/api/appointments", methods=["POST"])
+@require_permission("appointments:create")
+def create_appointment():
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    cur.execute("""
+        INSERT INTO appointments (customer_name, customer_email, customer_phone,
+                                  service_type, appointment_date, appointment_time,
+                                  status, notes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        data.get("customer_name"),
+        data.get("customer_email"),
+        data.get("customer_phone"),
+        data.get("service_type"),
+        data.get("appointment_date"),
+        data.get("appointment_time"),
+        "pending",
+        data.get("notes"),
+    ))
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"message": "Appointment booked", "appointment_id": new_id}), 201
+
+
+@app.route("/api/appointments/<int:appointment_id>", methods=["PUT"])
+@require_permission("appointments:update")
+def update_appointment(appointment_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    data = request.get_json(silent=True) or {}
+    fields = []
+    values = []
+    for col in ("status", "notes"):
+        if col in data:
+            fields.append(f"{col} = ?")
+            values.append(data[col])
+    if not fields:
+        conn.close()
+        return jsonify({"error": "No fields to update"}), 400
+    fields.append("updated_at = CURRENT_TIMESTAMP")
+    values.append(appointment_id)
+    cur.execute(f"UPDATE appointments SET {', '.join(fields)} WHERE id = ?", values)
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Appointment updated"})
+
+
+@app.route("/api/appointments/<int:appointment_id>", methods=["DELETE"])
+@require_permission("appointments:delete")
+def delete_appointment(appointment_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM appointments WHERE id = ?", (appointment_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Appointment deleted"})
+
+
+# ===========================================================================
 # SERVE FRONTEND (static files)
 # ===========================================================================
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "..", "frontend")
@@ -853,7 +984,7 @@ def serve_index():
 def serve_page(page):
     allowed = ["login", "register", "dashboard", "admin", "devices", "products",
                "about", "contact", "services", "case-studies", "team", "company",
-               "support", "blog", "pricing", "privacy", "terms", "404"]
+               "support", "blog", "pricing", "privacy", "terms", "404", "appointments"]
     if page not in allowed:
         return serve_404()
     return send_from_directory(FRONTEND_DIR, f"{page}.html")
@@ -880,4 +1011,4 @@ def serve_static(filename):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    socketio.run(app, host="0.0.0.0", port=5000, debug=True)

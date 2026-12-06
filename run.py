@@ -26,17 +26,18 @@ def main():
     except Exception as exc:
         print(f"Could not auto-install dependencies: {exc}")
         print("Please run: pip install -r backend/requirements.txt")
-    from app import app
+    from app import socketio, app
     from mdns import start_mdns, stop_mdns
     print("=" * 60)
     print(" IoT Smart Home Company Website")
     print(" Backend running at: http://localhost:5000")
     print(" mDNS address:       http://iot-smart-home.local:5000")
+    print(" WebSocket enabled:  ws://localhost:5000")
     print(" Default admin:      admin / admin123")
     print("=" * 60)
     zc = start_mdns()
     try:
-        app.run(host="0.0.0.0", port=5000, debug=True)
+        socketio.run(app, host="0.0.0.0", port=5000, debug=True)
     finally:
         stop_mdns(zc)
 

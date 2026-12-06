@@ -177,6 +177,11 @@ def init_database():
         ("blog:create", "Create blog posts", "blog", "create"),
         ("blog:update", "Edit blog posts", "blog", "update"),
         ("blog:delete", "Delete blog posts", "blog", "delete"),
+        # Appointments
+        ("appointments:create", "Book appointments", "appointments", "create"),
+        ("appointments:read", "View appointment list", "appointments", "read"),
+        ("appointments:update", "Update appointment status", "appointments", "update"),
+        ("appointments:delete", "Delete appointments", "appointments", "delete"),
         # Dashboard
         ("dashboard:read", "View dashboard statistics", "dashboard", "read"),
         # System
@@ -203,6 +208,7 @@ def init_database():
             "team:read", "team:create", "team:update", "team:delete",
             "case_studies:read", "case_studies:create", "case_studies:update", "case_studies:delete",
             "blog:read", "blog:create", "blog:update", "blog:delete",
+            "appointments:read", "appointments:create", "appointments:update", "appointments:delete",
             "dashboard:read",
             "settings:read", "settings:update", "logs:read",
         ],
@@ -217,10 +223,12 @@ def init_database():
             "blog:read", "blog:create", "blog:update",
             "dashboard:read",
             "settings:read", "logs:read",
+            "appointments:read", "appointments:update",
         ],
         "user": [
             "devices:read", "devices:control",
             "dashboard:read",
+            "appointments:create",
         ],
         "viewer": [
             "devices:read",
@@ -384,6 +392,25 @@ def init_database():
     """)
 
     # -------------------------------------------------
+    # Appointments table (Booking system)
+    # -------------------------------------------------
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS appointments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_name TEXT NOT NULL,
+            customer_email TEXT NOT NULL,
+            customer_phone TEXT,
+            service_type TEXT NOT NULL,
+            appointment_date TEXT NOT NULL,
+            appointment_time TEXT NOT NULL,
+            status TEXT DEFAULT 'pending',            -- pending / confirmed / completed / cancelled
+            notes TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # -------------------------------------------------
     # Seed sample services
     # -------------------------------------------------
     sample_services = [
@@ -479,6 +506,23 @@ def init_database():
                 INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, is_featured)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """, cs)
+
+    # -------------------------------------------------
+    # Seed sample appointments
+    # -------------------------------------------------
+    sample_appointments = [
+        ("John Smith", "john.smith@email.com", "+1 (555) 123-4567", "Smart Home Implementation", "2026-12-15", "10:00", "pending", "Interested in full home automation for new house"),
+        ("Sarah Johnson", "sarah.j@email.com", "+1 (555) 234-5678", "IoT Consulting", "2026-12-16", "14:30", "confirmed", "Office automation consultation"),
+        ("Mike Chen", "mike.c@email.com", "+1 (555) 345-6789", "Custom IoT Development", "2026-12-17", "09:00", "pending", "Custom sensor system for warehouse"),
+    ]
+    cur.execute("SELECT COUNT(*) FROM appointments")
+    count = cur.fetchone()[0]
+    if count == 0:
+        for a in sample_appointments:
+            cur.execute("""
+                INSERT INTO appointments (customer_name, customer_email, customer_phone, service_type, appointment_date, appointment_time, status, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, a)
 
     conn.commit()
     conn.close()
