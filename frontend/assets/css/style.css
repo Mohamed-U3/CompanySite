@@ -163,6 +163,7 @@ body {
   color: var(--text);
   line-height: 1.6;
   overflow-x: hidden;
+  cursor: none;
 }
 
 a { text-decoration: none; color: inherit; }
@@ -1146,6 +1147,13 @@ tr:hover td { background: #f8fafc; }
 
 .tab-btn:hover { color: var(--primary); }
 .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.dark-theme .tab-btn {
+  color: #cbd5e1;
+}
+
+.dark-theme .tab-btn:hover { color: var(--accent); }
+.dark-theme .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
