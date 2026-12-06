@@ -75,18 +75,37 @@
   </div>
 
   <!-- Hero -->
-  <section class="hero" style="padding: 5rem 2rem; text-align: center;">
+  <section class="hero" style="padding: 5rem 2rem; text-align: center; position: relative; overflow: hidden;">
+    <canvas id="hero-particles" class="particle-canvas"></canvas>
     <div class="hero-content">
-      <h1 style="font-size: 3.5rem; font-weight: 800; color: white; margin-bottom: 1.5rem; line-height: 1.1;">
+      <h1 class="gradient-text reveal reveal-delay-1" style="font-size: 3.5rem; font-weight: 800; color: white; margin-bottom: 1.5rem; line-height: 1.1;">
         Intelligent IoT Solutions <br>
         for Homes &amp; Businesses
       </h1>
-      <p style="font-size: 1.25rem; color: #cbd5e1; margin-bottom: 2.5rem; line-height: 1.7; max-width: 700px; margin-left: auto; margin-right: auto;">
+      <p class="reveal reveal-delay-2" style="font-size: 1.25rem; color: #cbd5e1; margin-bottom: 2.5rem; line-height: 1.7; max-width: 700px; margin-left: auto; margin-right: auto;">
         We design, develop, and implement smart home and business automation systems — from lighting and climate to security and energy management.
       </p>
-      <div class="hero-actions">
+      <div class="hero-actions reveal reveal-delay-3">
         <a href="/services.html" class="btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">Explore Our Services</a>
         <a href="/contact.html" class="btn-outline" style="padding: 1rem 2rem; font-size: 1rem;">Request a Consultation</a>
+      </div>
+      <div class="hero-stats reveal reveal-delay-3">
+        <div class="stat-item">
+          <span class="stat-number counter-number" data-count="500">0</span>
+          <span class="stat-label">Homes Automated</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number counter-number" data-count="50">0</span>
+          <span class="stat-label">Commercial Projects</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number counter-number" data-count="99">0</span>
+          <span class="stat-label">% Uptime Guarantee</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number counter-number" data-count="24">0</span>
+          <span class="stat-label">/7 Support</span>
+        </div>
       </div>
     </div>
   </section>
@@ -120,6 +139,84 @@
     </div>
     <div class="testimonial-grid" id="homeTestimonialGrid">
       <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading testimonials...</div>
+    </div>
+  </section>
+
+  <!-- Smart Home Visualizer -->
+  <section class="section reveal reveal-delay-2" style="background: #fff; padding: 4rem 2rem;">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;">Live Smart Home Visualizer</h2>
+      <p style="color: var(--text-muted);">Click rooms and devices to see them respond in real time.</p>
+    </div>
+    <div class="smart-home-visualizer">
+      <div class="home-floor-plan">
+        <div class="room" data-room="living-room">
+          <div class="room-icon">&#127968;</div>
+          <div class="room-label">Living Room</div>
+          <div class="room-device-count">4 devices</div>
+        </div>
+        <div class="room" data-room="kitchen">
+          <div class="room-icon">&#127869;</div>
+          <div class="room-label">Kitchen</div>
+          <div class="room-device-count">3 devices</div>
+        </div>
+        <div class="room" data-room="bedroom">
+          <div class="room-icon">&#128706;</div>
+          <div class="room-label">Bedroom</div>
+          <div class="room-device-count">3 devices</div>
+        </div>
+      </div>
+
+      <div style="max-width: 700px; margin: 2rem auto 0;">
+        <div class="device-card device-online" data-device="smart-bulb">
+          <div class="device-info">
+            <div class="device-name">Smart Bulb</div>
+            <div class="device-category">Lighting &#8226; Living Room</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Online</div>
+        </div>
+        <div class="device-card device-online" data-device="smart-thermostat">
+          <div class="device-info">
+            <div class="device-name">Smart Thermostat</div>
+            <div class="device-category">Climate &#8226; Hallway</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Online</div>
+        </div>
+        <div class="device-card device-online" data-device="smart-lock">
+          <div class="device-info">
+            <div class="device-name">Smart Door Lock</div>
+            <div class="device-category">Security &#8226; Front Door</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Online</div>
+        </div>
+        <div class="device-card device-online" data-device="smart-camera">
+          <div class="device-info">
+            <div class="device-name">Security Camera</div>
+            <div class="device-category">Security &#8226; Backyard</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Online</div>
+        </div>
+        <div class="device-card device-offline" data-device="smart-plug">
+          <div class="device-info">
+            <div class="device-name">Smart Plug</div>
+            <div class="device-category">Power &#8226; Kitchen</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-offline">Offline</div>
+        </div>
+        <div class="device-card device-online" data-device="smart-speaker">
+          <div class="device-info">
+            <div class="device-name">Smart Speaker</div>
+            <div class="device-category">Entertainment &#8226; Living Room</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Online</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -169,7 +266,10 @@
 
   <script src="/static/js/app.js"></script>
   <script src="/static/js/api.js"></script>
+  <script src="/static/js/wow.js"></script>
   <script>
+    // Initialize wow effects (particles, cursor, scroll reveal, visualizer)
+    initWowEffects();
     // Mobile dashboard button
     const mobileDashboardBtn = document.getElementById("mobileDashboardBtn");
     const mobileLoginBtn = document.getElementById("mobileLoginBtn");

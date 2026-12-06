@@ -222,6 +222,11 @@ document.addEventListener("DOMContentLoaded", () => {
   initMobileMenu();
   initNavbarScroll();
 
+  // Initialize wow effects if available
+  if (typeof initWowEffects === "function") {
+    initWowEffects();
+  }
+
   // Global AJAX error handler for fetch-based toasts
   const origFetch = window.fetch;
   window.fetch = async (...args) => {
