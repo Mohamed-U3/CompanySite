@@ -1,12 +1,30 @@
 /**
- * IoT Smart Home Co. - "Wow" Effects Module
- * Particle background, scroll animations, custom cursor, and interactive device controls.
- * No external dependencies - pure vanilla JS + Canvas.
+ * U3 Smart — Architectural Interactive Effects Engine
+ * 3D perspective card tilt, radial warm-gold spotlight hover, magnetic buttons,
+ * scroll progress indicator, warm amber particle constellation, and showroom scene switcher.
  */
-if (!window.__iotWowModuleLoaded) {
-  window.__iotWowModuleLoaded = true;
+if (!window.__u3WowModuleLoaded) {
+  window.__u3WowModuleLoaded = true;
 
-  // ---------- Particle Background ----------
+  // ---------- Top Scroll Progress Indicator ----------
+  function initScrollProgress() {
+    if (document.querySelector(".scroll-progress-bar")) return;
+    const bar = document.createElement("div");
+    bar.className = "scroll-progress-bar";
+    document.body.prepend(bar);
+
+    const update = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      bar.style.width = pct + "%";
+    };
+
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
+  // ---------- Warm Amber / Champagne Gold Particle Constellation ----------
   function initParticleCanvas(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas || canvas.dataset.wowInitialized) return;
@@ -15,9 +33,9 @@ if (!window.__iotWowModuleLoaded) {
     const ctx = canvas.getContext("2d");
     let width, height;
     let particles = [];
-    const particleCount = 60;
+    const particleCount = 68;
     const mouse = { x: null, y: null };
-    const radius = 150;
+    const radius = 160;
 
     function resize() {
       width = canvas.width = canvas.offsetWidth || window.innerWidth;
@@ -28,13 +46,15 @@ if (!window.__iotWowModuleLoaded) {
     function initParticles() {
       particles = [];
       for (let i = 0; i < particleCount; i++) {
+        const warmTone = Math.random() > 0.35 ? "251, 191, 36" : "253, 230, 138";
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.5,
-          vy: (Math.random() - 0.5) * 0.5,
-          size: Math.random() * 2 + 1,
-          opacity: Math.random() * 0.5 + 0.1,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          size: Math.random() * 2.3 + 0.8,
+          opacity: Math.random() * 0.55 + 0.15,
+          rgb: warmTone,
         });
       }
     }
@@ -55,8 +75,8 @@ if (!window.__iotWowModuleLoaded) {
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < radius && dist > 0) {
             const force = (radius - dist) / radius;
-            p.x -= (dx / dist) * force * 2;
-            p.y -= (dy / dist) * force * 2;
+            p.x -= (dx / dist) * force * 1.6;
+            p.y -= (dy / dist) * force * 1.6;
           }
         }
 
@@ -66,10 +86,10 @@ if (!window.__iotWowModuleLoaded) {
           const dy = p.y - p2.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
 
-          if (dist < 120) {
+          if (dist < 130) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(34, 211, 238, ${0.1 - dist / 1200})`;
-            ctx.lineWidth = 0.5;
+            ctx.strokeStyle = `rgba(245, 158, 11, ${(1 - dist / 130) * 0.16})`;
+            ctx.lineWidth = 0.6;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
@@ -78,7 +98,7 @@ if (!window.__iotWowModuleLoaded) {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34, 211, 238, ${p.opacity})`;
+        ctx.fillStyle = `rgba(${p.rgb}, ${p.opacity})`;
         ctx.fill();
       });
 
@@ -97,63 +117,101 @@ if (!window.__iotWowModuleLoaded) {
     });
 
     window.addEventListener("resize", resize);
-
     resize();
     draw();
   }
 
+  // ---------- 3D-Tilt & Radial Spotlight Hover ----------
+  const TILT_SELECTOR = ".feature-card, .product-card, .case-card, .pricing-card, .stat-card";
+
+  function bindTiltAndSpotlight(root = document) {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
+    root.querySelectorAll(TILT_SELECTOR).forEach((card) => {
+      if (card.dataset.tiltBound) return;
+      card.dataset.tiltBound = "true";
+
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        card.style.setProperty("--mouse-x", `${x}px`);
+        card.style.setProperty("--mouse-y", `${y}px`);
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const maxTilt = 5.5;
+        const rotateX = ((y - centerY) / centerY) * -maxTilt;
+        const rotateY = ((x - centerX) / centerX) * maxTilt;
+
+        card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+  }
+
+  // ---------- Magnetic CTA Buttons ----------
+  const MAGNETIC_SELECTOR = ".btn-primary, .btn-outline, .nav-btn:not(#darkModeToggle)";
+
+  function bindMagneticButtons(root = document) {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
+    root.querySelectorAll(MAGNETIC_SELECTOR).forEach((btn) => {
+      if (btn.dataset.magneticBound) return;
+      btn.dataset.magneticBound = "true";
+
+      btn.addEventListener("mousemove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const relX = e.clientX - rect.left - rect.width / 2;
+        const relY = e.clientY - rect.top - rect.height / 2;
+        btn.style.transform = `translate(${(relX * 0.2).toFixed(1)}px, ${(relY * 0.25 - 2).toFixed(1)}px)`;
+      });
+
+      btn.addEventListener("mouseleave", () => {
+        btn.style.transform = "";
+      });
+    });
+  }
+
+  // Automatically attach 3D-tilt & magnetic effects to dynamically rendered API cards
+  let mutationObserverStarted = false;
+  function observeDynamicElements() {
+    if (mutationObserverStarted || !document.body) return;
+    mutationObserverStarted = true;
+
+    const mo = new MutationObserver(() => {
+      bindTiltAndSpotlight(document);
+      bindMagneticButtons(document);
+      initScrollReveal();
+    });
+
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+
   // ---------- Scroll Reveal ----------
   function initScrollReveal() {
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: "0px 0px -50px 0px",
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("revealed");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, observerOptions);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
+    );
 
     document.querySelectorAll(".reveal:not(.revealed)").forEach((el) => {
       observer.observe(el);
     });
   }
 
-  // ---------- Custom Cursor ----------
-  function initCustomCursor() {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-    if (document.querySelector(".custom-cursor")) return;
-
-    const cursor = document.createElement("div");
-    cursor.className = "custom-cursor";
-    document.body.appendChild(cursor);
-    document.documentElement.classList.add("has-custom-cursor");
-
-    document.addEventListener("mousemove", (e) => {
-      cursor.style.left = e.clientX + "px";
-      cursor.style.top = e.clientY + "px";
-    });
-
-    document.addEventListener("mousedown", () => {
-      cursor.classList.add("cursor-click");
-    });
-
-    document.addEventListener("mouseup", () => {
-      cursor.classList.remove("cursor-click");
-    });
-
-    document.querySelectorAll("a, button, .feature-card, .product-card, .btn-primary, .btn-outline").forEach((el) => {
-      el.dataset.cursorBound = "true";
-      el.addEventListener("mouseenter", () => cursor.classList.add("cursor-hover"));
-      el.addEventListener("mouseleave", () => cursor.classList.remove("cursor-hover"));
-    });
-  }
-
-  // ---------- Interactive Smart Home Visualizer ----------
+  // ---------- Interactive Luxury Showroom Visualizer ----------
   function initSmartHomeVisualizer() {
     const visualizer = document.querySelector(".smart-home-visualizer");
     if (!visualizer || visualizer.dataset.wowInitialized) return;
@@ -161,6 +219,7 @@ if (!window.__iotWowModuleLoaded) {
 
     const rooms = visualizer.querySelectorAll("[data-room]");
     const devices = visualizer.querySelectorAll("[data-device]");
+    const scenePills = visualizer.querySelectorAll("[data-scene]");
     const deviceStates = {};
 
     devices.forEach((dev) => {
@@ -171,27 +230,60 @@ if (!window.__iotWowModuleLoaded) {
     function updateDeviceVisual(deviceId, isOnline) {
       const dev = visualizer.querySelector(`[data-device="${deviceId}"]`);
       if (!dev) return;
-      const indicator = dev.querySelector(".device-status") || visualizer.querySelector(`[data-status="${deviceId}"]`);
-      const icon = dev.querySelector(".device-icon");
+      const indicator = dev.querySelector(".device-status");
 
-      if (isOnline) {
-        dev.classList.add("device-online");
-        dev.classList.remove("device-offline");
-        if (indicator) {
-          indicator.textContent = "Online";
-          indicator.className = "device-status status-online";
-        }
-        if (icon) icon.style.color = "#22c55e";
-      } else {
-        dev.classList.add("device-offline");
-        dev.classList.remove("device-online");
-        if (indicator) {
-          indicator.textContent = "Offline";
-          indicator.className = "device-status status-offline";
-        }
-        if (icon) icon.style.color = "#94a3b8";
+      dev.classList.toggle("device-online", isOnline);
+      dev.classList.toggle("device-offline", !isOnline);
+      if (indicator) {
+        indicator.textContent = isOnline ? "Active" : "Standby";
+        indicator.className = `device-status status-${isOnline ? "online" : "offline"}`;
       }
     }
+
+    // Scene presets (Morning Sunlight, Evening Lounge, Cinema Mode, Away Guard)
+    const scenes = {
+      evening: {
+        glow: "rgba(245, 158, 11, 0.28)",
+        label: "Evening Lounge Scene",
+        states: { "smart-bulb": true, "smart-thermostat": true, "smart-lock": true, "smart-camera": true, "smart-plug": false, "smart-speaker": true },
+      },
+      morning: {
+        glow: "rgba(253, 230, 138, 0.26)",
+        label: "Morning Daylight Scene",
+        states: { "smart-bulb": true, "smart-thermostat": true, "smart-lock": false, "smart-camera": true, "smart-plug": true, "smart-speaker": true },
+      },
+      cinema: {
+        glow: "rgba(180, 83, 9, 0.28)",
+        label: "Private Cinema Scene",
+        states: { "smart-bulb": false, "smart-thermostat": true, "smart-lock": true, "smart-camera": true, "smart-plug": false, "smart-speaker": true },
+      },
+      away: {
+        glow: "rgba(16, 185, 129, 0.2)",
+        label: "Away Eco-Guard Scene",
+        states: { "smart-bulb": false, "smart-thermostat": false, "smart-lock": true, "smart-camera": true, "smart-plug": false, "smart-speaker": false },
+      },
+    };
+
+    scenePills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const key = pill.dataset.scene;
+        const preset = scenes[key];
+        if (!preset) return;
+
+        scenePills.forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        visualizer.style.setProperty("--scene-glow", preset.glow);
+
+        Object.entries(preset.states).forEach(([id, state]) => {
+          deviceStates[id] = state;
+          updateDeviceVisual(id, state);
+        });
+
+        if (typeof window.showToast === "function") {
+          window.showToast(`${preset.label} activated`, "info", "U3 Scene Engine");
+        }
+      });
+    });
 
     rooms.forEach((room) => {
       room.addEventListener("click", () => {
@@ -200,14 +292,19 @@ if (!window.__iotWowModuleLoaded) {
 
         const roomId = room.dataset.room;
         const roomLabel = room.querySelector(".room-label")?.textContent || roomId;
-        if (typeof window.showToast === "function") {
-          window.showToast(`Selected ${roomLabel}`, "info");
-        }
 
-        room.style.transform = "scale(0.95)";
-        setTimeout(() => {
-          room.style.transform = "scale(1)";
-        }, 150);
+        devices.forEach((dev) => {
+          const devRoom = dev.dataset.roomTarget;
+          if (!devRoom || roomId === "all") {
+            dev.style.display = "";
+          } else {
+            dev.style.display = devRoom === roomId ? "" : "none";
+          }
+        });
+
+        if (typeof window.showToast === "function") {
+          window.showToast(`Viewing ${roomLabel}`, "info");
+        }
       });
     });
 
@@ -220,13 +317,8 @@ if (!window.__iotWowModuleLoaded) {
 
         updateDeviceVisual(id, newState);
 
-        dev.style.transform = "scale(0.97)";
-        setTimeout(() => {
-          dev.style.transform = "scale(1)";
-        }, 150);
-
         if (typeof window.showToast === "function") {
-          window.showToast(`${name} turned ${newState ? "ON" : "OFF"}`, "success");
+          window.showToast(`${name} ${newState ? "activated" : "set to standby"}`, "success");
         }
       });
     });
@@ -247,17 +339,18 @@ if (!window.__iotWowModuleLoaded) {
             const counter = entry.target;
             counter.dataset.counted = "true";
             const target = parseInt(counter.dataset.count, 10);
-            const duration = 2000;
+            const suffix = counter.dataset.suffix || "";
+            const duration = 1800;
             const increment = target / (duration / 16);
             let current = 0;
 
             const timer = setInterval(() => {
               current += increment;
               if (current >= target) {
-                counter.textContent = target.toLocaleString();
+                counter.textContent = target.toLocaleString() + suffix;
                 clearInterval(timer);
               } else {
-                counter.textContent = Math.floor(current).toLocaleString();
+                counter.textContent = Math.floor(current).toLocaleString() + suffix;
               }
             }, 16);
 
@@ -265,57 +358,26 @@ if (!window.__iotWowModuleLoaded) {
           }
         });
       },
-      { threshold: 0.5 }
+      { threshold: 0.4 }
     );
 
     counters.forEach((c) => observer.observe(c));
   }
 
-  // ---------- Gradient Text Animation ----------
-  function initGradientText() {
-    const texts = document.querySelectorAll(".gradient-text:not([data-gradient-init])");
-    texts.forEach((text) => {
-      text.dataset.gradientInit = "true";
-      text.style.background = "linear-gradient(90deg, #ffffff, #22d3ee, #38bdf8, #ffffff)";
-      text.style.backgroundSize = "200% auto";
-      text.style.color = "transparent";
-      text.style.backgroundClip = "text";
-      text.style.webkitBackgroundClip = "text";
-    });
-  }
-
   // ---------- Initialize All ----------
-  let wowInitialized = false;
   function initWowEffects() {
+    initScrollProgress();
     initParticleCanvas("hero-particles");
     initScrollReveal();
-    initCustomCursor();
+    bindTiltAndSpotlight(document);
+    bindMagneticButtons(document);
     initSmartHomeVisualizer();
     initCounters();
-    initGradientText();
-
-    if (!wowInitialized && typeof window.showToast === "function") {
-      wowInitialized = true;
-      const origShowToast = window.showToast;
-      window.showToast = function (message, type, title) {
-        origShowToast(message, type, title);
-        document.querySelectorAll("a, button").forEach((el) => {
-          if (!el.dataset.cursorBound) {
-            el.dataset.cursorBound = "true";
-            el.addEventListener("mouseenter", () => {
-              const cursor = document.querySelector(".custom-cursor");
-              if (cursor) cursor.classList.add("cursor-hover");
-            });
-            el.addEventListener("mouseleave", () => {
-              const cursor = document.querySelector(".custom-cursor");
-              if (cursor) cursor.classList.remove("cursor-hover");
-            });
-          }
-        });
-      };
-    }
+    observeDynamicElements();
   }
 
   window.initWowEffects = initWowEffects;
   window.initParticleCanvas = initParticleCanvas;
+  window.bindTiltAndSpotlight = bindTiltAndSpotlight;
+  window.bindMagneticButtons = bindMagneticButtons;
 }

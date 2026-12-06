@@ -1,9 +1,9 @@
 @echo off
-title IoT Smart Home Company - Server
+title U3 Smart - Server
 
 echo.
 echo ============================================
-echo   IoT Smart Home Company Website
+echo   U3 Smart — Architectural Smart Living
 echo ============================================
 echo.
 

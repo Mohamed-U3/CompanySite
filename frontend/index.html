@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Professional IoT devices and smart home implementation services. Smart lighting, climate control, security, and custom IoT development for homes and businesses.">
-  <meta name="keywords" content="IoT, smart home, home automation, IoT consulting, smart lighting, climate control, security systems">
-  <meta name="author" content="IoT Smart Home Co.">
-  <meta property="og:title" content="IoT Smart Home Co. | Smart Living, Simplified.">
-  <meta property="og:description" content="Professional IoT devices and smart home implementation services for homes and businesses.">
+  <meta name="description" content="U3 Smart — Bespoke architectural smart-home automation, luxury lighting scenes, climate intelligence, and commercial IoT engineering.">
+  <meta name="keywords" content="U3 Smart, architectural smart home, luxury home automation, smart lighting, climate control, Matter, KNX, IoT consulting">
+  <meta name="author" content="U3 Smart">
+  <meta property="og:title" content="U3 Smart | Architectural Smart Living, Perfected.">
+  <meta property="og:description" content="Bespoke smart-living architecture, ambient lighting scenes, invisible security, and commercial IoT engineering.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://iotsmarthome.example/">
-  <meta property="og:image" content="/static/images/og-image.jpg">
+  <meta property="og:url" content="https://u3smart.com/">
+  <meta property="og:image" content="/static/images/logo.svg">
   <meta name="twitter:card" content="summary_large_image">
-  <title>IoT Smart Home Co. | Smart Living, Simplified.</title>
+  <title>U3 Smart | Architectural Smart Living, Perfected.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/static/css/style.css">
   <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
@@ -26,39 +26,45 @@
   <nav class="navbar">
     <div class="navbar-inner">
       <a href="/" class="logo">
-        <div class="logo-icon">IOT</div>
-        <span>IoT Smart Home Co.</span>
+        <img src="/static/images/logo.svg" alt="U3 Smart Logo" class="logo-mark">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
       </a>
 
       <div class="nav-links hidden md:flex">
         <a href="/" class="nav-link active">Home</a>
         <a href="/services.html" class="nav-link">Services</a>
         <a href="/pricing.html" class="nav-link">Pricing</a>
-        <a href="/case-studies.html" class="nav-link">Case Studies</a>
-        <a href="/team.html" class="nav-link">Team</a>
-        <a href="/company.html" class="nav-link">Company</a>
-        <a href="/blog.html" class="nav-link">Blog</a>
+        <a href="/case-studies.html" class="nav-link">Portfolio</a>
+        <a href="/team.html" class="nav-link">Studio</a>
+        <a href="/company.html" class="nav-link">About</a>
+        <a href="/blog.html" class="nav-link">Journal</a>
         <a href="/appointments.html" class="nav-link">Book</a>
         <a href="/contact.html" class="nav-link">Contact</a>
       </div>
 
       <div class="flex items-center gap-3">
         <span id="userDisplay" class="text-sm text-muted hidden md:inline" data-user-display></span>
-        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Login</button>
-        <button class="nav-btn" data-login-btn data-auth-state="logged-in" style="display: none;">Dashboard</button>
-        <button class="nav-btn secondary" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">&#x1F31A;</button>
-        <span id="wsStatusIndicator" class="ws-status ws-offline">&#x1F4E7; Disconnected</span>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
+        <button class="nav-btn" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <button class="nav-btn secondary" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Showroom Theme">&#127769;</button>
+        <span id="wsStatusIndicator" class="ws-status ws-offline">&#9679; Offline</span>
       </div>
 
       <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
     </div>
   </nav>
 
-  <!-- Mobile Menu Overlay -->
+  <!-- Mobile Menu -->
   <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
   <div id="mobileMenu" class="mobile-menu">
     <div class="mobile-menu-close">
-      <h3>IoT Smart Home Co.</h3>
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <img src="/static/images/logo.svg" alt="U3 Smart" style="width:32px; height:32px; border-radius:8px;">
+        <h3>U3 Smart</h3>
+      </div>
       <button id="mobileMenuClose">&#10006;</button>
     </div>
     <nav>
@@ -66,208 +72,289 @@
         <li><a href="/">Home</a></li>
         <li><a href="/services.html">Services</a></li>
         <li><a href="/pricing.html">Pricing</a></li>
-        <li><a href="/case-studies.html">Case Studies</a></li>
-        <li><a href="/team.html">Team</a></li>
-        <li><a href="/company.html">Company</a></li>
-        <li><a href="/blog.html">Blog</a></li>
-        <li><a href="/appointments.html">Book Appointment</a></li>
+        <li><a href="/case-studies.html">Portfolio</a></li>
+        <li><a href="/team.html">Studio Team</a></li>
+        <li><a href="/company.html">About U3 Smart</a></li>
+        <li><a href="/blog.html">Journal</a></li>
+        <li><a href="/appointments.html">Book Showroom Consultation</a></li>
         <li><a href="/contact.html">Contact</a></li>
       </ul>
     </nav>
     <div class="auth-actions">
-      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Client Login</button>
       <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
     </div>
   </div>
 
-  <!-- Hero -->
-  <section class="hero" style="padding: 5rem 2rem; text-align: center; position: relative; overflow: hidden;">
+  <!-- Architectural Showroom Hero -->
+  <section class="hero">
     <canvas id="hero-particles" class="particle-canvas"></canvas>
     <div class="hero-content">
-      <h1 class="gradient-text reveal reveal-delay-1" style="font-size: 3.5rem; font-weight: 800; color: white; margin-bottom: 1.5rem; line-height: 1.1;">
-        Intelligent IoT Solutions <br>
-        for Homes &amp; Businesses
+      <div class="hero-eyebrow reveal">
+        <span class="hero-eyebrow-dot"></span>
+        U3 Smart &bull; Bespoke Connected Architecture
+      </div>
+      <h1 class="gradient-text reveal reveal-delay-1">
+        Spaces That Sense, Adapt &amp;<br>Elevate How You Live
       </h1>
-      <p class="reveal reveal-delay-2" style="font-size: 1.25rem; color: #cbd5e1; margin-bottom: 2.5rem; line-height: 1.7; max-width: 700px; margin-left: auto; margin-right: auto;">
-        We design, develop, and implement smart home and business automation systems — from lighting and climate to security and energy management.
+      <p class="reveal reveal-delay-2">
+        U3 Smart crafts invisible architectural automation — harmonizing warm circadian lighting, whisper-quiet climate, biometric security, and multi-room acoustics under one effortless interface.
       </p>
       <div class="hero-actions reveal reveal-delay-3">
-        <a href="/services.html" class="btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">Explore Our Services</a>
-        <a href="/contact.html" class="btn-outline" style="padding: 1rem 2rem; font-size: 1rem;">Request a Consultation</a>
+        <a href="/appointments.html" class="btn-primary">Book Private Consultation &#8594;</a>
+        <a href="#showroom-visualizer" class="btn-outline">Experience Interactive Showroom</a>
       </div>
+
       <div class="hero-stats reveal reveal-delay-3">
         <div class="stat-item">
-          <span class="stat-number counter-number" data-count="500">0</span>
-          <span class="stat-label">Homes Automated</span>
+          <span class="stat-number counter-number" data-count="500" data-suffix="+">0</span>
+          <span class="stat-label">Residences Crafted</span>
         </div>
         <div class="stat-item">
-          <span class="stat-number counter-number" data-count="50">0</span>
-          <span class="stat-label">Commercial Projects</span>
+          <span class="stat-number counter-number" data-count="35" data-suffix="%">0</span>
+          <span class="stat-label">Avg. Energy Saved</span>
         </div>
         <div class="stat-item">
-          <span class="stat-number counter-number" data-count="99">0</span>
-          <span class="stat-label">% Uptime Guarantee</span>
+          <span class="stat-number counter-number" data-count="99" data-suffix=".9%">0</span>
+          <span class="stat-label">Local Mesh Uptime</span>
         </div>
         <div class="stat-item">
-          <span class="stat-number counter-number" data-count="24">0</span>
-          <span class="stat-label">/7 Support</span>
+          <span class="stat-number counter-number" data-count="24" data-suffix="/7">0</span>
+          <span class="stat-label">Concierge Monitoring</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Services Preview -->
+  <!-- Architectural Ecosystem Marquee -->
+  <div class="architectural-marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="marquee-item"><span>&#9670;</span> Circadian Lighting Design</div>
+      <div class="marquee-item"><span>&#9670;</span> Matter &amp; Thread Mesh</div>
+      <div class="marquee-item"><span>&#9670;</span> Invisible Acoustic Suites</div>
+      <div class="marquee-item"><span>&#9670;</span> Adaptive Climate Zones</div>
+      <div class="marquee-item"><span>&#9670;</span> Biometric Perimeter Security</div>
+      <div class="marquee-item"><span>&#9670;</span> Zero-Cloud Local Privacy</div>
+      <div class="marquee-item"><span>&#9670;</span> Bespoke Commercial Building IoT</div>
+      <!-- Duplicate sequence for seamless infinite loop -->
+      <div class="marquee-item"><span>&#9670;</span> Circadian Lighting Design</div>
+      <div class="marquee-item"><span>&#9670;</span> Matter &amp; Thread Mesh</div>
+      <div class="marquee-item"><span>&#9670;</span> Invisible Acoustic Suites</div>
+      <div class="marquee-item"><span>&#9670;</span> Adaptive Climate Zones</div>
+      <div class="marquee-item"><span>&#9670;</span> Biometric Perimeter Security</div>
+      <div class="marquee-item"><span>&#9670;</span> Zero-Cloud Local Privacy</div>
+      <div class="marquee-item"><span>&#9670;</span> Bespoke Commercial Building IoT</div>
+    </div>
+  </div>
+
+  <!-- Signature Pillars -->
   <section class="section">
-    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
-      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Our Core Services</h2>
-      <p style="color: var(--text-muted);">Complete IoT solutions from strategy to deployment.</p>
+    <div class="section-header reveal">
+      <span class="section-kicker">The U3 Smart Standard</span>
+      <h2>Designed Like Architecture. Engineered Like Aerospace.</h2>
+      <p>Move your cursor across any card to feel our tactile 3D glass &amp; ambient warm-gold lighting finish.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">&#10024;</div>
+        <h3>Warm Circadian Lighting</h3>
+        <p>Tunable architectural luminaires shift naturally from crisp 5000K morning daylight to soothing 2200K candlelight every evening.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">&#128737;&#65039;</div>
+        <h3>Sovereign Local Intelligence</h3>
+        <p>Your residence responds in under 15 milliseconds over encrypted local networks — never dependent on third-party clouds.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">&#127963;&#65039;</div>
+        <h3>Flush Wall Aesthetics</h3>
+        <p>No plastic clutter. Brushed brass keypads, concealed sensors, and one unified U3 Smart glass console for every room.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Luxury Showroom Visualizer -->
+  <section id="showroom-visualizer" class="section" style="background: #fff;">
+    <div class="section-header reveal">
+      <span class="section-kicker">Interactive Experience</span>
+      <h2>Live U3 Smart Residence Simulator</h2>
+      <p>Trigger curated lighting &amp; climate scenes, filter by architectural zone, or tap individual fixtures in real time.</p>
+    </div>
+
+    <div class="smart-home-visualizer reveal reveal-delay-1">
+      <!-- One-Tap Architectural Scene Bar -->
+      <div class="scene-bar">
+        <button type="button" class="scene-pill active" data-scene="evening">&#127769; Evening Lounge</button>
+        <button type="button" class="scene-pill" data-scene="morning">&#9728;&#65039; Morning Daylight</button>
+        <button type="button" class="scene-pill" data-scene="cinema">&#127916; Private Cinema</button>
+        <button type="button" class="scene-pill" data-scene="away">&#128274; Away Eco-Guard</button>
+      </div>
+
+      <!-- Floor Plan Zones -->
+      <div class="home-floor-plan">
+        <div class="room room-active" data-room="all">
+          <div class="room-icon">&#127968;</div>
+          <div class="room-label">Whole Residence</div>
+          <div class="room-device-count">6 active zones</div>
+        </div>
+        <div class="room" data-room="living-room">
+          <div class="room-icon">&#128715;&#65039;</div>
+          <div class="room-label">Grand Salon</div>
+          <div class="room-device-count">Lighting &amp; Audio</div>
+        </div>
+        <div class="room" data-room="perimeter">
+          <div class="room-icon">&#128737;&#65039;</div>
+          <div class="room-label">Suite &amp; Perimeter</div>
+          <div class="room-device-count">Climate &amp; Access</div>
+        </div>
+      </div>
+
+      <!-- Interactive Fixtures -->
+      <div class="visualizer-devices-grid">
+        <div class="device-card device-online" data-device="smart-bulb" data-room-target="living-room">
+          <div class="device-info">
+            <div class="device-name">Cove Linear Chandelier</div>
+            <div class="device-category">2700K Warm Dim &bull; Grand Salon</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Active</div>
+        </div>
+
+        <div class="device-card device-online" data-device="smart-thermostat" data-room-target="perimeter">
+          <div class="device-info">
+            <div class="device-name">Radiant Climate Suite</div>
+            <div class="device-category">21.5&deg;C Whisper HVAC &bull; Master Wing</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Active</div>
+        </div>
+
+        <div class="device-card device-online" data-device="smart-lock" data-room-target="perimeter">
+          <div class="device-info">
+            <div class="device-name">Biometric Entry Mortise</div>
+            <div class="device-category">Encrypted Deadbolt &bull; Foyer</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Active</div>
+        </div>
+
+        <div class="device-card device-online" data-device="smart-camera" data-room-target="perimeter">
+          <div class="device-info">
+            <div class="device-name"> Courtyard 4K Sentry</div>
+            <div class="device-category">AI Perimeter Vision &bull; Exterior</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Active</div>
+        </div>
+
+        <div class="device-card device-offline" data-device="smart-plug" data-room-target="living-room">
+          <div class="device-info">
+            <div class="device-name">Espresso Bar Relay</div>
+            <div class="device-category">Smart Power Load &bull; Chef's Kitchen</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-offline">Standby</div>
+        </div>
+
+        <div class="device-card device-online" data-device="smart-speaker" data-room-target="living-room">
+          <div class="device-info">
+            <div class="device-name">In-Ceiling Spatial Audio</div>
+            <div class="device-category">Dolby Atmos Zone &bull; Grand Salon</div>
+          </div>
+          <div class="device-toggle"></div>
+          <div class="device-status status-online">Active</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Services Preview -->
+  <section class="section">
+    <div class="section-header reveal">
+      <span class="section-kicker">Capabilities</span>
+      <h2>End-to-End Architectural Services</h2>
+      <p>From blueprint consulting with your interior architect to white-glove installation and 24/7 care.</p>
     </div>
     <div class="services-grid" id="homeServicesGrid">
-      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading services...</div>
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading U3 Smart services...</div>
     </div>
   </section>
 
   <!-- Case Studies Preview -->
   <section class="section" style="background: #fff;">
-    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
-      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Featured Projects</h2>
-      <p style="color: var(--text-muted);">Real implementations with measurable results.</p>
+    <div class="section-header reveal">
+      <span class="section-kicker">Selected Commissions</span>
+      <h2>Signature Installations</h2>
+      <p>Measured energy savings, effortless ambiance, and proven ROI across homes and commercial estates.</p>
     </div>
     <div class="case-grid" id="homeCaseGrid">
-      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading projects...</div>
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading commissions...</div>
     </div>
   </section>
 
   <!-- Testimonials -->
   <section class="section">
-    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
-      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Client Success Stories</h2>
+    <div class="section-header reveal">
+      <span class="section-kicker">Client Perspectives</span>
+      <h2>Trusted by Homeowners &amp; Visionary Brands</h2>
     </div>
     <div class="testimonial-grid" id="homeTestimonialGrid">
-      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading testimonials...</div>
-    </div>
-  </section>
-
-  <!-- Smart Home Visualizer -->
-  <section class="section reveal reveal-delay-2" style="background: #fff; padding: 4rem 2rem;">
-    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
-      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;">Live Smart Home Visualizer</h2>
-      <p style="color: var(--text-muted);">Click rooms and devices to see them respond in real time.</p>
-    </div>
-    <div class="smart-home-visualizer">
-      <div class="home-floor-plan">
-        <div class="room" data-room="living-room">
-          <div class="room-icon">&#127968;</div>
-          <div class="room-label">Living Room</div>
-          <div class="room-device-count">4 devices</div>
-        </div>
-        <div class="room" data-room="kitchen">
-          <div class="room-icon">&#127869;</div>
-          <div class="room-label">Kitchen</div>
-          <div class="room-device-count">3 devices</div>
-        </div>
-        <div class="room" data-room="bedroom">
-          <div class="room-icon">&#128706;</div>
-          <div class="room-label">Bedroom</div>
-          <div class="room-device-count">3 devices</div>
-        </div>
-      </div>
-
-      <div style="max-width: 700px; margin: 2rem auto 0;">
-        <div class="device-card device-online" data-device="smart-bulb">
-          <div class="device-info">
-            <div class="device-name">Smart Bulb</div>
-            <div class="device-category">Lighting &#8226; Living Room</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Online</div>
-        </div>
-        <div class="device-card device-online" data-device="smart-thermostat">
-          <div class="device-info">
-            <div class="device-name">Smart Thermostat</div>
-            <div class="device-category">Climate &#8226; Hallway</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Online</div>
-        </div>
-        <div class="device-card device-online" data-device="smart-lock">
-          <div class="device-info">
-            <div class="device-name">Smart Door Lock</div>
-            <div class="device-category">Security &#8226; Front Door</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Online</div>
-        </div>
-        <div class="device-card device-online" data-device="smart-camera">
-          <div class="device-info">
-            <div class="device-name">Security Camera</div>
-            <div class="device-category">Security &#8226; Backyard</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Online</div>
-        </div>
-        <div class="device-card device-offline" data-device="smart-plug">
-          <div class="device-info">
-            <div class="device-name">Smart Plug</div>
-            <div class="device-category">Power &#8226; Kitchen</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-offline">Offline</div>
-        </div>
-        <div class="device-card device-online" data-device="smart-speaker">
-          <div class="device-info">
-            <div class="device-name">Smart Speaker</div>
-            <div class="device-category">Entertainment &#8226; Living Room</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Online</div>
-        </div>
-      </div>
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading client stories...</div>
     </div>
   </section>
 
   <!-- CTA -->
-  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
-    <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem;">Ready to build your smart solution?</h2>
-    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Schedule a free consultation with our IoT experts.</p>
-    <a href="/contact.html" class="btn-primary">Request a Quote</a>
+  <section class="section" style="background: linear-gradient(135deg, #0c0a09 0%, #1c1917 100%); color: white; text-align: center; padding: 5rem 2rem;">
+    <div style="max-width: 720px; margin: 0 auto;">
+      <span class="section-kicker" style="color: #fbbf24;">Private Showroom &amp; Site Walkthroughs</span>
+      <h2 style="font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; margin-bottom: 1rem; color: #fafaf9;">Ready to Commission Your U3 Smart Space?</h2>
+      <p style="color: #d6d3d1; max-width: 600px; margin: 0 auto 2.25rem; font-size: 1.1rem;">Meet with a U3 Smart systems architect to blueprint lighting, climate, security, and custom automation for your property.</p>
+      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <a href="/appointments.html" class="btn-primary">Book Showroom Session &#8594;</a>
+        <a href="/contact.html" class="btn-outline">Request Custom Proposal</a>
+      </div>
+    </div>
   </section>
 
   <!-- Footer -->
   <footer>
     <div class="footer-grid">
       <div class="footer-col">
-        <h4>IoT Smart Home Co.</h4>
-        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified.</p>
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <img src="/static/images/logo.svg" alt="U3 Smart" style="width:38px; height:38px; border-radius:10px;">
+          <h4 style="margin-bottom:0;">U3 Smart</h4>
+        </div>
+        <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
       </div>
       <div class="footer-col">
-        <h4>Services</h4>
+        <h4>Capabilities</h4>
         <ul>
-          <li><a href="/services.html">Smart Home Implementation</a></li>
-          <li><a href="/services.html">IoT Consulting</a></li>
-          <li><a href="/services.html">Custom Development</a></li>
-          <li><a href="/services.html">Maintenance &amp; Support</a></li>
+          <li><a href="/services.html">Smart Residence Implementation</a></li>
+          <li><a href="/services.html">Architectural IoT Consulting</a></li>
+          <li><a href="/services.html">Bespoke Firmware &amp; Cloud</a></li>
+          <li><a href="/pricing.html">Transparent Investment Plans</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Company</h4>
+        <h4>Studio</h4>
         <ul>
-          <li><a href="/company.html">About Us</a></li>
-          <li><a href="/team.html">Our Team</a></li>
+          <li><a href="/company.html">About U3 Smart</a></li>
+          <li><a href="/team.html">Leadership &amp; Engineers</a></li>
           <li><a href="/case-studies.html">Case Studies</a></li>
-          <li><a href="/blog.html">Blog</a></li>
+          <li><a href="/blog.html">Insights Journal</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Support</h4>
+        <h4>Client Care</h4>
         <ul>
-          <li><a href="/support.html">Support Portal</a></li>
-          <li><a href="/contact.html">Contact Us</a></li>
-          <li><a href="/login.html">Client Login</a></li>
+          <li><a href="/appointments.html">Book Consultation</a></li>
+          <li><a href="/support.html">24/7 Support Center</a></li>
+          <li><a href="/contact.html">Contact Studio</a></li>
+          <li><a href="/login.html">Client Portal Login</a></li>
         </ul>
       </div>
     </div>
-    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
+    <div class="footer-bottom">&copy; 2026 U3 Smart. All rights reserved. &bull; <a href="/privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="/terms.html" style="color:#a8a29e;">Terms</a></div>
   </footer>
 
   <script src="/static/js/wow.js"></script>
@@ -278,14 +365,13 @@
         const data = await api.get("/services");
         const grid = document.getElementById("homeServicesGrid");
         grid.innerHTML = data.services
-          .filter(s => s.is_featured)
           .slice(0, 4)
           .map(s => `
             <div class="feature-card service-card">
-              <div class="feature-icon" style="font-size: 2rem;">${s.icon || '&#128187;'}</div>
-              <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">${s.title}</h3>
-              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem;">${s.subtitle || ''}</p>
-              <a href="/services.html" style="font-size: 0.85rem; color: var(--accent); font-weight: 600; text-decoration: none;">Learn more &#8594;</a>
+              <div class="feature-icon" style="font-size: 1.85rem;">${s.icon || '&#10024;'}</div>
+              <h3>${s.title}</h3>
+              <p style="margin-bottom: 1.1rem;">${s.description || s.subtitle || ''}</p>
+              <a href="/services.html" style="font-size: 0.88rem; color: var(--accent); font-weight: 700;">Explore capability &#8594;</a>
             </div>
           `).join("");
       } catch (e) {
@@ -300,10 +386,17 @@
           .slice(0, 3)
           .map(c => `
             <div class="product-card case-card">
-              <div class="product-image" style="height: 160px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: var(--text-muted); font-size: 3rem;">&#128221;</div>
-              <div class="product-info" style="padding: 1.25rem;">
-                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">${c.client_name}</div>
-                <h3 style="font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">${c.title}</h3>
+              <div class="product-image">
+                <div style="text-align:center;">
+                  <div style="font-size:2.6rem; margin-bottom:0.35rem;">&#127963;&#65039;</div>
+                  <span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.16em; color:#fde68a; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.35); padding:0.25rem 0.7rem; border-radius:999px;">${c.client_industry || 'Architecture'}</span>
+                </div>
+              </div>
+              <div class="product-info">
+                <div style="font-size: 0.82rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem;">${c.client_name}</div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">${c.title}</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1rem;">${c.solution || c.challenge || ''}</p>
+                <a href="/case-studies.html" style="margin-top:auto; font-size:0.86rem; font-weight:700; color:var(--accent);">Read case study &#8594;</a>
               </div>
             </div>
           `).join("");
@@ -315,13 +408,13 @@
         const data = await api.get("/testimonials");
         const grid = document.getElementById("homeTestimonialGrid");
         grid.innerHTML = data.testimonials.slice(0, 3).map(t => `
-          <div class="feature-card" style="padding: 1.5rem;">
-            <p style="color: var(--text-muted); font-style: italic; font-size: 0.95rem; margin-bottom: 1rem;">"${t.content}"</p>
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">${t.client_name}</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);">${t.client_company || ''}</div>
+          <div class="feature-card">
+            <div style="color: var(--accent-bright); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 0.85rem;">${'&#9733;'.repeat(t.rating || 5)}</div>
+            <p style="font-style: italic; font-size: 0.98rem; margin-bottom: 1.35rem; color: var(--text);">"${t.content}"</p>
+            <div style="border-top: 1px solid var(--border); padding-top: 0.9rem;">
+              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text);">${t.client_name}</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">${t.client_role ? t.client_role + ' &bull; ' : ''}${t.client_company || ''}</div>
             </div>
-            <div style="color: var(--accent); margin-top: 0.5rem;">${'&#9733;'.repeat(t.rating || 5)}</div>
           </div>
         `).join("");
       } catch (e) {

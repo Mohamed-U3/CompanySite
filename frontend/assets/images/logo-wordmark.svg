@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 110" fill="none">
+  <defs>
+    <linearGradient id="wBg" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="100%" stop-color="#0c0a09"/>
+    </linearGradient>
+    <linearGradient id="wGold" x1="12" y1="12" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="48%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(5, 5)">
+    <rect x="2" y="2" width="96" height="96" rx="24" fill="url(#wBg)" stroke="url(#wGold)" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M30 28 L50 16 L70 28" stroke="url(#wGold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 33 Q50 25 62 33" stroke="#fde68a" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="50" cy="16" r="3" fill="#fde68a"/>
+    <path d="M22 41 V62 C22 72.5 30 80 40 80 C49 80 56 73.5 56 63.5 V41" stroke="url(#wGold)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M63 42 H78 L69.5 56 C76 57 80 61.5 80 67.8 C80 75 74 80 65.5 80 H61.5" stroke="url(#wGold)" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="122" y="58" fill="#f59e0b" font-family="'Plus Jakarta Sans', 'Outfit', Inter, sans-serif" font-weight="800" font-size="38" letter-spacing="-0.5">U3</text>
+  <text x="178" y="58" fill="currentColor" font-family="'Plus Jakarta Sans', 'Outfit', Inter, sans-serif" font-weight="700" font-size="38" letter-spacing="-0.5">Smart</text>
+  <text x="124" y="80" fill="#a8a29e" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-weight="600" font-size="11.5" letter-spacing="3.5">ARCHITECTURAL LIVING</text>
+</svg>

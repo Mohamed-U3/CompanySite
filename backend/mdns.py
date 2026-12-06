@@ -1,7 +1,7 @@
 """
-mDNS (multicast DNS) advertiser for the IoT Smart Home Company website.
+mDNS (multicast DNS) advertiser for the U3 Smart website.
 Registers the Flask server on the local network so it can be reached at:
-    http://iot-smart-home.local:5000
+    http://u3-smart.local:5000
 """
 import socket
 from zeroconf import Zeroconf, ServiceInfo
@@ -22,22 +22,22 @@ def get_local_ip():
 
 
 def start_mdns():
-    """Register an mDNS service so the site is discoverable as iot-smart-home.local."""
+    """Register an mDNS service so the site is discoverable as u3-smart.local."""
     try:
         zeroconf = Zeroconf()
         ip = get_local_ip()
 
         info = ServiceInfo(
             "_http._tcp.local.",
-            "IoT-Smart-Home._http._tcp.local.",
+            "U3-Smart._http._tcp.local.",
             addresses=[socket.inet_aton(ip)],
             port=5000,
             properties={"path": "/"},
-            server="iot-smart-home.local.",
+            server="u3-smart.local.",
         )
 
         zeroconf.register_service(info)
-        print(f"mDNS registered: iot-smart-home.local -> {ip}:5000")
+        print(f"mDNS registered: u3-smart.local -> {ip}:5000")
         return zeroconf
     except Exception as exc:
         print(f"mDNS could not be started: {exc}")

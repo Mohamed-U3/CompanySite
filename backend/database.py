@@ -1,5 +1,5 @@
 """
-Database module for IoT Smart Home Company website.
+Database module for U3 Smart website.
 Handles SQLite connection, schema initialization, and seed data.
 """
 import sqlite3
@@ -260,7 +260,7 @@ def init_database():
     admin_pw = bcrypt.hashpw("admin123".encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     cur.execute(
         "INSERT OR IGNORE INTO users (username, email, password_hash, full_name, role_id) VALUES (?, ?, ?, ?, ?)",
-        ("admin", "admin@iotsmarthome.com", admin_pw, "System Administrator",
+        ("admin", "admin@u3smart.com", admin_pw, "U3 Smart Administrator",
          (cur.execute("SELECT id FROM roles WHERE name = 'admin'").fetchone()["id"])),
     )
 
@@ -446,15 +446,15 @@ def init_database():
     # Seed sample testimonials
     # -------------------------------------------------
     sample_testimonials = [
-        ("Sarah Chen", "GreenLeaf Offices", "Office Manager",
-         "IoT Smart Home Co. transformed our office into a fully automated workspace. The lighting and climate controls alone cut our energy bills by 30%.",
-         5, "/static/images/client-1.jpg", 1),
-        ("Marcus Rodriguez", "Riverbend Manufacturing", "Operations Director",
-         "Their custom IoT development team built us a sensor network that tracks equipment health in real-time. Downtime has dropped significantly.",
-         5, "/static/images/client-2.jpg", 1),
-        ("Emily Watson", "Harborview Hotel", "General Manager",
-         "From smart locks to guest room automation, the implementation was seamless. Our guests love the experience.",
-         4, "/static/images/client-3.jpg", 0),
+        ("Sarah Chen", "GreenLeaf Executive Suites", "Workplace Director",
+         "U3 Smart transformed our headquarters into a warm, effortlessly intelligent environment. Architectural lighting and climate automation alone cut our energy draw by 30%.",
+         5, "/static/images/logo.svg", 1),
+        ("Marcus Rodriguez", "Riverbend Atelier", "Operations Director",
+         "The U3 Smart engineering team built a bespoke sensor and environmental network that monitors every zone in real time with zero visual clutter.",
+         5, "/static/images/logo.svg", 1),
+        ("Emily Watson", "Harborview Boutique Hotel", "General Manager",
+         "From keyless suite entry to warm evening arrival scenes, U3 Smart delivered a five-star guest experience from day one.",
+         5, "/static/images/logo.svg", 1),
     ]
     cur.execute("SELECT COUNT(*) FROM testimonials")
     count = cur.fetchone()[0]
@@ -469,12 +469,12 @@ def init_database():
     # Seed sample team members
     # -------------------------------------------------
     sample_team = [
-        ("David Park", "Founder & CEO", "15+ years in IoT and smart building systems.",
-         "/static/images/team-1.jpg", "david@iotsmarthome.example", "+1 (555) 010-1001", 1),
-        ("Lisa Nakamura", "CTO", "Expert in embedded systems, firmware, and cloud IoT platforms.",
-         "/static/images/team-2.jpg", "lisa@iotsmarthome.example", "+1 (555) 010-1002", 1),
-        ("Robert Kim", "Lead Implementation Engineer", "Certified smart home installer with 200+ residential projects.",
-         "/static/images/team-3.jpg", "robert@iotsmarthome.example", "+1 (555) 010-1003", 0),
+        ("David Park", "Founder & Principal Architect", "15+ years designing luxury smart residences and connected commercial spaces.",
+         "/static/images/logo.svg", "david@u3smart.com", "+1 (555) 010-1001", 1),
+        ("Lisa Nakamura", "Chief Technology Officer", "Specialist in embedded systems, Matter/Thread mesh architecture, and cloud platforms.",
+         "/static/images/logo.svg", "lisa@u3smart.com", "+1 (555) 010-1002", 1),
+        ("Robert Kim", "Lead Systems Integrator", "Certified automation engineer with 200+ bespoke residential and hospitality commissions.",
+         "/static/images/logo.svg", "robert@u3smart.com", "+1 (555) 010-1003", 1),
     ]
     cur.execute("SELECT COUNT(*) FROM team_members")
     count = cur.fetchone()[0]
@@ -550,6 +550,10 @@ def init_database():
                 INSERT INTO blog_posts (title, slug, excerpt, content, featured_image, author_id, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             """, bp)
+
+    # Refresh existing local seed text so rebrand shows immediately even on an existing DB
+    cur.execute("UPDATE testimonials SET content = REPLACE(content, 'IoT Smart Home Co.', 'U3 Smart')")
+    cur.execute("UPDATE team_members SET email = REPLACE(email, '@iotsmarthome.example', '@u3smart.com'), is_featured = 1")
 
     conn.commit()
     conn.close()

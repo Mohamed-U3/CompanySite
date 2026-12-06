@@ -1,5 +1,5 @@
 /**
- * IoT Smart Home Company - Global UI JavaScript
+ * U3 Smart - Global UI JavaScript
  * Handles toast notifications, mobile menu, navbar state, auth, dark mode, and WebSocket UI.
  */
 if (!window.__iotAppInitialized) {
@@ -338,6 +338,28 @@ if (!window.__iotAppInitialized) {
     }
   }
 
+  // ---------- Load Effects Engine Automatically ----------
+  function ensureWowEffectsLoaded() {
+    if (typeof window.initWowEffects === "function") {
+      window.initWowEffects();
+      return;
+    }
+    const existing = document.querySelector('script[src="/static/js/wow.js"]');
+    if (existing) {
+      existing.addEventListener("load", () => {
+        if (typeof window.initWowEffects === "function") window.initWowEffects();
+      });
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = "/static/js/wow.js";
+    s.async = true;
+    s.onload = () => {
+      if (typeof window.initWowEffects === "function") window.initWowEffects();
+    };
+    document.head.appendChild(s);
+  }
+
   // ---------- Initialize on DOM Ready ----------
   function bootstrapApp() {
     window.updateAuthUI();
@@ -345,10 +367,7 @@ if (!window.__iotAppInitialized) {
     initNavbarScroll();
     initDarkMode();
     initWebSocket();
-
-    if (typeof window.initWowEffects === "function") {
-      window.initWowEffects();
-    }
+    ensureWowEffectsLoaded();
   }
 
   if (document.readyState === "loading") {

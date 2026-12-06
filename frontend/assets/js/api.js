@@ -1,5 +1,5 @@
 /**
- * API client for IoT Smart Home Company website.
+ * API client for U3 Smart website.
  * Handles fetch requests with automatic JWT token injection.
  * Guarded against duplicate script inclusions across pages.
  */

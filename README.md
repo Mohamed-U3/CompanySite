@@ -1,6 +1,6 @@
-# IoT Smart Home Company Website
+# U3 Smart — Architectural Smart Living Website
 
-A full-stack company website for selling IoT devices and smart home implementation services, with a customer dashboard, admin panel, and role-based user permission system.
+A full-stack luxury architectural smart-living & IoT automation platform with an interactive showroom experience, customer control portal, admin panel, and role-based access control.
 
 ## 🚀 Quick Start
 
@@ -19,7 +19,7 @@ A full-stack company website for selling IoT devices and smart home implementati
    ```
    Running on http://127.0.0.1:5000
    Running on http://192.168.25.97:5000
-   mDNS registered: iot-smart-home.local -> 192.168.25.97:5000
+   mDNS registered: u3-smart.local -> 192.168.25.97:5000
    ```
 
 ### Access the Site
@@ -27,7 +27,7 @@ A full-stack company website for selling IoT devices and smart home implementati
 |-------------|-----|
 | On this computer | http://127.0.0.1:5000 |
 | Other devices on Wi-Fi | http://192.168.25.97:5000 |
-| mDNS (local domain) | http://iot-smart-home.local:5000 |
+| mDNS (local domain) | http://u3-smart.local:5000 |
 
 ### Default Admin Login
 - **Username:** `admin`

@@ -1,5 +1,5 @@
 """
-Main Flask application for the IoT Smart Home Company website.
+Main Flask application for the U3 Smart website.
 Provides:
 - Public pages (served by frontend)
 - REST API for auth, users, devices, dashboard, admin
@@ -604,8 +604,8 @@ def list_logs():
 @require_permission("settings:read")
 def get_settings():
     return jsonify({
-        "site_name": "IoT Smart Home Co.",
-        "company_tagline": "Smart Living, Simplified.",
+        "site_name": "U3 Smart",
+        "company_tagline": "Architectural Smart Living, Perfected.",
         "maintenance_mode": False,
     })
 

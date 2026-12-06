@@ -1,5 +1,5 @@
 """
-Entry point for the IoT Smart Home Company website.
+Entry point for the U3 Smart website.
 Installs dependencies if needed, then starts the Flask backend.
 """
 import os
@@ -34,9 +34,9 @@ def main():
     zc = None
     if not is_reloader_child:
         print("=" * 60)
-        print(" IoT Smart Home Company Website")
+        print(" U3 Smart — Architectural Smart Living")
         print(" Backend running at: http://localhost:5000")
-        print(" mDNS address:       http://iot-smart-home.local:5000")
+        print(" mDNS address:       http://u3-smart.local:5000")
         print(" WebSocket enabled:  ws://localhost:5000")
         print(" Default admin:      admin / admin123")
         print("=" * 60)

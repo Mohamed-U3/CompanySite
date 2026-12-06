@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel | IoT Smart Home Co.</title>
+  <title>Admin Panel | U3 Smart</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
 </head>
 <body class="antialiased">
 
   <nav class="navbar">
     <div class="navbar-inner">
       <a href="/" class="logo">
-        <div class="logo-icon">IOT</div>
-        <span>Admin Panel</span>
+        <img src="/static/images/logo.svg" alt="U3 Smart Logo" class="logo-mark">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
       </a>
 
       <div class="nav-links hidden md:flex">
@@ -35,7 +39,7 @@
   <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
   <div id="mobileMenu" class="mobile-menu">
     <div class="mobile-menu-close">
-      <h3>IoT Smart Home Co.</h3>
+      <div style="display:flex; align-items:center; gap:0.6rem;"><img src="/static/images/logo.svg" alt="U3 Smart" style="width:30px; height:30px; border-radius:8px;"><h3>U3 Smart</h3></div>
       <button id="mobileMenuClose">&#10006;</button>
     </div>
     <nav>
@@ -57,7 +61,7 @@
 
   <div class="admin-layout">
     <aside class="sidebar">
-      <div class="sidebar-brand">Admin Panel</div>
+      <div class="sidebar-brand"><img src="/static/images/logo.svg" alt="U3" style="width:28px;height:28px;border-radius:8px;"> U3 Smart Admin</div>
       <nav>
         <ul>
           <li><a href="/dashboard.html">&#128200; Overview</a></li>
