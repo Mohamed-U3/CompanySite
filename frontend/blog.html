@@ -35,6 +35,29 @@
       <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
     </div>
   </nav>
+  <!-- Mobile Menu Overlay -->
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-menu-close">
+      <h3>IoT Smart Home Co.</h3>
+      <button id="mobileMenuClose">&#10006;</button>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/services.html">Services</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/team.html">Team</a></li>
+        <li><a href="/company.html">Company</a></li>
+        <li><a href="/blog.html">Blog</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
 
   <!-- Page Header -->
   <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
@@ -139,5 +162,7 @@
     }
     loadBlog();
   </script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/api.js"></script>
 </body>
 </html>

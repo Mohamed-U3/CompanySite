@@ -852,10 +852,26 @@ def serve_index():
 @app.route("/<path:page>.html")
 def serve_page(page):
     allowed = ["login", "register", "dashboard", "admin", "devices", "products",
-               "about", "contact", "services", "case-studies", "team", "company", "support", "blog"]
+               "about", "contact", "services", "case-studies", "team", "company",
+               "support", "blog", "pricing", "privacy", "terms", "404"]
     if page not in allowed:
-        return jsonify({"error": "Page not found"}), 404
+        return serve_404()
     return send_from_directory(FRONTEND_DIR, f"{page}.html")
+
+
+@app.route("/sitemap.xml")
+def serve_sitemap():
+    return send_from_directory(FRONTEND_DIR, "sitemap.xml", mimetype="application/xml")
+
+
+@app.route("/robots.txt")
+def serve_robots():
+    return send_from_directory(FRONTEND_DIR, "robots.txt", mimetype="text/plain")
+
+
+@app.errorhandler(404)
+def serve_404(e=None):
+    return send_from_directory(FRONTEND_DIR, "404.html"), 404
 
 
 @app.route("/static/<path:filename>")

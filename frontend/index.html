@@ -3,11 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Professional IoT devices and smart home implementation services. Smart lighting, climate control, security, and custom IoT development for homes and businesses.">
+  <meta name="keywords" content="IoT, smart home, home automation, IoT consulting, smart lighting, climate control, security systems">
+  <meta name="author" content="IoT Smart Home Co.">
+  <meta property="og:title" content="IoT Smart Home Co. | Smart Living, Simplified.">
+  <meta property="og:description" content="Professional IoT devices and smart home implementation services for homes and businesses.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://iotsmarthome.example/">
+  <meta property="og:image" content="/static/images/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <title>IoT Smart Home Co. | Smart Living, Simplified.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
 </head>
 <body class="antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
 
   <!-- Navbar -->
   <nav class="navbar">
@@ -28,25 +41,50 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
-        <button class="nav-btn" id="hpLoginBtn">Login</button>
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline" data-user-display></span>
+        <button class="nav-btn secondary" data-login-btn>Login</button>
+        <button class="nav-btn" data-login-btn>Dashboard</button>
       </div>
 
       <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
     </div>
   </nav>
 
+  <!-- Mobile Menu Overlay -->
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-menu-close">
+      <h3>IoT Smart Home Co.</h3>
+      <button id="mobileMenuClose">&#10006;</button>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/services.html">Services</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/team.html">Team</a></li>
+        <li><a href="/company.html">Company</a></li>
+        <li><a href="/blog.html">Blog</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
   <!-- Hero -->
   <section class="hero" style="padding: 5rem 2rem; text-align: center;">
-    <div style="max-width: 800px; margin: 0 auto;">
-      <h1 style="font-size: 3.5rem; font-weight: 700; color: white; margin-bottom: 1.5rem; line-height: 1.1;">
+    <div class="hero-content">
+      <h1 style="font-size: 3.5rem; font-weight: 800; color: white; margin-bottom: 1.5rem; line-height: 1.1;">
         Intelligent IoT Solutions <br>
         for Homes &amp; Businesses
       </h1>
-      <p style="font-size: 1.25rem; color: #cbd5e1; margin-bottom: 2rem; line-height: 1.6;">
+      <p style="font-size: 1.25rem; color: #cbd5e1; margin-bottom: 2.5rem; line-height: 1.7; max-width: 700px; margin-left: auto; margin-right: auto;">
         We design, develop, and implement smart home and business automation systems — from lighting and climate to security and energy management.
       </p>
-      <div class="hero-actions" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <div class="hero-actions">
         <a href="/services.html" class="btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">Explore Our Services</a>
         <a href="/contact.html" class="btn-outline" style="padding: 1rem 2rem; font-size: 1rem;">Request a Consultation</a>
       </div>
@@ -56,11 +94,10 @@
   <!-- Services Preview -->
   <section class="section">
     <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
-      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Our Core Services</h2>
+      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Our Core Services</h2>
       <p style="color: var(--text-muted);">Complete IoT solutions from strategy to deployment.</p>
     </div>
     <div class="services-grid" id="homeServicesGrid">
-      <!-- Services injected by JS -->
       <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading services...</div>
     </div>
   </section>
@@ -68,11 +105,10 @@
   <!-- Case Studies Preview -->
   <section class="section" style="background: #fff;">
     <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
-      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Featured Projects</h2>
+      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Featured Projects</h2>
       <p style="color: var(--text-muted);">Real implementations with measurable results.</p>
     </div>
     <div class="case-grid" id="homeCaseGrid">
-      <!-- Case studies injected by JS -->
       <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading projects...</div>
     </div>
   </section>
@@ -80,17 +116,16 @@
   <!-- Testimonials -->
   <section class="section">
     <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
-      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Client Success Stories</h2>
+      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Client Success Stories</h2>
     </div>
     <div class="testimonial-grid" id="homeTestimonialGrid">
-      <!-- Testimonials injected by JS -->
       <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading testimonials...</div>
     </div>
   </section>
 
   <!-- CTA -->
   <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
-    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Ready to build your smart solution?</h2>
+    <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem;">Ready to build your smart solution?</h2>
     <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Schedule a free consultation with our IoT experts.</p>
     <a href="/contact.html" class="btn-primary">Request a Quote</a>
   </section>
@@ -132,22 +167,30 @@
     <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
   </footer>
 
+  <script src="/static/js/app.js"></script>
   <script src="/static/js/api.js"></script>
   <script>
-    // Login button state
-    const loginBtn = document.getElementById("hpLoginBtn");
-    if (loginBtn) {
-      const token = localStorage.getItem("iot_auth_token");
-      if (token) {
-        loginBtn.textContent = "Client Portal";
-        loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
-      } else {
-        loginBtn.onclick = () => { window.location.href = "/login.html"; };
-      }
+    // Mobile dashboard button
+    const mobileDashboardBtn = document.getElementById("mobileDashboardBtn");
+    const mobileLoginBtn = document.getElementById("mobileLoginBtn");
+    if (mobileDashboardBtn) {
+      mobileDashboardBtn.onclick = () => {
+        document.getElementById("mobileMenu").classList.remove("open");
+        document.getElementById("mobileMenuOverlay").classList.remove("open");
+        document.body.style.overflow = "";
+        if (getToken()) { window.location.href = "/dashboard.html"; } else { window.location.href = "/login.html"; }
+      };
+    }
+    if (mobileLoginBtn) {
+      mobileLoginBtn.onclick = () => {
+        document.getElementById("mobileMenu").classList.remove("open");
+        document.getElementById("mobileMenuOverlay").classList.remove("open");
+        document.body.style.overflow = "";
+        window.location.href = "/login.html";
+      };
     }
 
     async function loadHomeData() {
-      // Load services (featured)
       try {
         const data = await api.get("/services");
         const grid = document.getElementById("homeServicesGrid");
@@ -156,8 +199,8 @@
           .slice(0, 4)
           .map(s => `
             <div class="feature-card service-card">
-              <div class="feature-icon" style="font-size: 2rem;">${s.icon || '🔧'}</div>
-              <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${s.title}</h3>
+              <div class="feature-icon" style="font-size: 2rem;">${s.icon || '&#128187;';}</div>
+              <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">${s.title}</h3>
               <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem;">${s.subtitle || ''}</p>
               <a href="/services.html" style="font-size: 0.85rem; color: var(--accent); font-weight: 600; text-decoration: none;">Learn more &#8594;</a>
             </div>
@@ -166,7 +209,6 @@
         document.getElementById("homeServicesGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load services.</div>';
       }
 
-      // Load case studies (featured)
       try {
         const data = await api.get("/case-studies");
         const grid = document.getElementById("homeCaseGrid");
@@ -178,7 +220,7 @@
               <div class="product-image" style="height: 160px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: var(--text-muted); font-size: 3rem;">&#128221;</div>
               <div class="product-info" style="padding: 1.25rem;">
                 <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">${c.client_name}</div>
-                <h3 style="font-size: 1rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${c.title}</h3>
+                <h3 style="font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">${c.title}</h3>
               </div>
             </div>
           `).join("");
@@ -186,7 +228,6 @@
         document.getElementById("homeCaseGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load case studies.</div>';
       }
 
-      // Load testimonials (featured)
       try {
         const data = await api.get("/testimonials");
         const grid = document.getElementById("homeTestimonialGrid");
@@ -194,7 +235,7 @@
           <div class="feature-card" style="padding: 1.5rem;">
             <p style="color: var(--text-muted); font-style: italic; font-size: 0.95rem; margin-bottom: 1rem;">"${t.content}"</p>
             <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <div style="font-weight: 600; color: var(--primary); font-size: 0.9rem;">${t.client_name}</div>
+              <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">${t.client_name}</div>
               <div style="font-size: 0.8rem; color: var(--text-muted);">${t.client_company || ''}</div>
             </div>
             <div style="color: var(--accent); margin-top: 0.5rem;">${'&#9733;'.repeat(t.rating || 5)}</div>

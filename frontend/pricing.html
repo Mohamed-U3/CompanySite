@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Transparent pricing for IoT smart home implementation, consulting, and development services. Choose the plan that fits your needs.">
+  <meta property="og:title" content="Pricing | IoT Smart Home Co.">
+  <meta property="og:type" content="website">
+  <title>Pricing | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/services.html" class="nav-link">Services</a>
+        <a href="/case-studies.html" class="nav-link">Case Studies</a>
+        <a href="/team.html" class="nav-link">Team</a>
+        <a href="/company.html" class="nav-link">Company</a>
+        <a href="/blog.html" class="nav-link">Blog</a>
+        <a href="/contact.html" class="nav-link">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline" data-user-display></span>
+        <button class="nav-btn secondary" data-login-btn>Login</button>
+        <button class="nav-btn" data-login-btn>Dashboard</button>
+      </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+    </div>
+  </nav>
+
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-menu-close">
+      <h3>IoT Smart Home Co.</h3>
+      <button id="mobileMenuClose">&#10006;</button>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/services.html">Services</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/team.html">Team</a></li>
+        <li><a href="/company.html">Company</a></li>
+        <li><a href="/blog.html">Blog</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 800; margin-bottom: 0.75rem;">Transparent Pricing</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Simple, transparent pricing for IoT implementation and consulting services.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Choose Your Plan</h2>
+      <p style="color: var(--text-muted);">Every project is unique. Contact us for a custom quote tailored to your needs.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <!-- Consulting -->
+      <div class="pricing-card">
+        <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">IoT Consulting</h3>
+        <div class="pricing-price">From <span>/hour</span></div>
+        <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">$150</div>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Strategy, architecture, vendor selection, and ROI analysis for your IoT initiative.</p>
+        <ul class="pricing-features">
+          <li>IoT roadmap development</li>
+          <li>Technology selection guidance</li>
+          <li>Vendor evaluation &amp; negotiation</li>
+          <li>ROI &amp; feasibility analysis</li>
+        </ul>
+        <a href="/contact.html" class="btn-block">Schedule Consultation</a>
+      </div>
+
+      <!-- Implementation -->
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Most Popular</div>
+        <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Smart Home Implementation</h3>
+        <div class="pricing-price">From <span>/project</span></div>
+        <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">$2,500</div>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Full-home automation design, device installation, and system integration.</p>
+        <ul class="pricing-features">
+          <li>Home assessment &amp; design</li>
+          <li>Device procurement &amp; installation</li>
+          <li>System integration &amp; configuration</li>
+          <li>User training &amp; handoff</li>
+          <li>30-day support warranty</li>
+        </ul>
+        <a href="/contact.html" class="btn-block">Get a Quote</a>
+      </div>
+
+      <!-- Development -->
+      <div class="pricing-card">
+        <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Custom IoT Development</h3>
+        <div class="pricing-price">From <span>/project</span></div>
+        <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">$5,000</div>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Bespoke firmware, mobile apps, and cloud platforms for your specific requirements.</p>
+        <ul class="pricing-features">
+          <li>Custom firmware development</li>
+          <li>Mobile application development</li>
+          <li>Cloud backend &amp; API integration</li>
+          <li>Testing &amp; deployment</li>
+        </ul>
+        <a href="/contact.html" class="btn-block">Request a Quote</a>
+      </div>
+
+      <!-- Maintenance -->
+      <div class="pricing-card">
+        <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Maintenance &amp; Support</h3>
+        <div class="pricing-price">From <span>/month</span></div>
+        <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">$99</div>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Proactive monitoring, firmware updates, and technical support for your smart system.</p>
+        <ul class="pricing-features">
+          <li>24/7 system monitoring</li>
+          <li>Regular firmware updates</li>
+          <li>Troubleshooting &amp; repairs</li>
+          <li>Priority technical support</li>
+        </ul>
+        <a href="/contact.html" class="btn-block">Sign Up for Support</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: #fff;">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Frequently Asked Questions</h2>
+    </div>
+    <div style="max-width: 700px; margin: 0 auto;">
+      <div style="border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          What factors affect the cost of implementation? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          Costs depend on home size, number of devices, system complexity, and whether you need custom development. We provide a detailed quote after consultation.
+        </div>
+      </div>
+      <div style="border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          Do you offer financing? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          We offer flexible payment plans for implementation projects over $5,000. Contact us to discuss financing options.
+        </div>
+      </div>
+      <div style="border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          Is there a warranty on installations? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          Yes, all installations include a 30-day workmanship warranty. Manufacturer warranties on devices vary by brand.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem;">Ready to get started?</h2>
+    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Request a free, no-obligation quote for your project.</p>
+    <a href="/contact.html" class="btn-primary">Request a Quote</a>
+  </section>
+
+  <footer>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script>
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      const isOpen = answer.style.display === 'block';
+      document.querySelectorAll('.faq-answer').forEach(a => a.style.display = 'none');
+      document.querySelectorAll('.faq-question').forEach(q => {
+        q.textContent = q.textContent.replace(' &#9662;', ' &#9660;');
+      });
+      if (!isOpen) {
+        answer.style.display = 'block';
+        btn.textContent = btn.textContent.replace(' &#9660;', ' &#9662;');
+      }
+    }
+  </script>
+</body>
+</html>
