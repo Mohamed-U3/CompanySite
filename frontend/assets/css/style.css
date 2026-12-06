@@ -163,7 +163,16 @@ body {
   color: var(--text);
   line-height: 1.6;
   overflow-x: hidden;
-  cursor: none;
+  cursor: none !important;
+}
+
+html {
+  cursor: none !important;
+}
+
+/* Hide original cursor on all interactive elements */
+a, button, input, select, textarea, [role="button"], [onclick], .feature-card, .product-card, .case-card, .btn-primary, .btn-outline, .btn-block, .btn-sm, .tab-btn, .nav-btn, .mobile-menu-btn {
+  cursor: none !important;
 }
 
 a { text-decoration: none; color: inherit; }
@@ -1149,11 +1158,11 @@ tr:hover td { background: #f8fafc; }
 .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
 .dark-theme .tab-btn {
-  color: #cbd5e1;
+  color: #cbd5e1 !important;
 }
 
-.dark-theme .tab-btn:hover { color: var(--accent); }
-.dark-theme .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.dark-theme .tab-btn:hover { color: var(--accent) !important; }
+.dark-theme .tab-btn.active { color: var(--accent) !important; border-bottom-color: var(--accent) !important; }
 
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
