@@ -117,15 +117,23 @@ function updateAuthUI() {
   const userDisplays = document.querySelectorAll("[data-user-display]");
 
   loginBtns.forEach((btn) => {
-    if (token) {
-      btn.textContent = "Client Portal";
-      btn.onclick = () => { window.location.href = "/dashboard.html"; };
-      btn.classList.remove("secondary");
-      btn.classList.add("primary-style");
+    const isLoggedInBtn = btn.dataset.authState === "logged-in";
+    const shouldShow = token ? isLoggedInBtn : !isLoggedInBtn;
+
+    if (shouldShow) {
+      btn.style.display = "";
+      if (token) {
+        btn.textContent = "Client Portal";
+        btn.onclick = () => { window.location.href = "/dashboard.html"; };
+        btn.classList.remove("secondary");
+        btn.classList.add("primary-style");
+      } else {
+        btn.textContent = "Login";
+        btn.onclick = () => { window.location.href = "/login.html"; };
+        btn.classList.remove("primary-style");
+      }
     } else {
-      btn.textContent = "Login";
-      btn.onclick = () => { window.location.href = "/login.html"; };
-      btn.classList.remove("primary-style");
+      btn.style.display = "none";
     }
   });
 
