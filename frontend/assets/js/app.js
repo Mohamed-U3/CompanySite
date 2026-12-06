@@ -1,12 +1,36 @@
 /**
  * U3 Smart - Global UI JavaScript
- * Handles toast notifications, mobile menu, navbar state, auth, dark mode, and WebSocket UI.
+ * Handles toast notifications, mobile menu, navbar state, auth, dark mode, WebSocket UI,
+ * and seamless GitHub Pages / Static Demo compatibility.
  */
 if (!window.__iotAppInitialized) {
   window.__iotAppInitialized = true;
 
-  window.API_BASE = window.API_BASE || window.location.origin + "/api";
+  function detectSiteRoot() {
+    const scriptEl =
+      document.currentScript ||
+      document.querySelector('script[src*="js/app.js"]') ||
+      document.querySelector('script[src*="js/api.js"]');
+    if (scriptEl && scriptEl.src) {
+      return scriptEl.src.replace(/\/(assets|static)\/js\/(app|api)\.js(\?.*)?$/, "");
+    }
+    return window.location.origin;
+  }
+
+  window.SITE_ROOT = window.SITE_ROOT || detectSiteRoot();
+  window.API_BASE = window.API_BASE || window.SITE_ROOT + "/api";
   window.tokenKey = window.tokenKey || "iot_auth_token";
+
+  window.navigateTo = window.navigateTo || function navigateTo(page) {
+    const clean = page.replace(/^\.?\//, "");
+    window.location.href = clean ? `${window.SITE_ROOT}/${clean}` : `${window.SITE_ROOT}/`;
+  };
+
+  if (typeof window.IS_STATIC_DEMO === "undefined") {
+    window.IS_STATIC_DEMO =
+      window.location.hostname.endsWith(".github.io") ||
+      window.location.protocol === "file:";
+  }
 
   // ---------- Token Helpers ----------
   window.getToken = window.getToken || function getToken() {
@@ -62,7 +86,22 @@ if (!window.__iotAppInitialized) {
     }, 5000);
   };
 
-  // ---------- API Client ----------
+  // ---------- Ensure API Client ----------
+  let demoScriptPromise = null;
+  function ensureDemoBackend() {
+    if (typeof window.handleDemoApiRequest === "function") return Promise.resolve();
+    if (!demoScriptPromise) {
+      demoScriptPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = `${window.SITE_ROOT}/assets/js/demo-backend.js`;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("Failed to load demo backend"));
+        document.head.appendChild(s);
+      });
+    }
+    return demoScriptPromise;
+  }
+
   if (!window.api) {
     window.apiRequest = async function apiRequest(endpoint, options = {}) {
       let normalized = endpoint;
@@ -73,6 +112,12 @@ if (!window.__iotAppInitialized) {
           normalized = "/" + endpoint;
         }
       }
+
+      if (window.IS_STATIC_DEMO) {
+        await ensureDemoBackend();
+        return window.handleDemoApiRequest(normalized, options);
+      }
+
       const url = endpoint.startsWith("http") ? endpoint : window.API_BASE + normalized;
       const headers = {
         "Content-Type": "application/json",
@@ -84,20 +129,34 @@ if (!window.__iotAppInitialized) {
         headers["Authorization"] = "Bearer " + token;
       }
 
-      const config = {
-        ...options,
-        headers,
-      };
+      let response;
+      try {
+        response = await fetch(url, { ...options, headers });
+      } catch (_) {
+        window.IS_STATIC_DEMO = true;
+        updateWSStatusUI(true, true);
+        await ensureDemoBackend();
+        return window.handleDemoApiRequest(normalized, options);
+      }
 
-      const response = await fetch(url, config);
-      const data = await response.json().catch(() => ({}));
+      const contentType = response.headers.get("content-type") || "";
+      const isJson = contentType.includes("application/json");
+
+      if (!isJson && (response.status === 404 || response.status === 405 || response.status === 501)) {
+        window.IS_STATIC_DEMO = true;
+        updateWSStatusUI(true, true);
+        await ensureDemoBackend();
+        return window.handleDemoApiRequest(normalized, options);
+      }
+
+      const data = isJson ? await response.json().catch(() => ({})) : {};
 
       if (response.status === 401) {
         const isAuthEndpoint = normalized.startsWith("/auth/login") || normalized.startsWith("/auth/register");
         if (!isAuthEndpoint) {
           window.removeToken();
-          if (window.location.pathname !== "/login.html") {
-            window.location.href = "/login.html";
+          if (!window.location.pathname.endsWith("/login.html")) {
+            window.navigateTo("login.html");
           }
           throw new Error(data.error || "Authentication required");
         }
@@ -135,12 +194,12 @@ if (!window.__iotAppInitialized) {
         btn.style.display = "";
         if (token) {
           btn.textContent = "Client Portal";
-          btn.onclick = () => { window.location.href = "/dashboard.html"; };
+          btn.onclick = () => window.navigateTo("dashboard.html");
           btn.classList.remove("secondary");
           btn.classList.add("primary-style");
         } else {
-          btn.textContent = "Login";
-          btn.onclick = () => { window.location.href = "/login.html"; };
+          btn.textContent = "Client Login";
+          btn.onclick = () => window.navigateTo("login.html");
           btn.classList.remove("primary-style");
         }
       } else {
@@ -183,13 +242,13 @@ if (!window.__iotAppInitialized) {
     if (mobileDashboardBtn) {
       mobileDashboardBtn.onclick = () => {
         closeMenu();
-        window.location.href = window.getToken() ? "/dashboard.html" : "/login.html";
+        window.navigateTo(window.getToken() ? "dashboard.html" : "login.html");
       };
     }
     if (mobileLoginBtn) {
       mobileLoginBtn.onclick = () => {
         closeMenu();
-        window.location.href = "/login.html";
+        window.navigateTo("login.html");
       };
     }
 
@@ -235,10 +294,10 @@ if (!window.__iotAppInitialized) {
 
     if (savedTheme === "dark" || (!savedTheme && systemDark)) {
       htmlEl.classList.add("dark-theme");
-      if (darkToggle) darkToggle.innerHTML = "&#9728;&#65039;"; // sun icon
+      if (darkToggle) darkToggle.innerHTML = "&#9728;&#65039;";
     } else {
       htmlEl.classList.remove("dark-theme");
-      if (darkToggle) darkToggle.innerHTML = "&#127769;"; // crescent moon icon
+      if (darkToggle) darkToggle.innerHTML = "&#127769;";
     }
   }
 
@@ -253,10 +312,10 @@ if (!window.__iotAppInitialized) {
       darkToggle.innerHTML = isDark ? "&#9728;&#65039;" : "&#127769;";
     }
 
-    window.showToast(isDark ? "Dark mode enabled" : "Light mode enabled", "info");
+    window.showToast(isDark ? "Evening Showroom theme enabled" : "Warm Daylight theme enabled", "info");
   };
 
-  // ---------- WebSocket ----------
+  // ---------- WebSocket & Demo Live Sync ----------
   let socket = null;
 
   function loadSocketIOScript() {
@@ -271,14 +330,14 @@ if (!window.__iotAppInitialized) {
     });
   }
 
-  function updateWSStatusUI(connected) {
+  function updateWSStatusUI(connected, isDemo = false) {
     const wsIndicator = document.getElementById("wsStatusIndicator");
     if (wsIndicator) {
       wsIndicator.className = connected
         ? "ws-status ws-online"
         : "ws-status ws-offline";
       wsIndicator.innerHTML = connected
-        ? "&#9679; Live"
+        ? (isDemo ? "&#9679; Demo Live" : "&#9679; Live")
         : "&#9679; Offline";
     }
   }
@@ -300,11 +359,35 @@ if (!window.__iotAppInitialized) {
     });
   }
 
+  window.addEventListener("u3-demo-device-event", (e) => {
+    const data = e.detail;
+    if (!data) return;
+    window.showToast(`Device "${data.device_name}" is now ${data.new_status}`, "info", "U3 Live Sync");
+    updateDeviceCardUI(data.device_id, data.new_status);
+  });
+
   async function initWebSocket() {
     if (!document.getElementById("wsStatusIndicator") && !document.getElementById("quickControls")) {
       return;
     }
+
+    if (window.IS_STATIC_DEMO) {
+      updateWSStatusUI(true, true);
+      return;
+    }
+
     try {
+      // Probe if Flask Socket.IO endpoint exists before opening persistent polling loop
+      const probe = await fetch(`${window.SITE_ROOT}/socket.io/?EIO=4&transport=polling`, { method: "GET" }).catch(() => null);
+      if (!probe || !probe.ok) {
+        if (window.IS_STATIC_DEMO) {
+          updateWSStatusUI(true, true);
+        } else {
+          updateWSStatusUI(false);
+        }
+        return;
+      }
+
       await loadSocketIOScript();
       socket = window.io(window.location.origin, { transports: ["websocket", "polling"] });
 
@@ -333,8 +416,7 @@ if (!window.__iotAppInitialized) {
         updateDeviceCardUI(data.device_id, data.new_status);
       });
     } catch (e) {
-      console.warn("WebSocket connection unavailable:", e);
-      updateWSStatusUI(false);
+      updateWSStatusUI(window.IS_STATIC_DEMO, window.IS_STATIC_DEMO);
     }
   }
 
@@ -344,7 +426,7 @@ if (!window.__iotAppInitialized) {
       window.initWowEffects();
       return;
     }
-    const existing = document.querySelector('script[src="/static/js/wow.js"]');
+    const existing = document.querySelector('script[src*="js/wow.js"]');
     if (existing) {
       existing.addEventListener("load", () => {
         if (typeof window.initWowEffects === "function") window.initWowEffects();
@@ -352,7 +434,7 @@ if (!window.__iotAppInitialized) {
       return;
     }
     const s = document.createElement("script");
-    s.src = "/static/js/wow.js";
+    s.src = `${window.SITE_ROOT}/assets/js/wow.js`;
     s.async = true;
     s.onload = () => {
       if (typeof window.initWowEffects === "function") window.initWowEffects();

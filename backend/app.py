@@ -1070,7 +1070,7 @@ def serve_index():
 
 @app.route("/<path:page>.html")
 def serve_page(page):
-    allowed = ["login", "register", "dashboard", "admin", "devices", "products",
+    allowed = ["index", "login", "register", "dashboard", "admin", "devices", "products",
                "about", "contact", "services", "case-studies", "team", "company",
                "support", "blog", "pricing", "privacy", "terms", "404", "appointments"]
     if page not in allowed:
@@ -1096,6 +1096,7 @@ def serve_404(e=None):
 
 
 @app.route("/static/<path:filename>")
+@app.route("/assets/<path:filename>")
 def serve_static(filename):
     return send_from_directory(os.path.join(FRONTEND_DIR, "assets"), filename)
 

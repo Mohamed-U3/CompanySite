@@ -28,6 +28,14 @@ A full-stack luxury architectural smart-living & IoT automation platform with an
 | On this computer | http://127.0.0.1:5000 |
 | Other devices on Wi-Fi | http://192.168.25.97:5000 |
 | mDNS (local domain) | http://u3-smart.local:5000 |
+| GitHub Pages (Static Demo Mode) | https://mohamed-u3.github.io/CompanySite/ |
+
+### 🌐 Deploy to GitHub Pages (Free Static Showcase Mode)
+This repository includes `.github/workflows/deploy-pages.yml` and an automatic browser-based **U3 Smart Demo Engine** (`frontend/assets/js/demo-backend.js`) so the entire UI—including Services, Portfolio, Blog, Booking, and a demo Client Portal (`admin` / `admin123`)—works on GitHub Pages without needing a Python server:
+1. Push your branch to GitHub (`git push -u github Gemini-edit` or merge into `master` and `git push`).
+2. On GitHub, open **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. Your live site will publish automatically at **`https://mohamed-u3.github.io/CompanySite/`**.
 
 ### Default Admin Login
 - **Username:** `admin`

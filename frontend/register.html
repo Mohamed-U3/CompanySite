@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register | U3 Smart</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
 </head>
 <body class="antialiased auth-page">
 
   <div class="auth-card">
     <div class="text-center mb-6">
-      <a href="/" style="display:inline-flex; flex-direction:column; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
-        <img src="/static/images/logo.svg" alt="U3 Smart Logo" style="width:54px; height:54px; border-radius:14px; box-shadow:0 8px 24px rgba(245,158,11,0.32);">
+      <a href="./" style="display:inline-flex; flex-direction:column; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+        <img src="./assets/images/logo.svg" alt="U3 Smart Logo" style="width:54px; height:54px; border-radius:14px; box-shadow:0 8px 24px rgba(245,158,11,0.32);">
       </a>
       <h2>Create Account</h2>
       <p class="text-sm text-muted mt-2">Join our smart home community</p>
@@ -42,14 +42,14 @@
     </form>
 
     <div class="auth-footer">
-      Already have an account? <a href="/login.html">Sign in</a>
+      Already have an account? <a href="./login.html">Sign in</a>
     </div>
     <div class="text-center mt-3">
-      <a href="/" class="text-sm text-muted">&#8592; Back to Home</a>
+      <a href="./" class="text-sm text-muted">&#8592; Back to Home</a>
     </div>
   </div>
 
-  <script src="/static/js/app.js"></script>
+  <script src="./assets/js/app.js"></script>
   <script>
     const form = document.getElementById("registerForm");
     const alertEl = document.getElementById("authAlert");
@@ -68,7 +68,7 @@
         alertEl.textContent = "Account created successfully! Please log in.";
         alertEl.className = "alert alert-success";
         alertEl.classList.remove("hidden");
-        setTimeout(() => { window.location.href = "/login.html"; }, 1200);
+        setTimeout(() => { window.location.href = "./login.html"; }, 1200);
       } catch (err) {
         alertEl.className = "alert alert-error";
         alertEl.textContent = err.message || "Registration failed.";
