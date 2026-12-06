@@ -1,7 +1,7 @@
 /**
  * U3 Smart - Global UI JavaScript
- * Handles toast notifications, mobile menu, navbar state, auth, dark mode, WebSocket UI,
- * and seamless GitHub Pages / Static Demo compatibility.
+ * Connects to Render Cloud API + Socket.IO when hosted on GitHub Pages,
+ * or same-origin Flask when running locally / on Render directly.
  */
 if (!window.__iotAppInitialized) {
   window.__iotAppInitialized = true;
@@ -18,19 +18,12 @@ if (!window.__iotAppInitialized) {
   }
 
   window.SITE_ROOT = window.SITE_ROOT || detectSiteRoot();
-  window.API_BASE = window.API_BASE || window.SITE_ROOT + "/api";
   window.tokenKey = window.tokenKey || "iot_auth_token";
 
   window.navigateTo = window.navigateTo || function navigateTo(page) {
     const clean = page.replace(/^\.?\//, "");
     window.location.href = clean ? `${window.SITE_ROOT}/${clean}` : `${window.SITE_ROOT}/`;
   };
-
-  if (typeof window.IS_STATIC_DEMO === "undefined") {
-    window.IS_STATIC_DEMO =
-      window.location.hostname.endsWith(".github.io") ||
-      window.location.protocol === "file:";
-  }
 
   // ---------- Token Helpers ----------
   window.getToken = window.getToken || function getToken() {
@@ -42,6 +35,33 @@ if (!window.__iotAppInitialized) {
   window.removeToken = window.removeToken || function removeToken() {
     localStorage.removeItem(window.tokenKey);
   };
+
+  // ---------- Ensure api.js is loaded ----------
+  let apiScriptPromise = null;
+  function ensureApiClient() {
+    if (window.api && typeof window.resolveBackendOrigin === "function") {
+      return Promise.resolve();
+    }
+    if (!apiScriptPromise) {
+      apiScriptPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = `${window.SITE_ROOT}/assets/js/api.js`;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("Failed to load api.js"));
+        document.head.appendChild(s);
+      });
+    }
+    return apiScriptPromise;
+  }
+
+  if (!window.api) {
+    window.api = {
+      get: async (ep) => { await ensureApiClient(); return window.api.get(ep); },
+      post: async (ep, body) => { await ensureApiClient(); return window.api.post(ep, body); },
+      put: async (ep, body) => { await ensureApiClient(); return window.api.put(ep, body); },
+      delete: async (ep) => { await ensureApiClient(); return window.api.delete(ep); },
+    };
+  }
 
   // ---------- Toast System ----------
   function getToastContainer() {
@@ -85,100 +105,6 @@ if (!window.__iotAppInitialized) {
       setTimeout(() => toast.remove(), 300);
     }, 5000);
   };
-
-  // ---------- Ensure API Client ----------
-  let demoScriptPromise = null;
-  function ensureDemoBackend() {
-    if (typeof window.handleDemoApiRequest === "function") return Promise.resolve();
-    if (!demoScriptPromise) {
-      demoScriptPromise = new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = `${window.SITE_ROOT}/assets/js/demo-backend.js`;
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error("Failed to load demo backend"));
-        document.head.appendChild(s);
-      });
-    }
-    return demoScriptPromise;
-  }
-
-  if (!window.api) {
-    window.apiRequest = async function apiRequest(endpoint, options = {}) {
-      let normalized = endpoint;
-      if (!endpoint.startsWith("http")) {
-        if (endpoint.startsWith("/api/")) {
-          normalized = endpoint.slice(4);
-        } else if (!endpoint.startsWith("/")) {
-          normalized = "/" + endpoint;
-        }
-      }
-
-      if (window.IS_STATIC_DEMO) {
-        await ensureDemoBackend();
-        return window.handleDemoApiRequest(normalized, options);
-      }
-
-      const url = endpoint.startsWith("http") ? endpoint : window.API_BASE + normalized;
-      const headers = {
-        "Content-Type": "application/json",
-        ...options.headers,
-      };
-
-      const token = window.getToken();
-      if (token) {
-        headers["Authorization"] = "Bearer " + token;
-      }
-
-      let response;
-      try {
-        response = await fetch(url, { ...options, headers });
-      } catch (_) {
-        window.IS_STATIC_DEMO = true;
-        updateWSStatusUI(true, true);
-        await ensureDemoBackend();
-        return window.handleDemoApiRequest(normalized, options);
-      }
-
-      const contentType = response.headers.get("content-type") || "";
-      const isJson = contentType.includes("application/json");
-
-      if (!isJson && (response.status === 404 || response.status === 405 || response.status === 501)) {
-        window.IS_STATIC_DEMO = true;
-        updateWSStatusUI(true, true);
-        await ensureDemoBackend();
-        return window.handleDemoApiRequest(normalized, options);
-      }
-
-      const data = isJson ? await response.json().catch(() => ({})) : {};
-
-      if (response.status === 401) {
-        const isAuthEndpoint = normalized.startsWith("/auth/login") || normalized.startsWith("/auth/register");
-        if (!isAuthEndpoint) {
-          window.removeToken();
-          if (!window.location.pathname.endsWith("/login.html")) {
-            window.navigateTo("login.html");
-          }
-          throw new Error(data.error || "Authentication required");
-        }
-      }
-
-      if (!response.ok) {
-        const err = new Error(data.error || "Request failed");
-        err.status = response.status;
-        err.data = data;
-        throw err;
-      }
-
-      return data;
-    };
-
-    window.api = {
-      get: (endpoint) => window.apiRequest(endpoint, { method: "GET" }),
-      post: (endpoint, body) => window.apiRequest(endpoint, { method: "POST", body: JSON.stringify(body) }),
-      put: (endpoint, body) => window.apiRequest(endpoint, { method: "PUT", body: JSON.stringify(body) }),
-      delete: (endpoint) => window.apiRequest(endpoint, { method: "DELETE" }),
-    };
-  }
 
   // ---------- Auth UI ----------
   window.updateAuthUI = function updateAuthUI() {
@@ -315,7 +241,7 @@ if (!window.__iotAppInitialized) {
     window.showToast(isDark ? "Evening Showroom theme enabled" : "Warm Daylight theme enabled", "info");
   };
 
-  // ---------- WebSocket & Demo Live Sync ----------
+  // ---------- WebSocket (Render Cloud + Local Flask + Demo Sync) ----------
   let socket = null;
 
   function loadSocketIOScript() {
@@ -330,14 +256,14 @@ if (!window.__iotAppInitialized) {
     });
   }
 
-  function updateWSStatusUI(connected, isDemo = false) {
+  function updateWSStatusUI(connected, label = null) {
     const wsIndicator = document.getElementById("wsStatusIndicator");
     if (wsIndicator) {
       wsIndicator.className = connected
         ? "ws-status ws-online"
         : "ws-status ws-offline";
       wsIndicator.innerHTML = connected
-        ? (isDemo ? "&#9679; Demo Live" : "&#9679; Live")
+        ? `&#9679; ${label || "Live"}`
         : "&#9679; Offline";
     }
   }
@@ -366,34 +292,21 @@ if (!window.__iotAppInitialized) {
     updateDeviceCardUI(data.device_id, data.new_status);
   });
 
-  async function initWebSocket() {
-    if (!document.getElementById("wsStatusIndicator") && !document.getElementById("quickControls")) {
-      return;
-    }
-
-    if (window.IS_STATIC_DEMO) {
-      updateWSStatusUI(true, true);
-      return;
-    }
-
+  async function connectSocketToOrigin(targetOrigin, isCloud) {
+    if (socket) return;
     try {
-      // Probe if Flask Socket.IO endpoint exists before opening persistent polling loop
-      const probe = await fetch(`${window.SITE_ROOT}/socket.io/?EIO=4&transport=polling`, { method: "GET" }).catch(() => null);
+      const probe = await fetch(`${targetOrigin}/socket.io/?EIO=4&transport=polling`, { method: "GET" }).catch(() => null);
       if (!probe || !probe.ok) {
-        if (window.IS_STATIC_DEMO) {
-          updateWSStatusUI(true, true);
-        } else {
-          updateWSStatusUI(false);
-        }
+        updateWSStatusUI(window.IS_STATIC_DEMO, window.IS_STATIC_DEMO ? "Demo Live" : null);
         return;
       }
 
       await loadSocketIOScript();
-      socket = window.io(window.location.origin, { transports: ["websocket", "polling"] });
+      socket = window.io(targetOrigin, { transports: ["websocket", "polling"] });
 
       socket.on("connect", () => {
         socket.emit("join_dashboard");
-        updateWSStatusUI(true);
+        updateWSStatusUI(true, isCloud ? "Cloud Live" : "Live");
       });
 
       socket.on("disconnect", () => {
@@ -402,23 +315,40 @@ if (!window.__iotAppInitialized) {
 
       socket.on("device_status_changed", (data) => {
         window.showToast(`Device "${data.device_name}" is now ${data.new_status}`, "info", "Real-time Update");
-
         if (typeof window.updateDeviceStatus === "function") {
           window.updateDeviceStatus(data.device_id, data.new_status, data.device_name);
         }
-        if (typeof window.loadStats === "function") {
-          window.loadStats();
-        }
-        if (typeof window.loadDevices === "function") {
-          window.loadDevices();
-        }
-
+        if (typeof window.loadStats === "function") window.loadStats();
+        if (typeof window.loadDevices === "function") window.loadDevices();
         updateDeviceCardUI(data.device_id, data.new_status);
       });
-    } catch (e) {
-      updateWSStatusUI(window.IS_STATIC_DEMO, window.IS_STATIC_DEMO);
+    } catch (_) {
+      updateWSStatusUI(window.IS_STATIC_DEMO, window.IS_STATIC_DEMO ? "Demo Live" : null);
     }
   }
+
+  async function initWebSocket() {
+    if (!document.getElementById("wsStatusIndicator") && !document.getElementById("quickControls")) {
+      return;
+    }
+
+    await ensureApiClient();
+    const origin = await window.resolveBackendOrigin();
+
+    if (origin && !window.IS_STATIC_DEMO) {
+      const isCloud = origin !== window.SITE_ROOT;
+      await connectSocketToOrigin(origin, isCloud);
+    } else if (window.IS_STATIC_DEMO) {
+      updateWSStatusUI(true, "Demo Live");
+    }
+  }
+
+  // If Render finishes cold-booting in the background, connect live Socket.IO immediately
+  window.addEventListener("u3-cloud-ready", (e) => {
+    if (e.detail?.origin) {
+      connectSocketToOrigin(e.detail.origin, true);
+    }
+  });
 
   // ---------- Load Effects Engine Automatically ----------
   function ensureWowEffectsLoaded() {

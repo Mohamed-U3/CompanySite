@@ -1,0 +1,1 @@
+web: gunicorn --chdir backend -k gthread -w 1 --threads 50 --bind 0.0.0.0:$PORT app:app

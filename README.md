@@ -30,12 +30,22 @@ A full-stack luxury architectural smart-living & IoT automation platform with an
 | mDNS (local domain) | http://u3-smart.local:5000 |
 | GitHub Pages (Static Demo Mode) | https://mohamed-u3.github.io/CompanySite/ |
 
-### 🌐 Deploy to GitHub Pages (Free Static Showcase Mode)
-This repository includes `.github/workflows/deploy-pages.yml` and an automatic browser-based **U3 Smart Demo Engine** (`frontend/assets/js/demo-backend.js`) so the entire UI—including Services, Portfolio, Blog, Booking, and a demo Client Portal (`admin` / `admin123`)—works on GitHub Pages without needing a Python server:
-1. Push your branch to GitHub (`git push -u github Gemini-edit` or merge into `master` and `git push`).
-2. On GitHub, open **Settings → Pages**.
-3. Under **Build and deployment → Source**, select **GitHub Actions**.
-4. Your live site will publish automatically at **`https://mohamed-u3.github.io/CompanySite/`**.
+### 🌐 Cloud Deployment (Option 2: GitHub Pages Frontend + Render Python Backend)
+
+#### 1. GitHub Pages Frontend (`gh-pages` branch)
+- A dedicated **`gh-pages`** branch holds **only** the compiled `frontend/` files (`index.html` at `/`, no `README.md`), kept in sync automatically via `.github/workflows/deploy-pages.yml`.
+- On GitHub, open **Settings → Pages → Build and deployment**:
+  - **Source:** `Deploy from a branch`
+  - **Branch:** `gh-pages` / `/ (root)` → **Save**
+- Live Frontend URL: **`https://mohamed-u3.github.io/CompanySite/`**
+
+#### 2. Render.com Python + SQLite + WebSocket Backend (`render.yaml`)
+1. Go to **[dashboard.render.com](https://dashboard.render.com) → New + → Blueprint** (or **Web Service**).
+2. Connect your GitHub repository **`Mohamed-U3/CompanySite`** (select branch `Gemini-edit` or `master`).
+3. Render automatically reads `render.yaml` (`u3-smart-api` free Python web service with WebSocket support) — click **Apply / Create Web Service**.
+4. Once Render finishes deploying, copy your Render URL (e.g. `https://u3-smart-api.onrender.com`):
+   - If your URL is `https://u3-smart-api.onrender.com`, it's **already pre-configured** in `frontend/assets/js/config.js`!
+   - If Render assigns a suffix (e.g. `https://u3-smart-api-xxxx.onrender.com`), update `CLOUD_API_ORIGIN` in `frontend/assets/js/config.js` (or open `https://mohamed-u3.github.io/CompanySite/?api=https://u3-smart-api-xxxx.onrender.com`).
 
 ### Default Admin Login
 - **Username:** `admin`

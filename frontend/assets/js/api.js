@@ -1,7 +1,8 @@
 /**
  * API client for U3 Smart website.
- * Automatically uses the live Flask API when running with the Python server,
- * and seamlessly falls back to the in-browser U3 Smart Demo Engine on GitHub Pages / static hosting.
+ * - Local / Render same-origin: uses local Flask API (/api/*)
+ * - GitHub Pages (*.github.io): connects to Render Cloud API (window.U3_CONFIG.CLOUD_API_ORIGIN)
+ *   and gracefully falls back to the Demo Engine while Render wakes up or before first deploy.
  */
 if (!window.__iotApiInitialized) {
   window.__iotApiInitialized = true;
@@ -18,7 +19,6 @@ if (!window.__iotApiInitialized) {
   }
 
   window.SITE_ROOT = window.SITE_ROOT || detectSiteRoot();
-  window.API_BASE = window.SITE_ROOT + "/api";
   window.tokenKey = "iot_auth_token";
 
   window.navigateTo = function navigateTo(page) {
@@ -26,10 +26,14 @@ if (!window.__iotApiInitialized) {
     window.location.href = clean ? `${window.SITE_ROOT}/${clean}` : `${window.SITE_ROOT}/`;
   };
 
-  // Detect GitHub Pages or file:// static preview immediately (zero 404 console noise)
-  window.IS_STATIC_DEMO =
-    window.location.hostname.endsWith(".github.io") ||
-    window.location.protocol === "file:";
+  // Allow ?api=https://your-service.onrender.com override saved in localStorage
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const apiParam = params.get("api");
+    if (apiParam && /^https?:\/\//i.test(apiParam)) {
+      localStorage.setItem("u3_cloud_api_origin", apiParam.replace(/\/+$/, ""));
+    }
+  } catch (_) {}
 
   window.getToken = function getToken() {
     return localStorage.getItem(window.tokenKey);
@@ -43,11 +47,27 @@ if (!window.__iotApiInitialized) {
     localStorage.removeItem(window.tokenKey);
   };
 
+  const isGithubPages = window.location.hostname.endsWith(".github.io");
+  const isFileProtocol = window.location.protocol === "file:";
+
+  let configPromise = null;
+  function ensureCloudConfig() {
+    if (window.U3_CONFIG) return Promise.resolve(window.U3_CONFIG);
+    if (!configPromise) {
+      configPromise = new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = `${window.SITE_ROOT}/assets/js/config.js`;
+        s.onload = () => resolve(window.U3_CONFIG || {});
+        s.onerror = () => resolve({});
+        document.head.appendChild(s);
+      });
+    }
+    return configPromise;
+  }
+
   let demoScriptPromise = null;
   function ensureDemoBackend() {
-    if (typeof window.handleDemoApiRequest === "function") {
-      return Promise.resolve();
-    }
+    if (typeof window.handleDemoApiRequest === "function") return Promise.resolve();
     if (!demoScriptPromise) {
       demoScriptPromise = new Promise((resolve, reject) => {
         const s = document.createElement("script");
@@ -60,6 +80,76 @@ if (!window.__iotApiInitialized) {
     return demoScriptPromise;
   }
 
+  let backendCheckPromise = null;
+  window.resolveBackendOrigin = async function resolveBackendOrigin() {
+    if (isFileProtocol) {
+      window.IS_STATIC_DEMO = true;
+      window.BACKEND_ORIGIN = null;
+      return null;
+    }
+
+    if (!isGithubPages) {
+      window.BACKEND_ORIGIN = window.SITE_ROOT;
+      window.API_BASE = window.SITE_ROOT + "/api";
+      return window.BACKEND_ORIGIN;
+    }
+
+    if (backendCheckPromise) return backendCheckPromise;
+
+    backendCheckPromise = (async () => {
+      const cfg = await ensureCloudConfig();
+      const cloudOrigin = (
+        localStorage.getItem("u3_cloud_api_origin") ||
+        cfg.CLOUD_API_ORIGIN ||
+        ""
+      ).replace(/\/+$/, "");
+
+      if (!cloudOrigin) {
+        window.IS_STATIC_DEMO = true;
+        return null;
+      }
+
+      window.BACKEND_ORIGIN = cloudOrigin;
+      window.API_BASE = cloudOrigin + "/api";
+
+      // Fast health probe (4s) so GitHub Pages never hangs if Render is waking up or not deployed yet
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        const res = await fetch(`${cloudOrigin}/api/health`, {
+          method: "GET",
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          window.IS_STATIC_DEMO = false;
+          window.CLOUD_API_ONLINE = true;
+          window.dispatchEvent(new CustomEvent("u3-cloud-ready", { detail: { origin: cloudOrigin } }));
+          return cloudOrigin;
+        }
+      } catch (_) {
+        clearTimeout(timer);
+        // Trigger a background wake-up request for Render free tier spin-up (up to 45s)
+        fetch(`${cloudOrigin}/api/health`, { method: "GET" })
+          .then((r) => {
+            if (r && r.ok) {
+              window.IS_STATIC_DEMO = false;
+              window.CLOUD_API_ONLINE = true;
+              window.dispatchEvent(new CustomEvent("u3-cloud-ready", { detail: { origin: cloudOrigin } }));
+            }
+          })
+          .catch(() => {});
+      }
+
+      window.IS_STATIC_DEMO = true;
+      return null;
+    })();
+
+    return backendCheckPromise;
+  };
+
+  window.API_BASE = window.SITE_ROOT + "/api";
+
   window.apiRequest = async function apiRequest(endpoint, options = {}) {
     let normalized = endpoint;
     if (!endpoint.startsWith("http")) {
@@ -70,12 +160,14 @@ if (!window.__iotApiInitialized) {
       }
     }
 
-    if (window.IS_STATIC_DEMO) {
+    const origin = await window.resolveBackendOrigin();
+
+    if (window.IS_STATIC_DEMO || !origin) {
       await ensureDemoBackend();
       return window.handleDemoApiRequest(normalized, options);
     }
 
-    const url = endpoint.startsWith("http") ? endpoint : window.API_BASE + normalized;
+    const url = endpoint.startsWith("http") ? endpoint : origin + "/api" + normalized;
     const headers = {
       "Content-Type": "application/json",
       ...options.headers,
@@ -89,8 +181,7 @@ if (!window.__iotApiInitialized) {
     let response;
     try {
       response = await fetch(url, { ...options, headers });
-    } catch (networkErr) {
-      // Static server / offline fallback
+    } catch (_) {
       window.IS_STATIC_DEMO = true;
       await ensureDemoBackend();
       return window.handleDemoApiRequest(normalized, options);
@@ -99,8 +190,6 @@ if (!window.__iotApiInitialized) {
     const contentType = response.headers.get("content-type") || "";
     const isJson = contentType.includes("application/json");
 
-    // If hosted on a static HTTP server (e.g. Netlify, Cloudflare Pages, python -m http.server),
-    // /api/* returns HTML 404 or 405 instead of JSON -> switch cleanly to Demo Mode!
     if (!isJson && (response.status === 404 || response.status === 405 || response.status === 501)) {
       window.IS_STATIC_DEMO = true;
       await ensureDemoBackend();

@@ -23,8 +23,13 @@ app.config["JSON_SORT_KEYS"] = False
 app.config["DB_CONN"] = get_connection
 app.config["SECRET_KEY"] = SECRET_KEY
 
-# Allow frontend (served separately) to call the API
-CORS(app, supports_credentials=True)
+# Allow GitHub Pages (https://mohamed-u3.github.io) and local frontends to call the API cross-origin
+CORS(
+    app,
+    resources={r"/api/*": {"origins": "*"}},
+    allow_headers=["Content-Type", "Authorization"],
+    methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+)
 
 # SocketIO for real-time updates (threading mode avoids Python 3.14 eventlet deprecation/locking issues)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
@@ -84,6 +89,18 @@ def broadcast_device_update(device_id, device_name, action, new_status):
 # ---------------------------------------------------------------------------
 def row_to_dict(row):
     return dict(row) if row else None
+
+
+# ===========================================================================
+# HEALTH CHECK ROUTE (Render / Cloud Monitoring)
+# ===========================================================================
+@app.route("/api/health", methods=["GET"])
+def health_check():
+    return jsonify({
+        "status": "ok",
+        "service": "U3 Smart API",
+        "websocket": True,
+    })
 
 
 # ===========================================================================
@@ -1102,4 +1119,5 @@ def serve_static(filename):
 
 
 if __name__ == "__main__":
-    socketio.run(app, host="0.0.0.0", port=5000, debug=True, allow_unsafe_werkzeug=True)
+    port = int(os.environ.get("PORT", 5000))
+    socketio.run(app, host="0.0.0.0", port=port, debug=True, allow_unsafe_werkzeug=True)
