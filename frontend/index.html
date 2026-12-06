@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Smart Home Co. | Smart Living, Simplified.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/products.html" class="nav-link">Products</a>
+        <a href="/about.html" class="nav-link">About</a>
+        <a href="/contact.html" class="nav-link">Contact</a>
+        <button class="nav-btn" id="loginBtn">Login</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Build Your Smart Home Today.</h1>
+    <p>Professional IoT devices and smart home implementation. From lighting and climate to security and entertainment — we develop, install, and manage your connected living space.</p>
+    <div class="hero-actions">
+      <a href="/products.html" class="btn-primary">Shop Devices</a>
+      <a href="/login.html" class="btn-outline">Customer Dashboard</a>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Why Choose Us</h2>
+      <p>Complete IoT solutions for modern homes and businesses.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#128274;</div>
+        <h3>Smart Lighting</h3>
+        <p>Automated lighting with dimming, color control, and motion sensors. Save energy and set the perfect mood.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128030;</div>
+        <h3>Climate Control</h3>
+        <p>Smart thermostats that learn your habits and keep your home comfortable while reducing energy bills.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128737;</div>
+        <h3>Home Security</h3>
+        <p>Cameras, smart locks, and alarms with real-time alerts. Monitor your home from anywhere in the world.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128187;</div>
+        <h3>Voice &amp; Hub</h3>
+        <p>Voice-controlled hubs that unify all your devices into one seamless smart home experience.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128268;</div>
+        <h3>Power Management</h3>
+        <p>Smart plugs and energy monitors that track consumption and cut power to idle devices automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128179;</div>
+        <h3>Custom Development</h3>
+        <p>Bespoke IoT implementation and integration services tailored to your home or business needs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Preview -->
+  <section class="section" style="background:#fff;">
+    <div class="section-header text-center">
+      <h2>Featured Products</h2>
+      <p>Our most popular smart home devices.</p>
+    </div>
+    <div class="products-grid" id="productsGrid">
+      <!-- Products injected by JS -->
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); color:white; text-align:center;">
+    <h2 style="font-size:2rem; font-weight:700; margin-bottom:1rem;">Ready to upgrade your home?</h2>
+    <p style="color:#cbd5e1; max-width:600px; margin:0 auto 2rem;">Join thousands of smart home owners. Create your account and start controlling your devices from one dashboard.</p>
+    <a href="/register.html" class="btn-primary">Get Started Free</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>IoT Smart Home Co.</h4>
+        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">Smart Living, Simplified. Professional IoT devices and smart home implementation.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="/products.html">Lighting</a></li>
+          <li><a href="/products.html">Security</a></li>
+          <li><a href="/products.html">Climate</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="/dashboard.html">Customer Dashboard</a></li>
+          <li><a href="/login.html">Login</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+          <li><a href="/about.html">About Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/about.html">Our Story</a></li>
+          <li><a href="/contact.html">Partnerships</a></li>
+          <li><a href="/contact.html">Careers</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 IoT Smart Home Co. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    // Simple product cards injected into homepage preview
+    const products = [
+      { name: "Smart Bulb Living Room", category: "Lighting", price: 29.99, status: "online", icon: "&#128165;" },
+      { name: "Smart Thermostat", category: "Climate", price: 149.99, status: "online", icon: "&#127906;" },
+      { name: "Smart Door Lock", category: "Security", price: 199.99, status: "online", icon: "&#128274;" },
+      { name: "Security Camera", category: "Security", price: 179.99, status: "online", icon: "&#128269;" },
+    ];
+
+    const grid = document.getElementById("productsGrid");
+    if (grid) {
+      grid.innerHTML = products.map(p => `
+        <div class="product-card">
+          <div class="product-image">${p.icon}</div>
+          <div class="product-info">
+            <h3>${p.name}</h3>
+            <div class="product-meta">${p.category}</div>
+            <div class="product-price">$${p.price}</div>
+            <span class="product-status status-${p.status}">${p.status}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Login button state
+    const loginBtn = document.getElementById("loginBtn");
+    if (loginBtn) {
+      const token = localStorage.getItem("iot_auth_token");
+      if (token) {
+        loginBtn.textContent = "Dashboard";
+        loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "/login.html"; };
+      }
+    }
+  </script>
+</body>
+</html>

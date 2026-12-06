@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased auth-page">
+
+  <div class="auth-card">
+    <div class="text-center mb-6">
+      <div class="logo-icon mx-auto mb-2" style="width:40px;height:40px;font-size:1.5rem;">IOT</div>
+      <h2>Welcome Back</h2>
+      <p class="text-sm text-muted mt-2">Sign in to your smart home dashboard</p>
+    </div>
+
+    <div id="authAlert" class="alert alert-error hidden"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Username or Email</label>
+        <input type="text" name="username" class="form-control" placeholder="Enter your username" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="btn-block w-full mt-4">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="/register.html">Create one</a>
+    </div>
+    <div class="text-center mt-3">
+      <a href="/" class="text-sm text-muted">&#8592; Back to Home</a>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const form = document.getElementById("loginForm");
+    const alert = document.getElementById("authAlert");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alert.classList.add("hidden");
+      const username = form.elements.username.value.trim();
+      const password = form.elements.password.value;
+
+      try {
+        const data = await api.post("/auth/login", { username, password });
+        setToken(data.access_token);
+        window.location.href = "/dashboard.html";
+      } catch (err) {
+        alert.textContent = err.message || "Login failed. Please try again.";
+        alert.classList.remove("hidden");
+      }
+    });
+
+    function setToken(token) { localStorage.setItem("iot_auth_token", token); }
+  </script>
+</body>
+</html>

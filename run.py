@@ -1,0 +1,45 @@
+"""
+Entry point for the IoT Smart Home Company website.
+Installs dependencies if needed, then starts the Flask backend.
+"""
+import os
+import subprocess
+import sys
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BACKEND_DIR = os.path.join(BASE_DIR, "backend")
+REQUIREMENTS = os.path.join(BACKEND_DIR, "requirements.txt")
+
+
+def install_dependencies():
+    print("Installing Python dependencies...")
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", REQUIREMENTS])
+
+
+def main():
+    # Do NOT change directory — keeps the Flask reloader able to find run.py.
+    # Instead, add backend to Python's module search path.
+    if BACKEND_DIR not in sys.path:
+        sys.path.insert(0, BACKEND_DIR)
+    try:
+        install_dependencies()
+    except Exception as exc:
+        print(f"Could not auto-install dependencies: {exc}")
+        print("Please run: pip install -r backend/requirements.txt")
+    from app import app
+    from mdns import start_mdns, stop_mdns
+    print("=" * 60)
+    print(" IoT Smart Home Company Website")
+    print(" Backend running at: http://localhost:5000")
+    print(" mDNS address:       http://iot-smart-home.local:5000")
+    print(" Default admin:      admin / admin123")
+    print("=" * 60)
+    zc = start_mdns()
+    try:
+        app.run(host="0.0.0.0", port=5000, debug=True)
+    finally:
+        stop_mdns(zc)
+
+
+if __name__ == "__main__":
+    main()

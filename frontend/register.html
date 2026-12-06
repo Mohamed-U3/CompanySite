@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased auth-page">
+
+  <div class="auth-card">
+    <div class="text-center mb-6">
+      <div class="logo-icon mx-auto mb-2" style="width:40px;height:40px;font-size:1.5rem;">IOT</div>
+      <h2>Create Account</h2>
+      <p class="text-sm text-muted mt-2">Join our smart home community</p>
+    </div>
+
+    <div id="authAlert" class="alert alert-error hidden"></div>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="full_name" class="form-control" placeholder="John Doe" required>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" class="form-control" placeholder="johndoe" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Create a password" required>
+      </div>
+      <button type="submit" class="btn-block w-full mt-4">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="/login.html">Sign in</a>
+    </div>
+    <div class="text-center mt-3">
+      <a href="/" class="text-sm text-muted">&#8592; Back to Home</a>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const form = document.getElementById("registerForm");
+    const alert = document.getElementById("authAlert");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alert.classList.add("hidden");
+
+      try {
+        await api.post("/auth/register", {
+          full_name: form.elements.full_name.value.trim(),
+          username: form.elements.username.value.trim(),
+          email: form.elements.email.value.trim(),
+          password: form.elements.password.value,
+        });
+        alert.textContent = "Account created successfully! Please log in.";
+        alert.className = "alert alert-success";
+        alert.classList.remove("hidden");
+        setTimeout(() => { window.location.href = "/login.html"; }, 1200);
+      } catch (err) {
+        alert.textContent = err.message || "Registration failed.";
+        alert.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

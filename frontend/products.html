@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/products.html" class="nav-link active">Products</a>
+        <a href="/about.html" class="nav-link">About</a>
+        <a href="/contact.html" class="nav-link">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="nav-btn" id="storeLoginBtn">Login</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="section-header text-center">
+      <h2>Our Products</h2>
+      <p>Browse our catalog of smart home devices.</p>
+    </div>
+    <div class="products-grid" id="storeGrid">
+      <div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Loading products...</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>IoT Smart Home Co.</h4>
+        <p style="color:#94a3b8; font-size:0.9rem;">Smart Living, Simplified.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="/dashboard.html">Customer Dashboard</a></li>
+          <li><a href="/login.html">Login</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co.</div>
+  </footer>
+
+  <script>
+    window.logout = function() {
+      localStorage.removeItem("iot_auth_token");
+      window.location.href = "/login.html";
+    };
+    const btn = document.getElementById("storeLoginBtn");
+    if (localStorage.getItem("iot_auth_token")) {
+      btn.textContent = "Dashboard";
+      btn.onclick = () => { window.location.href = "/dashboard.html"; };
+    } else {
+      btn.onclick = () => { window.location.href = "/login.html"; };
+    }
+  </script>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    async function loadProducts() {
+      try {
+        const data = await api.get("/devices");
+        const grid = document.getElementById("storeGrid");
+        grid.innerHTML = data.devices.map(d => `
+          <div class="product-card">
+            <div class="product-image">&#128187;</div>
+            <div class="product-info">
+              <h3>${d.name}</h3>
+              <div class="product-meta">${d.category} &#8226; ${d.brand || ''} ${d.model || ''}</div>
+              <div class="product-price">$${parseFloat(d.price || 0).toFixed(2)}</div>
+              <span class="product-status status-${d.status==='online'?'online':'offline'}">${d.status}</span>
+              ${d.description ? `<p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.75rem;">${d.description}</p>` : ''}
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        document.getElementById("storeGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load products.</div>';
+      }
+    }
+    loadProducts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Smart Home Co.</span>
+      </a>
+      <div class="nav-links hidden md:flex">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/products.html" class="nav-link">Products</a>
+        <a href="/about.html" class="nav-link">About</a>
+        <a href="/contact.html" class="nav-link active">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="section-header text-center" style="max-width:700px; margin:0 auto 3rem;">
+      <h2>Contact Us</h2>
+      <p>Have a question or need a custom IoT solution? We'd love to hear from you.</p>
+    </div>
+
+    <div style="max-width:700px; margin:0 auto;">
+      <form class="auth-card" id="contactForm" style="max-width:600px;">
+        <h2 style="font-size:1.5rem; font-weight:700; color:var(--primary); text-align:center; margin-bottom:1.5rem;">Send us a message</h2>
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" name="subject" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea name="message" class="form-control" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn-block w-full mt-4">Send Message</button>
+      </form>
+
+      <div style="margin-top:2rem; display:flex; gap:2rem; justify-content:center;">
+        <div class="feature-card" style="text-align:center; padding:1.5rem; flex:1; max-width:250px;">
+          <div style="font-size:2rem; margin-bottom:0.5rem;">&#9993;</div>
+          <div style="font-weight:600; color:var(--primary);">Email</div>
+          <div style="color:var(--text-muted); font-size:0.9rem;">support@iotsmarthome.example</div>
+        </div>
+        <div class="feature-card" style="text-align:center; padding:1.5rem; flex:1; max-width:250px;">
+          <div style="font-size:2rem; margin-bottom:0.5rem;">&#9742;</div>
+          <div style="font-weight:600; color:var(--primary);">Phone</div>
+          <div style="color:var(--text-muted); font-size:0.9rem;">+1 (555) 010-2030</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-bottom">&copy; 2026 IoT Smart Home Co.</div>
+  </footer>
+
+  <script>
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      alert("Thank you! Your message has been sent (demo).");
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

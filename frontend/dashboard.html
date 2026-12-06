@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | IoT Smart Home Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="antialiased">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">IOT</div>
+        <span>IoT Dashboard</span>
+      </a>
+
+      <div class="nav-links hidden md:flex">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/devices.html" class="nav-link">My Devices</a>
+        <a href="/products.html" class="nav-link">Store</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" onclick="logout()">Logout</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+    </div>
+  </nav>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">IoT Dashboard</div>
+      <nav>
+        <ul>
+          <li><a href="/dashboard.html" class="active">&#128200; Overview</a></li>
+          <li><a href="/devices.html">&#128187; My Devices</a></li>
+          <li><a href="/products.html">&#128722; Store</a></li>
+          <li><a href="#" onclick="alert('Profile coming soon')">&#128100; Profile</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="font-weight:600; margin-bottom:0.25rem;" id="sidebarUser"></div>
+        <div style="font-size:0.75rem; opacity:0.8;" id="sidebarRole"></div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="dashboard-main">
+      <div class="dashboard-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="text-muted text-sm">Welcome back to your smart home control center.</p>
+        </div>
+        <div class="user-badge">
+          <div class="user-avatar" id="avatarLetter">U</div>
+          <div>
+            <div style="font-weight:600;" id="headerUserName">User</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);" id="headerUserRole">user</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Devices</div>
+          <div class="stat-value" id="statTotalDevices">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Online</div>
+          <div class="stat-value" id="statOnlineDevices">-</div>
+          <div class="stat-trend trend-up">&#9650; all operational</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Offline</div>
+          <div class="stat-value" id="statOfflineDevices">-</div>
+          <div class="stat-trend trend-down">&#9660; needs attention</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Role</div>
+          <div class="stat-value" id="statUserRole">-</div>
+        </div>
+      </div>
+
+      <!-- Quick Controls -->
+      <div style="margin-bottom:2rem;">
+        <h2 style="font-size:1.25rem; font-weight:700; color:var(--primary); margin-bottom:1rem;">Quick Controls</h2>
+        <div class="controls-grid" id="quickControls">
+          <!-- devices injected here -->
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Device</th>
+              <th>Action</th>
+              <th>By</th>
+            </tr>
+          </thead>
+          <tbody id="recentLogsBody">
+            <!-- logs injected here -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    // Global logout
+    window.logout = function() {
+      localStorage.removeItem("iot_auth_token");
+      window.location.href = "/login.html";
+    };
+
+    // Show/hide auth UI
+    const token = localStorage.getItem("iot_auth_token");
+    if (!token) { window.location.href = "/login.html"; }
+
+    // Set user info in UI
+    async function loadUserInfo() {
+      try {
+        const data = await api.get("/auth/me");
+        const u = data.user;
+        document.getElementById("sidebarUser").textContent = u.full_name || u.username;
+        document.getElementById("sidebarRole").textContent = u.role;
+        document.getElementById("headerUserName").textContent = u.full_name || u.username;
+        document.getElementById("headerUserRole").textContent = u.role;
+        document.getElementById("avatarLetter").textContent = (u.full_name || u.username).charAt(0).toUpperCase();
+        document.getElementById("statUserRole").textContent = u.role;
+        document.getElementById("userDisplay").textContent = u.full_name || u.username;
+        document.getElementById("userDisplay").classList.remove("hidden");
+      } catch (e) {
+        logout();
+      }
+    }
+
+    // Load dashboard stats
+    async function loadStats() {
+      try {
+        const data = await api.get("/dashboard/stats");
+        document.getElementById("statTotalDevices").textContent = data.total_devices;
+        document.getElementById("statOnlineDevices").textContent = data.online_devices;
+        document.getElementById("statOfflineDevices").textContent = data.offline_devices;
+        renderQuickControls(data);
+        renderLogs(data.recent_logs);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderQuickControls(stats) {
+      // We need full device list for controls; fetch separately
+      api.get("/devices").then(data => {
+        const container = document.getElementById("quickControls");
+        container.innerHTML = data.devices.map(d => `
+          <div class="stat-card" style="flex-direction:row; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-weight:600; color:var(--primary);">${d.name}</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">${d.category} &#8226; ${d.location || '—'}</div>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <span class="badge ${d.status==='online'?'status-online':'status-offline'}">${d.status}</span>
+              <button class="btn-primary-sm" onclick="toggleDevice(${d.id}, '${d.status}')">
+                ${d.status==='online'?'Turn Off':'Turn On'}
+              </button>
+            </div>
+          </div>
+        `).join("");
+      }).catch(()=>{});
+    }
+
+    function renderLogs(logs) {
+      const body = document.getElementById("recentLogsBody");
+      if (!logs || logs.length === 0) {
+        body.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted); text-align:center;">No recent activity.</td></tr>`;
+        return;
+      }
+      body.innerHTML = logs.map(l => {
+        const time = new Date(l.created_at).toLocaleString();
+        return `<tr>
+          <td>${time}</td>
+          <td>${l.device_name}</td>
+          <td>${l.action}</td>
+          <td>${l.user_name || 'system'}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.toggleDevice = async function(deviceId, currentStatus) {
+      const action = currentStatus === 'online' ? 'off' : 'on';
+      try {
+        await api.post(`/devices/${deviceId}/control`, { action, details: `Toggled via dashboard` });
+        loadStats(); // refresh
+      } catch (err) {
+        alert(err.message || "Failed to control device");
+      }
+    };
+
+    loadUserInfo();
+    loadStats();
+  </script>
+</body>
+</html>
