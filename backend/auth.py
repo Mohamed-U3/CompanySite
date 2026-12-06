@@ -59,15 +59,19 @@ def get_current_user(conn):
         return None
     cur = conn.cursor()
     cur.execute("""
-        SELECT u.id, u.username, u.email, u.full_name, u.role_id, u.is_active, r.name AS role_name
+        SELECT u.id, u.username, u.email, u.full_name, u.role_id, u.is_active,
+               r.name AS role_name, r.name AS role
         FROM users u
-        JOIN roles r ON u.role_id = r.id
+        LEFT JOIN roles r ON u.role_id = r.id
         WHERE u.id = ?
     """, (payload["user_id"],))
     row = cur.fetchone()
     if not row or not row["is_active"]:
         return None
-    return dict(row)
+    user = dict(row)
+    user["role_name"] = user["role_name"] or "user"
+    user["role"] = user["role"] or "user"
+    return user
 
 
 def user_has_permission(conn, user, permission_name):

@@ -26,8 +26,8 @@ app.config["SECRET_KEY"] = SECRET_KEY
 # Allow frontend (served separately) to call the API
 CORS(app, supports_credentials=True)
 
-# SocketIO for real-time updates
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode="eventlet")
+# SocketIO for real-time updates (threading mode avoids Python 3.14 eventlet deprecation/locking issues)
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 
 # Store connected socket clients
 connected_clients = set()
@@ -144,9 +144,9 @@ def login():
 
     cur.execute("""
         SELECT u.id, u.username, u.email, u.password_hash, u.full_name, u.role_id,
-               u.is_active, r.name AS role_name
+               u.is_active, COALESCE(r.name, 'user') AS role_name
         FROM users u
-        JOIN roles r ON u.role_id = r.id
+        LEFT JOIN roles r ON u.role_id = r.id
         WHERE u.username = ? OR u.email = ?
     """, (username, username))
     row = cur.fetchone()
@@ -191,9 +191,10 @@ def list_users():
     cur = conn.cursor()
     cur.execute("""
         SELECT u.id, u.username, u.email, u.full_name, u.role_id, u.is_active,
-               u.created_at, u.updated_at, r.name AS role_name
+               u.created_at, u.updated_at, COALESCE(r.name, 'user') AS role_name,
+               COALESCE(r.name, 'user') AS role
         FROM users u
-        JOIN roles r ON u.role_id = r.id
+        LEFT JOIN roles r ON u.role_id = r.id
         ORDER BY u.id
     """)
     users = [dict(r) for r in cur.fetchall()]
@@ -223,6 +224,10 @@ def create_user():
     if cur.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
         conn.close()
         return jsonify({"error": "Email already registered"}), 409
+
+    if not role_id:
+        role_row = cur.execute("SELECT id FROM roles WHERE name = 'user'").fetchone()
+        role_id = role_row["id"] if role_row else None
 
     pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     cur.execute("""
@@ -270,6 +275,9 @@ def update_user(user_id):
 def delete_user(user_id):
     conn = get_connection()
     cur = conn.cursor()
+    cur.execute("UPDATE devices SET owner_id = NULL WHERE owner_id = ?", (user_id,))
+    cur.execute("UPDATE device_logs SET user_id = NULL WHERE user_id = ?", (user_id,))
+    cur.execute("UPDATE blog_posts SET author_id = NULL WHERE author_id = ?", (user_id,))
     cur.execute("DELETE FROM users WHERE id = ?", (user_id,))
     conn.commit()
     conn.close()
@@ -282,7 +290,17 @@ def list_roles():
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("SELECT * FROM roles ORDER BY id")
-    roles = [dict(r) for r in cur.fetchall()]
+    roles = []
+    for r in cur.fetchall():
+        role_dict = dict(r)
+        perm_rows = cur.execute("""
+            SELECT p.name FROM permissions p
+            JOIN role_permissions rp ON p.id = rp.permission_id
+            WHERE rp.role_id = ?
+            ORDER BY p.module, p.action
+        """, (r["id"],)).fetchall()
+        role_dict["permissions"] = [p["name"] for p in perm_rows]
+        roles.append(role_dict)
     conn.close()
     return jsonify({"roles": roles})
 
@@ -322,13 +340,29 @@ def update_role_permissions(role_id):
 # ===========================================================================
 # DEVICES ROUTES
 # ===========================================================================
+@app.route("/api/public/devices", methods=["GET"])
+def list_public_devices():
+    """Public product/category catalog (excludes private owner info)."""
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT id, name, category, brand, model, description, price, status, is_smart_home, image_url
+        FROM devices
+        WHERE is_smart_home = 1
+        ORDER BY id
+    """)
+    devices = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify({"devices": devices})
+
+
 @app.route("/api/devices", methods=["GET"])
 @require_permission("devices:read")
 def list_devices():
     conn = get_connection()
     cur = conn.cursor()
     user = request.current_user
-    # Non-admin users see only their own devices (or all if admin)
+    # Non-admin users see their own devices plus shared/unassigned demo devices
     if user["role_name"] in ("admin", "manager"):
         cur.execute("""
             SELECT d.*, u.username AS owner_name
@@ -341,7 +375,7 @@ def list_devices():
             SELECT d.*, u.username AS owner_name
             FROM devices d
             LEFT JOIN users u ON d.owner_id = u.id
-            WHERE d.owner_id = ?
+            WHERE d.owner_id = ? OR d.owner_id IS NULL
             ORDER BY d.id
         """, (user["id"],))
     devices = [dict(r) for r in cur.fetchall()]
@@ -355,20 +389,28 @@ def create_device():
     conn = get_connection()
     cur = conn.cursor()
     data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    category = (data.get("category") or "").strip()
+    if not name or not category:
+        conn.close()
+        return jsonify({"error": "Device name and category are required"}), 400
+    owner_id = data.get("owner_id")
+    if owner_id is None and request.current_user["role_name"] not in ("admin", "manager"):
+        owner_id = request.current_user["id"]
     cur.execute("""
         INSERT INTO devices (name, category, brand, model, description, price,
                              status, location, owner_id, is_smart_home, image_url)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
-        data.get("name"),
-        data.get("category"),
+        name,
+        category,
         data.get("brand"),
         data.get("model"),
         data.get("description"),
         data.get("price", 0),
         data.get("status", "offline"),
         data.get("location"),
-        data.get("owner_id"),
+        owner_id,
         data.get("is_smart_home", 1),
         data.get("image_url"),
     ))
@@ -439,14 +481,18 @@ def control_device(device_id):
         conn.close()
         return jsonify({"error": "Action is required"}), 400
 
-    cur.execute("SELECT owner_id, status FROM devices WHERE id = ?", (device_id,))
+    cur.execute("SELECT name, owner_id, status FROM devices WHERE id = ?", (device_id,))
     dev = cur.fetchone()
     if not dev:
         conn.close()
         return jsonify({"error": "Device not found"}), 404
 
     user = request.current_user
-    if user["role_name"] not in ("admin", "manager") and dev["owner_id"] != user["id"]:
+    if (
+        user["role_name"] not in ("admin", "manager")
+        and dev["owner_id"] is not None
+        and dev["owner_id"] != user["id"]
+    ):
         conn.close()
         return jsonify({"error": "You do not own this device"}), 403
 
@@ -495,20 +541,29 @@ def dashboard_stats():
     offline_devices = cur.execute("SELECT COUNT(*) FROM devices WHERE status = 'offline'").fetchone()[0]
     total_users = cur.execute("SELECT COUNT(*) FROM users").fetchone()[0]
 
-    # If not admin/manager, scope to user's own devices
+    # If not admin/manager, scope to user's own devices (plus shared demo devices)
     if user["role_name"] not in ("admin", "manager"):
-        total_devices = cur.execute("SELECT COUNT(*) FROM devices WHERE owner_id = ?", (user["id"],)).fetchone()[0]
-        online_devices = cur.execute("SELECT COUNT(*) FROM devices WHERE owner_id = ? AND status = 'online'", (user["id"],)).fetchone()[0]
-        offline_devices = cur.execute("SELECT COUNT(*) FROM devices WHERE owner_id = ? AND status = 'offline'", (user["id"],)).fetchone()[0]
-
-    recent_logs = cur.execute("""
-        SELECT dl.id, dl.action, dl.created_at, d.name AS device_name, u.username AS user_name
-        FROM device_logs dl
-        JOIN devices d ON dl.device_id = d.id
-        LEFT JOIN users u ON dl.user_id = u.id
-        ORDER BY dl.created_at DESC
-        LIMIT 10
-    """).fetchall()
+        total_devices = cur.execute("SELECT COUNT(*) FROM devices WHERE owner_id = ? OR owner_id IS NULL", (user["id"],)).fetchone()[0]
+        online_devices = cur.execute("SELECT COUNT(*) FROM devices WHERE (owner_id = ? OR owner_id IS NULL) AND status = 'online'", (user["id"],)).fetchone()[0]
+        offline_devices = cur.execute("SELECT COUNT(*) FROM devices WHERE (owner_id = ? OR owner_id IS NULL) AND status = 'offline'", (user["id"],)).fetchone()[0]
+        recent_logs = cur.execute("""
+            SELECT dl.id, dl.action, dl.created_at, d.name AS device_name, u.username AS user_name
+            FROM device_logs dl
+            JOIN devices d ON dl.device_id = d.id
+            LEFT JOIN users u ON dl.user_id = u.id
+            WHERE d.owner_id = ? OR d.owner_id IS NULL
+            ORDER BY dl.created_at DESC
+            LIMIT 10
+        """, (user["id"],)).fetchall()
+    else:
+        recent_logs = cur.execute("""
+            SELECT dl.id, dl.action, dl.created_at, d.name AS device_name, u.username AS user_name
+            FROM device_logs dl
+            JOIN devices d ON dl.device_id = d.id
+            LEFT JOIN users u ON dl.user_id = u.id
+            ORDER BY dl.created_at DESC
+            LIMIT 10
+        """).fetchall()
 
     conn.close()
     return jsonify({
@@ -581,11 +636,15 @@ def create_service():
     conn = get_connection()
     cur = conn.cursor()
     data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    if not title:
+        conn.close()
+        return jsonify({"error": "Service title is required"}), 400
     cur.execute("""
         INSERT INTO services (title, subtitle, description, icon, features, category, is_featured)
         VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
-        data.get("title"),
+        title,
         data.get("subtitle"),
         data.get("description"),
         data.get("icon"),
@@ -641,12 +700,17 @@ def create_inquiry():
     conn = get_connection()
     cur = conn.cursor()
     data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip()
+    if not name or not email:
+        conn.close()
+        return jsonify({"error": "Name and email are required"}), 400
     cur.execute("""
         INSERT INTO inquiries (name, email, phone, company, service_interest, message)
         VALUES (?, ?, ?, ?, ?, ?)
     """, (
-        data.get("name"),
-        data.get("email"),
+        name,
+        email,
         data.get("phone"),
         data.get("company"),
         data.get("service_interest"),
@@ -722,14 +786,19 @@ def create_testimonial():
     conn = get_connection()
     cur = conn.cursor()
     data = request.get_json(silent=True) or {}
+    client_name = (data.get("client_name") or "").strip()
+    content = (data.get("content") or "").strip()
+    if not client_name or not content:
+        conn.close()
+        return jsonify({"error": "Client name and content are required"}), 400
     cur.execute("""
         INSERT INTO testimonials (client_name, client_company, client_role, content, rating, image_url, is_featured)
         VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
-        data.get("client_name"),
+        client_name,
         data.get("client_company"),
         data.get("client_role"),
-        data.get("content"),
+        content,
         data.get("rating", 5),
         data.get("image_url"),
         data.get("is_featured", 0),
@@ -794,11 +863,15 @@ def create_case_study():
     conn = get_connection()
     cur = conn.cursor()
     data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    if not title:
+        conn.close()
+        return jsonify({"error": "Title is required"}), 400
     cur.execute("""
         INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, is_featured)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     """, (
-        data.get("title"),
+        title,
         data.get("client_name"),
         data.get("client_industry"),
         data.get("challenge"),
@@ -874,16 +947,24 @@ def create_blog_post():
     conn = get_connection()
     cur = conn.cursor()
     data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    slug = (data.get("slug") or "").strip()
+    if not title or not slug:
+        conn.close()
+        return jsonify({"error": "Title and slug are required"}), 400
+    if cur.execute("SELECT id FROM blog_posts WHERE slug = ?", (slug,)).fetchone():
+        conn.close()
+        return jsonify({"error": "Slug already exists"}), 409
     cur.execute("""
         INSERT INTO blog_posts (title, slug, excerpt, content, featured_image, author_id, status)
         VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
-        data.get("title"),
-        data.get("slug"),
+        title,
+        slug,
         data.get("excerpt"),
         data.get("content"),
         data.get("featured_image"),
-        data.get("author_id"),
+        data.get("author_id") or request.current_user["id"],
         data.get("status", "draft"),
     ))
     conn.commit()
@@ -910,23 +991,30 @@ def list_appointments():
 
 
 @app.route("/api/appointments", methods=["POST"])
-@require_permission("appointments:create")
 def create_appointment():
     conn = get_connection()
     cur = conn.cursor()
     data = request.get_json(silent=True) or {}
+    customer_name = (data.get("customer_name") or "").strip()
+    customer_email = (data.get("customer_email") or "").strip()
+    service_type = (data.get("service_type") or "").strip()
+    appointment_date = (data.get("appointment_date") or "").strip()
+    appointment_time = (data.get("appointment_time") or "").strip()
+    if not all([customer_name, customer_email, service_type, appointment_date, appointment_time]):
+        conn.close()
+        return jsonify({"error": "Name, email, service type, date, and time are required"}), 400
     cur.execute("""
         INSERT INTO appointments (customer_name, customer_email, customer_phone,
                                   service_type, appointment_date, appointment_time,
                                   status, notes)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     """, (
-        data.get("customer_name"),
-        data.get("customer_email"),
+        customer_name,
+        customer_email,
         data.get("customer_phone"),
-        data.get("service_type"),
-        data.get("appointment_date"),
-        data.get("appointment_time"),
+        service_type,
+        appointment_date,
+        appointment_time,
         "pending",
         data.get("notes"),
     ))
@@ -1002,6 +1090,8 @@ def serve_robots():
 
 @app.errorhandler(404)
 def serve_404(e=None):
+    if request.path.startswith("/api/"):
+        return jsonify({"error": "Endpoint not found"}), 404
     return send_from_directory(FRONTEND_DIR, "404.html"), 404
 
 
@@ -1011,4 +1101,4 @@ def serve_static(filename):
 
 
 if __name__ == "__main__":
-    socketio.run(app, host="0.0.0.0", port=5000, debug=True)
+    socketio.run(app, host="0.0.0.0", port=5000, debug=True, allow_unsafe_werkzeug=True)

@@ -69,7 +69,7 @@
 
   <!-- Contact Content -->
   <section class="section">
-    <div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+    <div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem;">
       
       <!-- Contact Form -->
       <div class="auth-card" style="padding: 2rem;">
@@ -153,12 +153,11 @@
     <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
   </footer>
 
-  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
   <script>
     const loginBtn = document.getElementById("ctLoginBtn");
     if (loginBtn) {
-      const token = localStorage.getItem("iot_auth_token");
-      if (token) {
+      if (getToken()) {
         loginBtn.textContent = "Client Portal";
         loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
       } else {
@@ -187,10 +186,11 @@
       btn.textContent = "Sending...";
 
       try {
-        await api.post("/api/inquiries", formData);
+        await api.post("/inquiries", formData);
         msg.textContent = "Thank you! Your message has been sent. We'll get back to you soon.";
         msg.classList.remove("hidden");
         e.target.reset();
+        showToast("Inquiry submitted!", "success");
       } catch (errObj) {
         err.textContent = errObj.message || "Failed to send message. Please try again.";
         err.classList.remove("hidden");
@@ -200,7 +200,5 @@
       }
     });
   </script>
-  <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>

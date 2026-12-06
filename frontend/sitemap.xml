@@ -61,10 +61,10 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://iotsmarthome.example/dashboard.html</loc>
+    <loc>https://iotsmarthome.example/appointments.html</loc>
     <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.4</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://iotsmarthome.example/login.html</loc>
@@ -77,18 +77,6 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://iotsmarthome.example/admin.html</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://iotsmarthome.example/devices.html</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://iotsmarthome.example/privacy.html</loc>

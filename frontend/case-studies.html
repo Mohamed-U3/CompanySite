@@ -142,7 +142,8 @@
         const data = await api.get("/case-studies");
         const grid = document.getElementById("caseGrid");
         grid.innerHTML = data.case_studies.map(c => {
-          const results = c.results ? JSON.parse(c.results) : [];
+          let results = [];
+          try { results = c.results ? JSON.parse(c.results) : []; } catch (_) { results = []; }
           return `
             <div class="product-card case-card">
               <div class="product-image" style="height: 200px; position: relative; overflow: hidden;">
@@ -174,6 +175,5 @@
     loadCaseStudies();
   </script>
   <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>

@@ -182,18 +182,18 @@
   </footer>
 
   <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
   <script>
     function toggleFaq(btn) {
       const answer = btn.nextElementSibling;
+      if (!answer) return;
       const isOpen = answer.style.display === 'block';
       document.querySelectorAll('.faq-answer').forEach(a => a.style.display = 'none');
       document.querySelectorAll('.faq-question').forEach(q => {
-        q.textContent = q.textContent.replace(' &#9662;', ' &#9660;');
+        q.textContent = q.textContent.replace('\u25B2', '\u25BC');
       });
       if (!isOpen) {
         answer.style.display = 'block';
-        btn.textContent = btn.textContent.replace(' &#9660;', ' &#9662;');
+        btn.textContent = btn.textContent.replace('\u25BC', '\u25B2');
       }
     }
   </script>

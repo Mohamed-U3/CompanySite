@@ -163,15 +163,28 @@ body {
   color: var(--text);
   line-height: 1.6;
   overflow-x: hidden;
-  cursor: none !important;
 }
 
-html {
-  cursor: none !important;
-}
-
-/* Hide original cursor on all interactive elements */
-a, button, input, select, textarea, [role="button"], [onclick], .feature-card, .product-card, .case-card, .btn-primary, .btn-outline, .btn-block, .btn-sm, .tab-btn, .nav-btn, .mobile-menu-btn {
+/* Only hide native cursor when custom cursor is initialized */
+html.has-custom-cursor,
+html.has-custom-cursor body,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor input,
+html.has-custom-cursor select,
+html.has-custom-cursor textarea,
+html.has-custom-cursor [role="button"],
+html.has-custom-cursor [onclick],
+html.has-custom-cursor .feature-card,
+html.has-custom-cursor .product-card,
+html.has-custom-cursor .case-card,
+html.has-custom-cursor .btn-primary,
+html.has-custom-cursor .btn-outline,
+html.has-custom-cursor .btn-block,
+html.has-custom-cursor .btn-sm,
+html.has-custom-cursor .tab-btn,
+html.has-custom-cursor .nav-btn,
+html.has-custom-cursor .mobile-menu-btn {
   cursor: none !important;
 }
 
@@ -339,6 +352,42 @@ ul { list-style: none; }
   z-index: 90;
   background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(8px);
+}
+
+.mobile-menu-overlay.open {
+  display: block;
+}
+
+/* Dark theme overrides for hardcoded light sections & modals */
+.dark-theme .logo,
+.dark-theme .section-header h2,
+.dark-theme .section-title,
+.dark-theme .dashboard-header h1,
+.dark-theme .stat-card .stat-value,
+.dark-theme .feature-card h3,
+.dark-theme .product-info h3,
+.dark-theme .case-card h3,
+.dark-theme .pricing-card h3,
+.dark-theme .pricing-price,
+.dark-theme .auth-card h2,
+.dark-theme .room-label,
+.dark-theme .device-name,
+.dark-theme .faq-question {
+  color: var(--text) !important;
+}
+
+.dark-theme .section[style*="background: #fff"] {
+  background: var(--bg) !important;
+}
+
+.dark-theme .bg-white {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+.dark-theme .text-gray-900 {
+  color: var(--text) !important;
 }
 
 .mobile-menu {
@@ -844,16 +893,24 @@ ul { list-style: none; }
   animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.toast.error {
+.toast.error,
+.toast.toast-error {
   border-left-color: var(--danger);
 }
 
-.toast.success {
+.toast.success,
+.toast.toast-success {
   border-left-color: var(--success);
 }
 
-.toast.warning {
+.toast.warning,
+.toast.toast-warning {
   border-left-color: var(--warning);
+}
+
+.toast.info,
+.toast.toast-info {
+  border-left-color: var(--accent);
 }
 
 .toast-content {
@@ -868,9 +925,10 @@ ul { list-style: none; }
   margin-top: 0.1rem;
 }
 
-.toast-success .toast-icon { color: var(--success); }
-.toast-error .toast-icon { color: var(--danger); }
-.toast-warning .toast-icon { color: var(--warning); }
+.toast-success .toast-icon, .toast-icon.toast-success { color: var(--success); }
+.toast-error .toast-icon, .toast-icon.toast-error { color: var(--danger); }
+.toast-warning .toast-icon, .toast-icon.toast-warning { color: var(--warning); }
+.toast-info .toast-icon, .toast-icon.toast-info { color: var(--accent); }
 
 .toast-message {
   font-size: 0.9rem;
@@ -1107,6 +1165,18 @@ tr:hover td { background: #f8fafc; }
   margin-right: 0.5rem;
 }
 
+.btn-primary-sm,
+.btn-outline-sm,
+.btn-danger-sm {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+}
+
 .btn-primary-sm { background: var(--primary); color: white; }
 .btn-primary-sm:hover { background: var(--primary-dark); }
 .btn-outline-sm { background: transparent; border: 1px solid var(--border); color: var(--text); }
@@ -1248,7 +1318,7 @@ tr:hover td { background: #f8fafc; }
 }
 
 .pricing-features li::before {
-  content: '&#10003;';
+  content: '\2713';
   color: var(--success);
   font-weight: 800;
 }
@@ -1404,12 +1474,12 @@ footer {
 
 /* Gradient Text */
 .gradient-text {
-  background: linear-gradient(90deg, #0f172a, #22d3ee, #0f172a);
+  background: linear-gradient(90deg, #ffffff, #22d3ee, #38bdf8, #ffffff);
   background-size: 200% auto;
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: gradientMove 3s linear infinite;
+  animation: gradientMove 4s linear infinite;
 }
 
 @keyframes gradientMove {

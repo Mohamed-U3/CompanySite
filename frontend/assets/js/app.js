@@ -1,362 +1,359 @@
 /**
  * IoT Smart Home Company - Global UI JavaScript
- * Handles toast notifications, mobile menu, navbar state, auth, and loading UI.
+ * Handles toast notifications, mobile menu, navbar state, auth, dark mode, and WebSocket UI.
  */
+if (!window.__iotAppInitialized) {
+  window.__iotAppInitialized = true;
 
-const API_BASE = window.location.origin + "/api";
-const tokenKey = "iot_auth_token";
+  window.API_BASE = window.API_BASE || window.location.origin + "/api";
+  window.tokenKey = window.tokenKey || "iot_auth_token";
 
-// ---------- Token Helpers ----------
-function getToken() {
-  return localStorage.getItem(tokenKey);
-}
-function setToken(token) {
-  localStorage.setItem(tokenKey, token);
-}
-function removeToken() {
-  localStorage.removeItem(tokenKey);
-}
-
-// ---------- Toast System ----------
-const toastContainer = (() => {
-  let container = document.getElementById("toast-container");
-  if (!container) {
-    container = document.createElement("div");
-    container.id = "toast-container";
-    container.className = "toast-container";
-    document.body.appendChild(container);
-  }
-  return container;
-})();
-
-function showToast(message, type = "success", title = null) {
-  const toast = document.createElement("div");
-  toast.className = `toast toast-${type}`;
-
-  const iconMap = {
-    success: "&#10003;",
-    error: "&#10007;",
-    warning: "&#9888;",
+  // ---------- Token Helpers ----------
+  window.getToken = window.getToken || function getToken() {
+    return localStorage.getItem(window.tokenKey);
+  };
+  window.setToken = window.setToken || function setToken(token) {
+    localStorage.setItem(window.tokenKey, token);
+  };
+  window.removeToken = window.removeToken || function removeToken() {
+    localStorage.removeItem(window.tokenKey);
   };
 
-  toast.innerHTML = `
-    <div class="toast-content">
-      <div class="toast-icon toast-${type}">${iconMap[type] || iconMap.success}</div>
-      <div class="toast-message">${title ? `<strong>${title}</strong><br>${message}` : message}</div>
-      <button class="toast-close" onclick="this.closest('.toast').remove()">&#10006;</button>
-    </div>
-  `;
-
-  toastContainer.appendChild(toast);
-
-  // Auto-remove after 5 seconds
-  setTimeout(() => {
-    toast.style.opacity = "0";
-    toast.style.transform = "translateX(100%)";
-    setTimeout(() => toast.remove(), 300);
-  }, 5000);
-}
-
-// ---------- API Client ----------
-async function apiRequest(endpoint, options = {}) {
-  const url = endpoint.startsWith("http") ? endpoint : API_BASE + endpoint;
-  const headers = {
-    "Content-Type": "application/json",
-    ...options.headers,
-  };
-
-  const token = getToken();
-  if (token) {
-    headers["Authorization"] = "Bearer " + token;
+  // ---------- Toast System ----------
+  function getToastContainer() {
+    let container = document.getElementById("toast-container");
+    if (!container && document.body) {
+      container = document.createElement("div");
+      container.id = "toast-container";
+      container.className = "toast-container";
+      document.body.appendChild(container);
+    }
+    return container;
   }
 
-  const config = {
-    ...options,
-    headers,
+  window.showToast = function showToast(message, type = "success", title = null) {
+    const container = getToastContainer();
+    if (!container) return;
+
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type} ${type}`;
+
+    const iconMap = {
+      success: "&#10003;",
+      error: "&#10007;",
+      warning: "&#9888;",
+      info: "&#8505;",
+    };
+
+    toast.innerHTML = `
+      <div class="toast-content">
+        <div class="toast-icon toast-${type}">${iconMap[type] || iconMap.success}</div>
+        <div class="toast-message">${title ? `<strong>${title}</strong><br>${message}` : message}</div>
+        <button class="toast-close" onclick="this.closest('.toast').remove()">&#10006;</button>
+      </div>
+    `;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateX(100%)";
+      setTimeout(() => toast.remove(), 300);
+    }, 5000);
   };
 
-  try {
-    const response = await fetch(url, config);
-    const data = await response.json().catch(() => ({}));
-
-    if (response.status === 401) {
-      removeToken();
-      if (window.location.pathname !== "/login.html") {
-        window.location.href = "/login.html";
+  // ---------- API Client ----------
+  if (!window.api) {
+    window.apiRequest = async function apiRequest(endpoint, options = {}) {
+      let normalized = endpoint;
+      if (!endpoint.startsWith("http")) {
+        if (endpoint.startsWith("/api/")) {
+          normalized = endpoint.slice(4);
+        } else if (!endpoint.startsWith("/")) {
+          normalized = "/" + endpoint;
+        }
       }
-      throw new Error("Authentication required");
-    }
+      const url = endpoint.startsWith("http") ? endpoint : window.API_BASE + normalized;
+      const headers = {
+        "Content-Type": "application/json",
+        ...options.headers,
+      };
 
-    if (!response.ok) {
-      const err = new Error(data.error || "Request failed");
-      err.status = response.status;
-      err.data = data;
-      throw err;
-    }
-
-    return data;
-  } catch (err) {
-    if (!(err instanceof Error && err.status)) {
-      throw err;
-    }
-    throw err;
-  }
-}
-
-const api = {
-  get: (endpoint) => apiRequest(endpoint, { method: "GET" }),
-  post: (endpoint, body) => apiRequest(endpoint, { method: "POST", body: JSON.stringify(body) }),
-  put: (endpoint, body) => apiRequest(endpoint, { method: "PUT", body: JSON.stringify(body) }),
-  delete: (endpoint) => apiRequest(endpoint, { method: "DELETE" }),
-};
-
-// ---------- Auth UI ----------
-function updateAuthUI() {
-  const token = getToken();
-  const loginBtns = document.querySelectorAll("[data-login-btn]");
-  const userDisplays = document.querySelectorAll("[data-user-display]");
-
-  loginBtns.forEach((btn) => {
-    const isLoggedInBtn = btn.dataset.authState === "logged-in";
-    const shouldShow = token ? isLoggedInBtn : !isLoggedInBtn;
-
-    if (shouldShow) {
-      btn.style.display = "";
+      const token = window.getToken();
       if (token) {
-        btn.textContent = "Client Portal";
-        btn.onclick = () => { window.location.href = "/dashboard.html"; };
-        btn.classList.remove("secondary");
-        btn.classList.add("primary-style");
+        headers["Authorization"] = "Bearer " + token;
+      }
+
+      const config = {
+        ...options,
+        headers,
+      };
+
+      const response = await fetch(url, config);
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        const isAuthEndpoint = normalized.startsWith("/auth/login") || normalized.startsWith("/auth/register");
+        if (!isAuthEndpoint) {
+          window.removeToken();
+          if (window.location.pathname !== "/login.html") {
+            window.location.href = "/login.html";
+          }
+          throw new Error(data.error || "Authentication required");
+        }
+      }
+
+      if (!response.ok) {
+        const err = new Error(data.error || "Request failed");
+        err.status = response.status;
+        err.data = data;
+        throw err;
+      }
+
+      return data;
+    };
+
+    window.api = {
+      get: (endpoint) => window.apiRequest(endpoint, { method: "GET" }),
+      post: (endpoint, body) => window.apiRequest(endpoint, { method: "POST", body: JSON.stringify(body) }),
+      put: (endpoint, body) => window.apiRequest(endpoint, { method: "PUT", body: JSON.stringify(body) }),
+      delete: (endpoint) => window.apiRequest(endpoint, { method: "DELETE" }),
+    };
+  }
+
+  // ---------- Auth UI ----------
+  window.updateAuthUI = function updateAuthUI() {
+    const token = window.getToken();
+    const loginBtns = document.querySelectorAll("[data-login-btn]");
+    const userDisplays = document.querySelectorAll("[data-user-display]");
+
+    loginBtns.forEach((btn) => {
+      const isLoggedInBtn = btn.dataset.authState === "logged-in";
+      const shouldShow = token ? isLoggedInBtn : !isLoggedInBtn;
+
+      if (shouldShow) {
+        btn.style.display = "";
+        if (token) {
+          btn.textContent = "Client Portal";
+          btn.onclick = () => { window.location.href = "/dashboard.html"; };
+          btn.classList.remove("secondary");
+          btn.classList.add("primary-style");
+        } else {
+          btn.textContent = "Login";
+          btn.onclick = () => { window.location.href = "/login.html"; };
+          btn.classList.remove("primary-style");
+        }
       } else {
-        btn.textContent = "Login";
-        btn.onclick = () => { window.location.href = "/login.html"; };
-        btn.classList.remove("primary-style");
+        btn.style.display = "none";
       }
+    });
+
+    userDisplays.forEach((el) => {
+      el.classList.toggle("hidden", !token);
+    });
+  };
+
+  // ---------- Mobile Menu ----------
+  function initMobileMenu() {
+    const btn = document.getElementById("mobileMenuBtn");
+    const overlay = document.getElementById("mobileMenuOverlay");
+    const menu = document.getElementById("mobileMenu");
+    const closeBtn = document.getElementById("mobileMenuClose");
+
+    if (!btn || !overlay || !menu) return;
+
+    function openMenu() {
+      menu.classList.add("open");
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeMenu() {
+      menu.classList.remove("open");
+      overlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    btn.addEventListener("click", openMenu);
+    if (closeBtn) closeBtn.addEventListener("click", closeMenu);
+    overlay.addEventListener("click", closeMenu);
+
+    const mobileDashboardBtn = document.getElementById("mobileDashboardBtn");
+    const mobileLoginBtn = document.getElementById("mobileLoginBtn");
+    if (mobileDashboardBtn) {
+      mobileDashboardBtn.onclick = () => {
+        closeMenu();
+        window.location.href = window.getToken() ? "/dashboard.html" : "/login.html";
+      };
+    }
+    if (mobileLoginBtn) {
+      mobileLoginBtn.onclick = () => {
+        closeMenu();
+        window.location.href = "/login.html";
+      };
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu();
+    });
+  }
+
+  // ---------- Navbar Scroll Effect ----------
+  function initNavbarScroll() {
+    const navbar = document.querySelector(".navbar");
+    if (!navbar) return;
+
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 20) {
+        navbar.classList.add("scrolled");
+      } else {
+        navbar.classList.remove("scrolled");
+      }
+    });
+  }
+
+  // ---------- Button Loading States ----------
+  window.setButtonLoading = function setButtonLoading(button, loading) {
+    if (!button) return;
+    if (loading) {
+      button.dataset.originalText = button.textContent;
+      button.disabled = true;
+      button.innerHTML = `<span class="loading"></span> Loading...`;
     } else {
-      btn.style.display = "none";
-    }
-  });
-
-  userDisplays.forEach((el) => {
-    el.classList.toggle("hidden", !token);
-  });
-}
-
-// ---------- Mobile Menu ----------
-function initMobileMenu() {
-  const btn = document.getElementById("mobileMenuBtn");
-  const overlay = document.getElementById("mobileMenuOverlay");
-  const menu = document.getElementById("mobileMenu");
-  const closeBtn = document.getElementById("mobileMenuClose");
-
-  if (!btn || !overlay || !menu) return;
-
-  function openMenu() {
-    menu.classList.add("open");
-    overlay.classList.add("open");
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeMenu() {
-    menu.classList.remove("open");
-    overlay.classList.remove("open");
-    document.body.style.overflow = "";
-  }
-
-  btn.addEventListener("click", openMenu);
-  closeBtn.addEventListener("click", closeMenu);
-  overlay.addEventListener("click", closeMenu);
-
-  // Mobile dashboard/login button handlers
-  const mobileDashboardBtn = document.getElementById("mobileDashboardBtn");
-  const mobileLoginBtn = document.getElementById("mobileLoginBtn");
-  if (mobileDashboardBtn) {
-    mobileDashboardBtn.addEventListener("click", () => {
-      closeMenu();
-      if (getToken()) { window.location.href = "/dashboard.html"; } else { window.location.href = "/login.html"; }
-    });
-  }
-  if (mobileLoginBtn) {
-    mobileLoginBtn.addEventListener("click", () => {
-      closeMenu();
-      window.location.href = "/login.html";
-    });
-  }
-
-  // Close on escape
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeMenu();
-  });
-}
-
-// ---------- Navbar Scroll Effect ----------
-function initNavbarScroll() {
-  const navbar = document.querySelector(".navbar");
-  if (!navbar) return;
-
-  window.addEventListener("scroll", () => {
-    if (window.scrollY > 20) {
-      navbar.classList.add("scrolled");
-    } else {
-      navbar.classList.remove("scrolled");
-    }
-  });
-}
-
-// ---------- Button Loading States ----------
-function setButtonLoading(button, loading) {
-  if (!button) return;
-  if (loading) {
-    button.dataset.originalText = button.textContent;
-    button.disabled = true;
-    button.innerHTML = `<span class="loading"></span> Loading...`;
-  } else {
-    button.disabled = false;
-    button.textContent = button.dataset.originalText || button.textContent;
-  }
-}
-
-// ---------- Dark Mode ----------
-function initDarkMode() {
-  const darkToggle = document.getElementById("darkModeToggle");
-  const htmlEl = document.documentElement;
-  
-  // Check saved preference or system preference
-  const savedTheme = localStorage.getItem("iot_theme");
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  
-  if (savedTheme === "dark" || (!savedTheme && systemDark)) {
-    htmlEl.classList.add("dark-theme");
-    if (darkToggle) darkToggle.innerHTML = "&#x1F319;"; // sun icon
-  } else {
-    htmlEl.classList.remove("dark-theme");
-    if (darkToggle) darkToggle.innerHTML = "&#x1F31A;"; // moon icon
-  }
-}
-
-function toggleDarkMode() {
-  const htmlEl = document.documentElement;
-  const darkToggle = document.getElementById("darkModeToggle");
-  const isDark = htmlEl.classList.toggle("dark-theme");
-  
-  localStorage.setItem("iot_theme", isDark ? "dark" : "light");
-  
-  if (darkToggle) {
-    darkToggle.innerHTML = isDark ? "&#x1F319;" : "&#x1F31A;";
-  }
-  
-  showToast(isDark ? "Dark mode enabled" : "Light mode enabled", "info");
-}
-
-// ---------- WebSocket ----------
-let socket = null;
-let wsConnected = false;
-
-function initWebSocket() {
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  const wsUrl = `${protocol}//${window.location.host}`;
-  
-  try {
-    socket = io(wsUrl, { transports: ["websocket", "polling"] });
-    
-    socket.on("connect", () => {
-      wsConnected = true;
-      socket.emit("join_dashboard");
-      updateWSStatusUI(true);
-    });
-    
-    socket.on("disconnect", () => {
-      wsConnected = false;
-      updateWSStatusUI(false);
-    });
-    
-    socket.on("device_status_changed", (data) => {
-      // Show toast for real-time updates
-      showToast(`Device "${data.device_name}" is now ${data.new_status}`, "info", "Real-time Update");
-      
-      // Update dashboard if on dashboard page
-      if (typeof updateDeviceStatus === "function") {
-        updateDeviceStatus(data.device_id, data.new_status, data.device_name);
-      }
-      
-      // Update any device cards on the page
-      updateDeviceCardUI(data.device_id, data.new_status);
-    });
-    
-  } catch (e) {
-    console.warn("WebSocket connection failed:", e);
-    wsConnected = false;
-    updateWSStatusUI(false);
-  }
-}
-
-function updateWSStatusUI(connected) {
-  const wsIndicator = document.getElementById("wsStatusIndicator");
-  if (wsIndicator) {
-    wsIndicator.className = connected 
-      ? "ws-status ws-online" 
-      : "ws-status ws-offline";
-    wsIndicator.innerHTML = connected 
-      ? "&#x1F4E7; Live" 
-      : "&#x1F4E7; Disconnected";
-  }
-}
-
-function updateDeviceCardUI(deviceId, newStatus) {
-  // Update any device card on the current page
-  const cards = document.querySelectorAll(`[data-device="${deviceId}"], [data-device-id="${deviceId}"]`);
-  cards.forEach((card) => {
-    const isOnline = newStatus === "online";
-    card.classList.toggle("device-online", isOnline);
-    card.classList.toggle("device-offline", !isOnline);
-    
-    const statusEl = card.querySelector(".device-status");
-    if (statusEl) {
-      statusEl.textContent = isOnline ? "Online" : "Offline";
-      statusEl.className = `device-status status-${isOnline ? 'online' : 'offline'}`;
-    }
-    
-    const toggle = card.querySelector(".device-toggle");
-    if (toggle) {
-      if (isOnline) {
-        toggle.style.background = "#22c55e";
-        const knob = toggle.querySelector("::after") || toggle;
-        // Can't easily manipulate ::after, so we just toggle class
-      }
-    }
-  });
-}
-
-// ---------- Initialize on DOM Ready ----------
-document.addEventListener("DOMContentLoaded", () => {
-  updateAuthUI();
-  initMobileMenu();
-  initNavbarScroll();
-  initDarkMode();
-  initWebSocket();
-
-  // Initialize wow effects if available
-  if (typeof initWowEffects === "function") {
-    initWowEffects();
-  }
-
-  // Global AJAX error handler for fetch-based toasts
-  const origFetch = window.fetch;
-  window.fetch = async (...args) => {
-    try {
-      const res = await origFetch(...args);
-      return res;
-    } catch (err) {
-      // Don't show toast for 401 (handled by redirect)
-      throw err;
+      button.disabled = false;
+      button.textContent = button.dataset.originalText || button.textContent;
     }
   };
-});
 
-// Expose globally
-window.api = window.api || api;
-window.showToast = showToast;
-window.getToken = getToken;
-window.setToken = setToken;
-window.removeToken = removeToken;
-window.updateAuthUI = updateAuthUI;
+  // ---------- Dark Mode ----------
+  function initDarkMode() {
+    const darkToggle = document.getElementById("darkModeToggle");
+    const htmlEl = document.documentElement;
+
+    const savedTheme = localStorage.getItem("iot_theme");
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+    if (savedTheme === "dark" || (!savedTheme && systemDark)) {
+      htmlEl.classList.add("dark-theme");
+      if (darkToggle) darkToggle.innerHTML = "&#9728;&#65039;"; // sun icon
+    } else {
+      htmlEl.classList.remove("dark-theme");
+      if (darkToggle) darkToggle.innerHTML = "&#127769;"; // crescent moon icon
+    }
+  }
+
+  window.toggleDarkMode = function toggleDarkMode() {
+    const htmlEl = document.documentElement;
+    const darkToggle = document.getElementById("darkModeToggle");
+    const isDark = htmlEl.classList.toggle("dark-theme");
+
+    localStorage.setItem("iot_theme", isDark ? "dark" : "light");
+
+    if (darkToggle) {
+      darkToggle.innerHTML = isDark ? "&#9728;&#65039;" : "&#127769;";
+    }
+
+    window.showToast(isDark ? "Dark mode enabled" : "Light mode enabled", "info");
+  };
+
+  // ---------- WebSocket ----------
+  let socket = null;
+
+  function loadSocketIOScript() {
+    if (typeof window.io === "function") return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.socket.io/4.7.5/socket.io.min.js";
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Failed to load Socket.IO client"));
+      document.head.appendChild(script);
+    });
+  }
+
+  function updateWSStatusUI(connected) {
+    const wsIndicator = document.getElementById("wsStatusIndicator");
+    if (wsIndicator) {
+      wsIndicator.className = connected
+        ? "ws-status ws-online"
+        : "ws-status ws-offline";
+      wsIndicator.innerHTML = connected
+        ? "&#9679; Live"
+        : "&#9679; Offline";
+    }
+  }
+
+  function updateDeviceCardUI(deviceId, newStatus) {
+    const cards = document.querySelectorAll(`[data-device="${deviceId}"], [data-device-id="${deviceId}"]`);
+    cards.forEach((card) => {
+      const isOnline = newStatus === "online";
+      card.classList.toggle("device-online", isOnline);
+      card.classList.toggle("device-offline", !isOnline);
+
+      const statusEl = card.querySelector(".device-status, .badge");
+      if (statusEl) {
+        statusEl.textContent = isOnline ? "online" : "offline";
+        statusEl.className = statusEl.classList.contains("badge")
+          ? `badge ${isOnline ? "status-online" : "status-offline"}`
+          : `device-status status-${isOnline ? "online" : "offline"}`;
+      }
+    });
+  }
+
+  async function initWebSocket() {
+    if (!document.getElementById("wsStatusIndicator") && !document.getElementById("quickControls")) {
+      return;
+    }
+    try {
+      await loadSocketIOScript();
+      socket = window.io(window.location.origin, { transports: ["websocket", "polling"] });
+
+      socket.on("connect", () => {
+        socket.emit("join_dashboard");
+        updateWSStatusUI(true);
+      });
+
+      socket.on("disconnect", () => {
+        updateWSStatusUI(false);
+      });
+
+      socket.on("device_status_changed", (data) => {
+        window.showToast(`Device "${data.device_name}" is now ${data.new_status}`, "info", "Real-time Update");
+
+        if (typeof window.updateDeviceStatus === "function") {
+          window.updateDeviceStatus(data.device_id, data.new_status, data.device_name);
+        }
+        if (typeof window.loadStats === "function") {
+          window.loadStats();
+        }
+        if (typeof window.loadDevices === "function") {
+          window.loadDevices();
+        }
+
+        updateDeviceCardUI(data.device_id, data.new_status);
+      });
+    } catch (e) {
+      console.warn("WebSocket connection unavailable:", e);
+      updateWSStatusUI(false);
+    }
+  }
+
+  // ---------- Initialize on DOM Ready ----------
+  function bootstrapApp() {
+    window.updateAuthUI();
+    initMobileMenu();
+    initNavbarScroll();
+    initDarkMode();
+    initWebSocket();
+
+    if (typeof window.initWowEffects === "function") {
+      window.initWowEffects();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootstrapApp);
+  } else {
+    bootstrapApp();
+  }
+}

@@ -20,7 +20,7 @@
         <a href="/dashboard.html" class="nav-link">Dashboard</a>
         <a href="/devices.html" class="nav-link active">Devices</a>
         <a href="/products.html" class="nav-link">Store</a>
-        <a href="/admin.html" class="nav-link">Admin</a>
+        <a href="/admin.html" class="nav-link" id="navAdminLink" style="display:none;">Admin</a>
       </div>
 
       <div class="flex items-center gap-3">
@@ -65,7 +65,7 @@
           <li><a href="/dashboard.html">&#128200; Overview</a></li>
           <li><a href="/devices.html" class="active">&#128187; My Devices</a></li>
           <li><a href="/products.html">&#128722; Store</a></li>
-          <li><a href="/admin.html">&#128396; Admin Panel</a></li>
+          <li id="sidebarAdminItem" style="display:none;"><a href="/admin.html">&#128396; Admin Panel</a></li>
         </ul>
       </nav>
       <div class="sidebar-footer">
@@ -81,7 +81,7 @@
           <p class="text-muted text-sm">Manage your smart home devices.</p>
         </div>
         <div style="display:flex; gap:0.5rem;">
-          <button class="btn-primary-sm" onclick="openAddModal()">+ Add Device</button>
+          <button class="btn-primary-sm" id="addDeviceBtn" style="display:none;" onclick="openAddModal()">+ Add Device</button>
         </div>
       </div>
 
@@ -169,44 +169,56 @@
     </div>
   </div>
 
-  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
   <script>
     window.logout = function() {
-      localStorage.removeItem("iot_auth_token");
+      removeToken();
       window.location.href = "/login.html";
     };
 
-    const token = localStorage.getItem("iot_auth_token");
+    const token = getToken();
     if (!token) { window.location.href = "/login.html"; }
+
+    let canManageDevices = false;
 
     async function loadUserInfo() {
       try {
         const data = await api.get("/auth/me");
         const u = data.user;
+        const roleName = u.role_name || u.role || "user";
         document.getElementById("sidebarUser").textContent = u.full_name || u.username;
-        document.getElementById("sidebarRole").textContent = u.role;
+        document.getElementById("sidebarRole").textContent = roleName;
         document.getElementById("userDisplay").textContent = u.full_name || u.username;
         document.getElementById("userDisplay").classList.remove("hidden");
         window.currentUser = u;
+        canManageDevices = (roleName === "admin" || roleName === "manager");
+        if (canManageDevices) {
+          document.getElementById("navAdminLink").style.display = "";
+          document.getElementById("sidebarAdminItem").style.display = "";
+          document.getElementById("addDeviceBtn").style.display = "";
+        }
       } catch (e) { logout(); }
     }
 
-    async function loadDevices() {
+    window.loadDevices = async function loadDevices() {
       try {
         const data = await api.get("/devices");
         const body = document.getElementById("devicesBody");
         body.innerHTML = data.devices.map(d => `
-          <tr>
+          <tr data-device-id="${d.id}">
             <td><strong>${d.name}</strong></td>
             <td>${d.category}</td>
             <td>${d.brand || '—'} / ${d.model || '—'}</td>
             <td>${d.location || '—'}</td>
             <td><span class="badge ${d.status==='online'?'status-online':'status-offline'}">${d.status}</span></td>
-            <td>${d.owner_name || '—'}</td>
+            <td>${d.owner_name || 'Shared'}</td>
             <td>
               <div style="display:flex; gap:0.3rem;">
-                <button class="btn-outline-sm" onclick="editDevice(${d.id})" title="Edit">&#9998;</button>
-                <button class="btn-danger-sm" onclick="deleteDevice(${d.id})" title="Delete">&#10006;</button>
+                <button class="btn-primary-sm" onclick="toggleDevice(${d.id}, '${d.status}')" title="Toggle Power">${d.status==='online'?'Off':'On'}</button>
+                ${canManageDevices ? `
+                  <button class="btn-outline-sm" onclick="editDevice(${d.id})" title="Edit">&#9998;</button>
+                  <button class="btn-danger-sm" onclick="deleteDevice(${d.id})" title="Delete">&#10006;</button>
+                ` : ''}
               </div>
             </td>
           </tr>
@@ -214,30 +226,41 @@
       } catch (e) {
         document.getElementById("devicesBody").innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);">Failed to load devices.</td></tr>`;
       }
-    }
+    };
+
+    window.toggleDevice = async function(id, currentStatus) {
+      const action = currentStatus === 'online' ? 'off' : 'on';
+      try {
+        await api.post(`/devices/${id}/control`, { action, details: 'Toggled via Devices page' });
+        window.loadDevices();
+        showMsg(`Device turned ${action}.`, "success");
+      } catch (err) {
+        showToast(err.message || "Failed to control device", "error");
+      }
+    };
 
     async function deleteDevice(id) {
       if (!confirm("Delete this device?")) return;
       try {
         await api.delete(`/devices/${id}`);
-        loadDevices();
+        window.loadDevices();
         showMsg("Device deleted.", "success");
       } catch (err) {
-        alert(err.message || "Delete failed");
+        showToast(err.message || "Delete failed", "error");
       }
     }
 
     function openAddModal() {
       document.getElementById("modalTitle").textContent = "Add Device";
-      document.getElementById("deviceForm").reset();
-      document.getElementById("deviceForm").elements.name.value = "";
+      const form = document.getElementById("deviceForm");
+      form.reset();
+      form.elements.id.value = "";
       document.getElementById("deviceModal").classList.remove("hidden");
     }
 
     async function editDevice(id) {
       try {
-        const data = await api.get(`/devices/${id}`);
-        const d = data;
+        const d = await api.get(`/devices/${id}`);
         const form = document.getElementById("deviceForm");
         form.elements.id.value = d.id;
         form.elements.name.value = d.name || "";
@@ -252,7 +275,7 @@
         document.getElementById("modalTitle").textContent = "Edit Device";
         document.getElementById("deviceModal").classList.remove("hidden");
       } catch (err) {
-        alert(err.message || "Failed to load device");
+        showToast(err.message || "Failed to load device", "error");
       }
     }
 
@@ -260,7 +283,6 @@
       document.getElementById("deviceModal").classList.add("hidden");
     }
 
-    // Close modal on outside click
     document.getElementById("deviceModal").addEventListener("click", (e) => {
       if (e.target.id === "deviceModal") closeModal();
     });
@@ -289,9 +311,9 @@
           showMsg("Device created.", "success");
         }
         closeModal();
-        loadDevices();
+        window.loadDevices();
       } catch (err) {
-        alert(err.message || "Save failed");
+        showToast(err.message || "Save failed", "error");
       }
     });
 
@@ -303,10 +325,7 @@
       setTimeout(() => m.classList.add("hidden"), 3000);
     }
 
-    loadUserInfo();
-    loadDevices();
+    loadUserInfo().then(() => window.loadDevices());
   </script>
-  <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>

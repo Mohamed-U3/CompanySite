@@ -164,12 +164,11 @@
     <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
   </footer>
 
-  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
   <script>
     const loginBtn = document.getElementById("tpLoginBtn");
     if (loginBtn) {
-      const token = localStorage.getItem("iot_auth_token");
-      if (token) {
+      if (getToken()) {
         loginBtn.textContent = "Client Portal";
         loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
       } else {
@@ -179,7 +178,7 @@
 
     async function loadCategories() {
       try {
-        const data = await api.get("/devices");
+        const data = await api.get("/public/devices");
         const categories = [...new Set(data.devices.map(d => d.category))];
         const grid = document.getElementById("categoryGrid");
         grid.innerHTML = categories.map(cat => {
@@ -199,7 +198,5 @@
     }
     loadCategories();
   </script>
-  <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>

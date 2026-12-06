@@ -21,23 +21,28 @@ def main():
     # Instead, add backend to Python's module search path.
     if BACKEND_DIR not in sys.path:
         sys.path.insert(0, BACKEND_DIR)
-    try:
-        install_dependencies()
-    except Exception as exc:
-        print(f"Could not auto-install dependencies: {exc}")
-        print("Please run: pip install -r backend/requirements.txt")
+    # Only run pip install and mDNS advertisement in the parent process (not the reloader child)
+    is_reloader_child = os.environ.get("WERKZEUG_RUN_MAIN") == "true"
+    if not is_reloader_child:
+        try:
+            install_dependencies()
+        except Exception as exc:
+            print(f"Could not auto-install dependencies: {exc}")
+            print("Please run: pip install -r backend/requirements.txt")
     from app import socketio, app
     from mdns import start_mdns, stop_mdns
-    print("=" * 60)
-    print(" IoT Smart Home Company Website")
-    print(" Backend running at: http://localhost:5000")
-    print(" mDNS address:       http://iot-smart-home.local:5000")
-    print(" WebSocket enabled:  ws://localhost:5000")
-    print(" Default admin:      admin / admin123")
-    print("=" * 60)
-    zc = start_mdns()
+    zc = None
+    if not is_reloader_child:
+        print("=" * 60)
+        print(" IoT Smart Home Company Website")
+        print(" Backend running at: http://localhost:5000")
+        print(" mDNS address:       http://iot-smart-home.local:5000")
+        print(" WebSocket enabled:  ws://localhost:5000")
+        print(" Default admin:      admin / admin123")
+        print("=" * 60)
+        zc = start_mdns()
     try:
-        socketio.run(app, host="0.0.0.0", port=5000, debug=True)
+        socketio.run(app, host="0.0.0.0", port=5000, debug=True, allow_unsafe_werkzeug=True)
     finally:
         stop_mdns(zc)
 

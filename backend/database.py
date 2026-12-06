@@ -12,9 +12,11 @@ DATABASE_PATH = os.path.join(os.path.dirname(__file__), "..", "database", "iot_c
 def get_connection():
     """Return a SQLite connection with row factory enabled."""
     os.makedirs(os.path.dirname(DATABASE_PATH), exist_ok=True)
-    conn = sqlite3.connect(DATABASE_PATH)
+    conn = sqlite3.connect(DATABASE_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 15000")
     return conn
 
 
@@ -99,7 +101,7 @@ def init_database():
             image_url TEXT,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (owner_id) REFERENCES users(id)
+            FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL
         )
     """)
 
@@ -115,7 +117,7 @@ def init_database():
             details TEXT,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE,
-            FOREIGN KEY (user_id) REFERENCES users(id)
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
         )
     """)
 
@@ -333,7 +335,7 @@ def init_database():
             status TEXT DEFAULT 'draft',            -- draft / published
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (author_id) REFERENCES users(id)
+            FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
         )
     """)
 
@@ -523,6 +525,31 @@ def init_database():
                 INSERT INTO appointments (customer_name, customer_email, customer_phone, service_type, appointment_date, appointment_time, status, notes)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """, a)
+
+    # -------------------------------------------------
+    # Seed sample blog posts
+    # -------------------------------------------------
+    sample_blog_posts = [
+        ("5 Smart Home Upgrades That Pay for Themselves", "5-smart-home-upgrades-roi",
+         "Discover how smart thermostats, automated lighting, and power monitoring cut utility bills by up to 35%.",
+         "Modern smart home devices do far more than add convenience—they actively reduce energy waste. Smart thermostats learn occupancy schedules, LED dimming scenes lower lighting draw, and smart plugs eliminate phantom loads across entertainment centers and kitchens.",
+         "/static/images/favicon.svg", 1, "published"),
+        ("Choosing Between Matter, Thread, Zigbee, and Wi-Fi", "matter-thread-zigbee-wifi-guide",
+         "A practical breakdown of modern IoT protocols so your connected home or office stays fast, local, and future-proof.",
+         "Protocol fragmentation used to be the biggest headache in IoT deployments. With Matter and Thread maturing alongside Zigbee and Wi-Fi, choosing the right mesh backbone ensures reliable device response times and seamless multi-vendor interoperability.",
+         "/static/images/favicon.svg", 1, "published"),
+        ("Securing Commercial IoT Networks in 2026", "securing-commercial-iot-networks",
+         "Best practices for VLAN segmentation, firmware lifecycle management, and zero-trust device authentication.",
+         "Every connected sensor is an endpoint on your network. Isolating IoT traffic on dedicated VLANs, enforcing encrypted MQTT/HTTPS transport, and scheduling automated firmware rollouts keep building automation resilient against cyber threats.",
+         "/static/images/favicon.svg", 1, "published"),
+    ]
+    cur.execute("SELECT COUNT(*) FROM blog_posts")
+    if cur.fetchone()[0] == 0:
+        for bp in sample_blog_posts:
+            cur.execute("""
+                INSERT INTO blog_posts (title, slug, excerpt, content, featured_image, author_id, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, bp)
 
     conn.commit()
     conn.close()

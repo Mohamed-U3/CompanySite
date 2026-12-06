@@ -69,7 +69,7 @@
 
   <!-- Company Info Grid -->
   <section class="section">
-    <div style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+    <div style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem;">
       <div class="feature-card" style="padding: 2rem;">
         <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 1rem;">Our Mission</h2>
         <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 1.5rem;">
@@ -201,6 +201,5 @@
     loadTestimonials();
   </script>
   <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>

@@ -185,7 +185,8 @@
         const data = await api.get("/services");
         const grid = document.getElementById("servicesGrid");
         grid.innerHTML = data.services.map(s => {
-          const features = s.features ? JSON.parse(s.features) : [];
+          let features = [];
+          try { features = s.features ? JSON.parse(s.features) : []; } catch (_) { features = []; }
           return `
             <div class="feature-card service-card">
               <div class="feature-icon" style="font-size: 2rem;">${s.icon || '🔧'}</div>
@@ -205,6 +206,5 @@
     loadServices();
   </script>
   <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>

@@ -69,7 +69,7 @@
   </div>
 
   <section class="section">
-    <div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+    <div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem;">
       
       <!-- Booking Form -->
       <div class="auth-card" style="padding: 2rem;">
@@ -95,15 +95,15 @@
           <div class="form-group">
             <label>Service Type</label>
             <select name="service_type" class="form-control" required>
-              <option value="smart-home-implementation">Smart Home Implementation</option>
-              <option value="iot-consulting">IoT Consulting</option>
-              <option value="custom-development">Custom IoT Development</option>
-              <option value="maintenance-support">Maintenance &amp; Support</option>
+              <option value="Smart Home Implementation">Smart Home Implementation</option>
+              <option value="IoT Consulting">IoT Consulting</option>
+              <option value="Custom IoT Development">Custom IoT Development</option>
+              <option value="Maintenance & Support">Maintenance &amp; Support</option>
             </select>
           </div>
           <div class="form-group">
             <label>Preferred Date</label>
-            <input type="date" name="appointment_date" class="form-control" required min="2026-12-07">
+            <input type="date" name="appointment_date" id="appointmentDateInput" class="form-control" required>
           </div>
           <div class="form-group">
             <label>Preferred Time</label>
@@ -164,28 +164,14 @@
     <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
   </footer>
 
-  <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
   <script src="/static/js/wow.js"></script>
+  <script src="/static/js/app.js"></script>
   <script>
-    // Mobile dashboard button
-    const mobileDashboardBtn = document.getElementById("mobileDashboardBtn");
-    const mobileLoginBtn = document.getElementById("mobileLoginBtn");
-    if (mobileDashboardBtn) {
-      mobileDashboardBtn.onclick = () => {
-        document.getElementById("mobileMenu").classList.remove("open");
-        document.getElementById("mobileMenuOverlay").classList.remove("open");
-        document.body.style.overflow = "";
-        if (getToken()) { window.location.href = "/dashboard.html"; } else { window.location.href = "/login.html"; }
-      };
-    }
-    if (mobileLoginBtn) {
-      mobileLoginBtn.onclick = () => {
-        document.getElementById("mobileMenu").classList.remove("open");
-        document.getElementById("mobileMenuOverlay").classList.remove("open");
-        document.body.style.overflow = "";
-        window.location.href = "/login.html";
-      };
+    const dateInput = document.getElementById("appointmentDateInput");
+    if (dateInput) {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      dateInput.min = tomorrow.toISOString().split("T")[0];
     }
 
     document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
@@ -215,12 +201,10 @@
       setButtonLoading(btn, true);
 
       try {
-        const result = await api.post("/api/appointments", formData);
+        const result = await api.post("/appointments", formData);
         msg.textContent = result.message || "Appointment booked successfully! We'll confirm shortly.";
         msg.classList.remove("hidden");
         e.target.reset();
-        
-        // If logged in, show in dashboard too
         showToast("Appointment booked!", "success");
       } catch (errObj) {
         err.textContent = errObj.message || "Failed to book appointment. Please try again.";

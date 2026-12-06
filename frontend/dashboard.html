@@ -17,9 +17,10 @@
       </a>
 
       <div class="nav-links hidden md:flex">
-        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/dashboard.html" class="nav-link active">Dashboard</a>
         <a href="/devices.html" class="nav-link">My Devices</a>
         <a href="/products.html" class="nav-link">Store</a>
+        <a href="/admin.html" class="nav-link" id="navAdminLink" style="display:none;">Admin</a>
       </div>
 
       <div class="flex items-center gap-3">
@@ -65,7 +66,8 @@
           <li><a href="/dashboard.html" class="active">&#128200; Overview</a></li>
           <li><a href="/devices.html">&#128187; My Devices</a></li>
           <li><a href="/products.html">&#128722; Store</a></li>
-          <li><a href="#" onclick="alert('Profile coming soon')">&#128100; Profile</a></li>
+          <li id="sidebarAdminItem" style="display:none;"><a href="/admin.html">&#128396; Admin Panel</a></li>
+          <li><a href="#" onclick="event.preventDefault(); showToast('Signed in as ' + (document.getElementById('headerUserName').textContent || 'User'), 'info', 'Profile')">&#128100; Profile</a></li>
         </ul>
       </nav>
       <div class="sidebar-footer">
@@ -139,61 +141,65 @@
     </main>
   </div>
 
-  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
   <script>
-    // Global logout
     window.logout = function() {
-      localStorage.removeItem("iot_auth_token");
+      removeToken();
       window.location.href = "/login.html";
     };
 
-    // Show/hide auth UI
-    const token = localStorage.getItem("iot_auth_token");
+    const token = getToken();
     if (!token) { window.location.href = "/login.html"; }
 
-    // Set user info in UI
     async function loadUserInfo() {
       try {
         const data = await api.get("/auth/me");
         const u = data.user;
+        const roleName = u.role_name || u.role || "user";
         document.getElementById("sidebarUser").textContent = u.full_name || u.username;
-        document.getElementById("sidebarRole").textContent = u.role;
+        document.getElementById("sidebarRole").textContent = roleName;
         document.getElementById("headerUserName").textContent = u.full_name || u.username;
-        document.getElementById("headerUserRole").textContent = u.role;
+        document.getElementById("headerUserRole").textContent = roleName;
         document.getElementById("avatarLetter").textContent = (u.full_name || u.username).charAt(0).toUpperCase();
-        document.getElementById("statUserRole").textContent = u.role;
+        document.getElementById("statUserRole").textContent = roleName;
         document.getElementById("userDisplay").textContent = u.full_name || u.username;
         document.getElementById("userDisplay").classList.remove("hidden");
+        if (roleName === "admin" || roleName === "manager") {
+          document.getElementById("navAdminLink").style.display = "";
+          document.getElementById("sidebarAdminItem").style.display = "";
+        }
       } catch (e) {
         logout();
       }
     }
 
-    // Load dashboard stats
-    async function loadStats() {
+    window.loadStats = async function loadStats() {
       try {
         const data = await api.get("/dashboard/stats");
         document.getElementById("statTotalDevices").textContent = data.total_devices;
         document.getElementById("statOnlineDevices").textContent = data.online_devices;
         document.getElementById("statOfflineDevices").textContent = data.offline_devices;
-        renderQuickControls(data);
+        renderQuickControls();
         renderLogs(data.recent_logs);
       } catch (e) {
         console.error(e);
       }
-    }
+    };
 
-    function renderQuickControls(stats) {
-      // We need full device list for controls; fetch separately
+    function renderQuickControls() {
       api.get("/devices").then(data => {
         const container = document.getElementById("quickControls");
+        if (!data.devices || data.devices.length === 0) {
+          container.innerHTML = `<div style="color:var(--text-muted);">No devices assigned yet.</div>`;
+          return;
+        }
         container.innerHTML = data.devices.map(d => `
-          <div class="stat-card" style="flex-direction:row; align-items:center; justify-content:space-between;">
+          <div class="stat-card" data-device-id="${d.id}" style="flex-direction:row; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
             <div>
               <div style="font-weight:600; color:var(--primary);">${d.name}</div>
               <div style="font-size:0.8rem; color:var(--text-muted);">${d.category} &#8226; ${d.location || '—'}</div>
             </div>
-            <div style="display:flex; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
               <span class="badge ${d.status==='online'?'status-online':'status-offline'}">${d.status}</span>
               <button class="btn-primary-sm" onclick="toggleDevice(${d.id}, '${d.status}')">
                 ${d.status==='online'?'Turn Off':'Turn On'}
@@ -225,16 +231,14 @@
       const action = currentStatus === 'online' ? 'off' : 'on';
       try {
         await api.post(`/devices/${deviceId}/control`, { action, details: `Toggled via dashboard` });
-        loadStats(); // refresh
+        window.loadStats();
       } catch (err) {
-        alert(err.message || "Failed to control device");
+        showToast(err.message || "Failed to control device", "error");
       }
     };
 
     loadUserInfo();
-    loadStats();
+    window.loadStats();
   </script>
-  <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>

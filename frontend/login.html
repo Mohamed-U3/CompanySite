@@ -38,14 +38,14 @@
     </div>
   </div>
 
-  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
   <script>
     const form = document.getElementById("loginForm");
-    const alert = document.getElementById("authAlert");
+    const alertEl = document.getElementById("authAlert");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      alert.classList.add("hidden");
+      alertEl.classList.add("hidden");
       const username = form.elements.username.value.trim();
       const password = form.elements.password.value;
 
@@ -54,14 +54,10 @@
         setToken(data.access_token);
         window.location.href = "/dashboard.html";
       } catch (err) {
-        alert.textContent = err.message || "Login failed. Please try again.";
-        alert.classList.remove("hidden");
+        alertEl.textContent = err.message || "Login failed. Please try again.";
+        alertEl.classList.remove("hidden");
       }
     });
-
-    function setToken(token) { localStorage.setItem("iot_auth_token", token); }
   </script>
-  <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>

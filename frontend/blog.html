@@ -83,11 +83,25 @@
   <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
     <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Stay informed</h2>
     <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Subscribe to our newsletter for IoT tips, company news, and product updates.</p>
-    <form class="newsletter-form" style="max-width: 400px; margin: 0 auto; display: flex; gap: 0.5rem;">
-      <input type="email" placeholder="Your email" class="form-control" required style="flex: 1;">
+    <form id="newsletterForm" class="newsletter-form" style="max-width: 400px; margin: 0 auto; display: flex; gap: 0.5rem;">
+      <input type="email" name="email" placeholder="Your email" class="form-control" required style="flex: 1;">
       <button type="submit" class="btn-primary" style="padding: 0.85rem 1.5rem;">Subscribe</button>
     </form>
   </section>
+
+  <!-- Blog Article Modal -->
+  <div id="articleModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; display:flex; align-items:center; justify-content:center; padding:1.5rem;">
+    <div class="bg-white p-6 rounded-12 shadow-2xl w-full max-w-2xl border border-gray-200" style="max-height:85vh; overflow-y:auto; border-radius:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+        <div>
+          <div id="modalArticleMeta" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.25rem;"></div>
+          <h3 id="modalArticleTitle" class="text-gray-900" style="font-size:1.5rem; font-weight:800;"></h3>
+        </div>
+        <button class="btn-outline-sm" onclick="closeArticleModal()">&#10006;</button>
+      </div>
+      <div id="modalArticleBody" style="color:var(--text-muted); line-height:1.8; white-space:pre-line;"></div>
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer>
@@ -126,18 +140,50 @@
     <div class="footer-bottom">&copy; 2026 IoT Smart Home Co. All rights reserved.</div>
   </footer>
 
-  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
   <script>
     const loginBtn = document.getElementById("blLoginBtn");
     if (loginBtn) {
-      const token = localStorage.getItem("iot_auth_token");
-      if (token) {
+      if (getToken()) {
         loginBtn.textContent = "Client Portal";
         loginBtn.onclick = () => { window.location.href = "/dashboard.html"; };
       } else {
         loginBtn.onclick = () => { window.location.href = "/login.html"; };
       }
     }
+
+    document.getElementById("newsletterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = e.target.email.value.trim();
+      if (!email) return;
+      try {
+        await api.post("/inquiries", { name: "Newsletter Subscriber", email, service_interest: "newsletter", message: "Subscribed via Blog page" });
+        showToast("Thanks for subscribing!", "success");
+        e.target.reset();
+      } catch (err) {
+        showToast(err.message || "Subscription failed", "error");
+      }
+    });
+
+    window.openArticle = async function(slug) {
+      try {
+        const post = await api.get(`/blog/${encodeURIComponent(slug)}`);
+        document.getElementById("modalArticleTitle").textContent = post.title;
+        document.getElementById("modalArticleMeta").textContent = `${new Date(post.created_at).toLocaleDateString()} • By ${post.author_name || 'Editorial Team'}`;
+        document.getElementById("modalArticleBody").textContent = post.content || post.excerpt || "";
+        document.getElementById("articleModal").classList.remove("hidden");
+      } catch (err) {
+        showToast(err.message || "Unable to load article", "error");
+      }
+    };
+
+    window.closeArticleModal = function() {
+      document.getElementById("articleModal").classList.add("hidden");
+    };
+
+    document.getElementById("articleModal").addEventListener("click", (e) => {
+      if (e.target.id === "articleModal") closeArticleModal();
+    });
 
     async function loadBlog() {
       try {
@@ -154,7 +200,7 @@
               <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">${new Date(p.created_at).toLocaleDateString()}</div>
               <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${p.title}</h3>
               <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">${p.excerpt || 'Read more about this topic.'}</p>
-              <a href="#" class="btn-outline-sm" style="display: inline-block; padding: 0.5rem 1rem; font-size: 0.85rem;">Read Article &#8594;</a>
+              <button type="button" onclick="openArticle('${p.slug}')" class="btn-outline-sm" style="display: inline-block; padding: 0.5rem 1rem; font-size: 0.85rem; width: fit-content;">Read Article &#8594;</button>
             </div>
           </div>
         `).join("");
@@ -164,7 +210,5 @@
     }
     loadBlog();
   </script>
-  <script src="/static/js/app.js"></script>
-  <script src="/static/js/api.js"></script>
 </body>
 </html>
