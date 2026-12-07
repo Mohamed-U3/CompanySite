@@ -257,7 +257,10 @@ def init_database():
     # Seed default admin user
     # -------------------------------------------------
     import bcrypt
-    admin_pw = bcrypt.hashpw("admin123".encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    # Set ADMIN_PASSWORD in the environment for any internet-facing deploy (render.yaml generates one).
+    # The admin123 fallback is only meant for local development.
+    initial_admin_password = os.environ.get("ADMIN_PASSWORD") or "admin123"
+    admin_pw = bcrypt.hashpw(initial_admin_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     cur.execute(
         "INSERT OR IGNORE INTO users (username, email, password_hash, full_name, role_id) VALUES (?, ?, ?, ?, ?)",
         ("admin", "admin@u3smart.com", admin_pw, "U3 Smart Administrator",
@@ -415,22 +418,23 @@ def init_database():
     # -------------------------------------------------
     # Seed sample services
     # -------------------------------------------------
+    # Kept in sync with the static demo data in frontend/assets/js/demo-backend.js
     sample_services = [
-        ("Smart Home Implementation", "Full-home IoT integration",
-         "Complete smart home design and installation — lighting, climate, security, and entertainment systems unified under one dashboard.",
-         "🏠", '["Consultation & design", "Device installation", "System integration", "Training & support"]',
+        ("Smart Home Implementation", "Full-residence architectural integration",
+         "Complete smart residence design and installation — circadian lighting, whisper-quiet climate, biometric security, and spatial audio unified under one U3 Smart console.",
+         "🏠", '["Architectural blueprint design", "Flush keypad & sensor installation", "Local Matter/Thread integration", "White-glove training & handover"]',
          "implementation", 1),
-        ("IoT Consulting", "Expert IoT strategy",
-         "We help businesses plan, architect, and deploy IoT solutions that reduce costs and improve operational efficiency.",
-         "📊", '["IoT roadmap", "Technology selection", "Vendor evaluation", "ROI analysis"]',
+        ("IoT Consulting", "Executive & architectural IoT strategy",
+         "We partner with architects, developers, and enterprises to plan, specify, and deploy connected building systems that cut energy draw and elevate occupant comfort.",
+         "📊", '["Master IoT specification", "Protocol & hardware selection", "Vendor & MEP coordination", "Energy ROI modeling"]',
          "consulting", 1),
-        ("Custom IoT Development", "Bespoke IoT solutions",
-         "Tailored IoT firmware, mobile apps, and cloud platforms built for your specific business requirements.",
-         "💻", '["Firmware development", "Mobile applications", "Cloud backend", "API integration"]',
+        ("Custom IoT Development", "Bespoke firmware, apps & cloud",
+         "Tailored embedded firmware, branded client apps, and resilient telemetry platforms engineered specifically for your hardware or commercial estate.",
+         "💻", '["Embedded firmware engineering", "iOS, Android & web consoles", "Encrypted local/cloud APIs", "Automated fleet OTA updates"]',
          "development", 1),
-        ("Maintenance & Support", "Ongoing system care",
-         "Proactive monitoring, firmware updates, and technical support to keep your smart systems running reliably.",
-         "🔧", '["24/7 monitoring", "Firmware updates", "Troubleshooting", "Performance optimization"]',
+        ("Maintenance & Support", "Proactive system stewardship",
+         "Continuous health diagnostics, zero-downtime firmware care, and priority on-site engineering support to keep every room effortless.",
+         "🔧", '["24/7 remote health telemetry", "Zero-downtime security updates", "Priority on-site dispatch", "Seasonal scene tuning"]',
          "maintenance", 0),
     ]
     cur.execute("SELECT COUNT(*) FROM services")
@@ -488,16 +492,22 @@ def init_database():
     # -------------------------------------------------
     # Seed sample case studies
     # -------------------------------------------------
+    # Kept in sync with the static demo data in frontend/assets/js/demo-backend.js
     sample_case_studies = [
-        ("Smart Office Retrofit", "TechStart Inc.", "Technology",
-         "Outdated lighting and HVAC controls causing high energy costs.",
-         "Installed IoT sensors, smart thermostats, and automated lighting controlled via a central dashboard.",
-         '["Energy costs reduced 35%", "Occupancy-based lighting", "Remote HVAC management"]',
+        ("Penthouse Autonomous Living Suite", "Private Residence", "Luxury Residential",
+         "Homeowner wanted effortless lighting, motorized drapery, audio, and security with zero visible wall clutter.",
+         "Integrated brushed-brass keypads, concealed ceiling audio, and local Matter/Thread automation with 4 signature scenes.",
+         '["100% local cloud-free privacy", "12ms instant scene transitions", "Seamless single-app family control"]',
+         "/static/images/case-3.jpg", 1),
+        ("Executive Headquarters Retrofit", "TechStart Studio", "Commercial Architecture",
+         "Harsh fluorescent lighting and manual HVAC zones causing discomfort and high utility overhead.",
+         "Deployed U3 Smart circadian luminaires, occupancy sensors, and zone climate automation unified under one glass console.",
+         '["Energy consumption reduced 35%", "Adaptive circadian daylighting", "Single-pane remote facility control"]',
          "/static/images/case-1.jpg", 1),
-        ("Warehouse Monitoring System", "ColdChain Logistics", "Logistics",
-         "No visibility into temperature conditions across cold storage units.",
-         "Deployed wireless temperature sensors with real-time alerts and cloud dashboard.",
-         '["Zero temperature excursions", "Real-time alerts", "Automated compliance reporting"]',
+        ("Climate-Critical Vault Telemetry", "ColdChain Logistics", "Precision Storage",
+         "Zero real-time visibility into temperature and humidity drift across multi-zone vaults.",
+         "Engineered a wireless industrial sensor mesh with instant anomaly alerts and automated compliance logs.",
+         '["Zero thermal excursions", "Sub-second mobile & SMS alerts", "Automated audit compliance"]',
          "/static/images/case-2.jpg", 1),
     ]
     cur.execute("SELECT COUNT(*) FROM case_studies")
@@ -552,6 +562,32 @@ def init_database():
             """, bp)
 
     # Refresh existing local seed text so rebrand shows immediately even on an existing DB
+    old_service_defaults = {
+        "Smart Home Implementation": "Complete smart home design and installation — lighting, climate, security, and entertainment systems unified under one dashboard.",
+        "IoT Consulting": "We help businesses plan, architect, and deploy IoT solutions that reduce costs and improve operational efficiency.",
+        "Custom IoT Development": "Tailored IoT firmware, mobile apps, and cloud platforms built for your specific business requirements.",
+        "Maintenance & Support": "Proactive monitoring, firmware updates, and technical support to keep your smart systems running reliably.",
+    }
+    for title, subtitle, description, icon, features, category, _featured in sample_services:
+        old_desc = old_service_defaults.get(title)
+        if old_desc:
+            cur.execute(
+                "UPDATE services SET subtitle = ?, description = ?, features = ? WHERE title = ? AND description = ?",
+                (subtitle, description, features, title, old_desc),
+            )
+    old_case_titles = {"Smart Office Retrofit": 1, "Warehouse Monitoring System": 2}
+    for old_title, idx in old_case_titles.items():
+        new = sample_case_studies[idx]
+        cur.execute(
+            """UPDATE case_studies SET title = ?, client_name = ?, client_industry = ?, challenge = ?,
+               solution = ?, results = ? WHERE title = ?""",
+            (new[0], new[1], new[2], new[3], new[4], new[5], old_title),
+        )
+    if not cur.execute("SELECT 1 FROM case_studies WHERE title = ?", (sample_case_studies[0][0],)).fetchone():
+        cur.execute("""
+            INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, is_featured)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, sample_case_studies[0])
     cur.execute("UPDATE testimonials SET content = REPLACE(content, 'IoT Smart Home Co.', 'U3 Smart')")
     cur.execute("UPDATE team_members SET email = REPLACE(email, '@iotsmarthome.example', '@u3smart.com'), is_featured = 1")
 

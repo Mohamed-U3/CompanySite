@@ -45,11 +45,27 @@ A full-stack luxury architectural smart-living & IoT automation platform with an
 3. Render automatically reads `render.yaml` (`u3-smart-api` free Python web service with WebSocket support) — click **Apply / Create Web Service**.
 4. Once Render finishes deploying, copy your Render URL (e.g. `https://u3-smart-api.onrender.com`):
    - If your URL is `https://u3-smart-api.onrender.com`, it's **already pre-configured** in `frontend/assets/js/config.js`!
-   - If Render assigns a suffix (e.g. `https://u3-smart-api-xxxx.onrender.com`), update `CLOUD_API_ORIGIN` in `frontend/assets/js/config.js` (or open `https://mohamed-u3.github.io/CompanySite/?api=https://u3-smart-api-xxxx.onrender.com`).
+   - If Render assigns a suffix (e.g. `https://u3-smart-api-xxxx.onrender.com`), update `CLOUD_API_ORIGIN` in `frontend/assets/js/config.js`.
 
 ### Default Admin Login
 - **Username:** `admin`
-- **Password:** `admin123`
+- **Password:** `admin123` locally, or the value of `ADMIN_PASSWORD` if set (see Security & Configuration below)
+
+---
+
+## 🔒 Security & Configuration
+
+| Environment variable | Purpose |
+|----------------------|---------|
+| `ADMIN_PASSWORD` | Password for the `admin` account when the database is first created. Falls back to `admin123` for local development only; `render.yaml` generates one automatically (see Render dashboard → Environment). |
+| `JWT_SECRET_KEY` | Secret used to sign login tokens. **Always set this** outside local development. |
+| `FLASK_DEBUG` | Set to `1` to enable debug mode and auto-reload. Off by default because the Werkzeug debugger can run code and the server listens on your whole network. |
+
+Built-in protections:
+- All API data is HTML-escaped (`esc()` in `app.js`) before it is rendered, so public form submissions cannot inject scripts into the admin panel.
+- Logins are throttled to 10 failed attempts per IP + username every 15 minutes.
+- Passwords must be at least 8 characters; changing a user's role requires the `users:manage_roles` permission; users cannot delete, disable or re-role themselves.
+- The cloud API address is read only from `frontend/assets/js/config.js`.
 
 ---
 

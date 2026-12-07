@@ -20,6 +20,19 @@ if (!window.__iotAppInitialized) {
   window.SITE_ROOT = window.SITE_ROOT || detectSiteRoot();
   window.tokenKey = window.tokenKey || "iot_auth_token";
 
+  // ---------- HTML escaping ----------
+  // Every value that comes from the API (and therefore possibly from a public form)
+  // must pass through esc() before being placed into innerHTML / template strings.
+  window.esc = window.esc || function esc(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  };
+
   window.navigateTo = window.navigateTo || function navigateTo(page) {
     const clean = page.replace(/^\.?\//, "");
     window.location.href = clean ? `${window.SITE_ROOT}/${clean}` : `${window.SITE_ROOT}/`;
@@ -81,6 +94,7 @@ if (!window.__iotAppInitialized) {
 
     const toast = document.createElement("div");
     toast.className = `toast toast-${type} ${type}`;
+    toast.setAttribute("role", type === "error" ? "alert" : "status");
 
     const iconMap = {
       success: "&#10003;",
@@ -93,7 +107,7 @@ if (!window.__iotAppInitialized) {
       <div class="toast-content">
         <div class="toast-icon toast-${type}">${iconMap[type] || iconMap.success}</div>
         <div class="toast-message">${title ? `<strong>${title}</strong><br>${message}` : message}</div>
-        <button class="toast-close" onclick="this.closest('.toast').remove()">&#10006;</button>
+        <button class="toast-close" aria-label="Dismiss notification" onclick="this.closest('.toast').remove()">&#10006;</button>
       </div>
     `;
 
@@ -136,6 +150,14 @@ if (!window.__iotAppInitialized) {
     userDisplays.forEach((el) => {
       el.classList.toggle("hidden", !token);
     });
+
+    // Mobile menu: show only the button that makes sense for the current auth state
+    const mobileLogin = document.getElementById("mobileLoginBtn");
+    const mobilePortal = document.getElementById("mobileDashboardBtn");
+    if (mobileLogin && mobilePortal) {
+      mobileLogin.style.display = token ? "none" : "";
+      mobilePortal.style.display = token ? "" : "none";
+    }
   };
 
   // ---------- Mobile Menu ----------
@@ -151,12 +173,18 @@ if (!window.__iotAppInitialized) {
       menu.classList.add("open");
       overlay.classList.add("open");
       document.body.style.overflow = "hidden";
+      btn.setAttribute("aria-expanded", "true");
+      const first = menu.querySelector("a, button");
+      if (first) first.focus();
     }
 
     function closeMenu() {
+      if (!menu.classList.contains("open")) return;
       menu.classList.remove("open");
       overlay.classList.remove("open");
       document.body.style.overflow = "";
+      btn.setAttribute("aria-expanded", "false");
+      btn.focus();
     }
 
     btn.addEventListener("click", openMenu);
@@ -269,7 +297,8 @@ if (!window.__iotAppInitialized) {
   }
 
   function updateDeviceCardUI(deviceId, newStatus) {
-    const cards = document.querySelectorAll(`[data-device="${deviceId}"], [data-device-id="${deviceId}"]`);
+    const safeId = String(deviceId).replace(/[^\w-]/g, "");
+    const cards = document.querySelectorAll(`[data-device="${safeId}"], [data-device-id="${safeId}"]`);
     cards.forEach((card) => {
       const isOnline = newStatus === "online";
       card.classList.toggle("device-online", isOnline);
@@ -288,7 +317,7 @@ if (!window.__iotAppInitialized) {
   window.addEventListener("u3-demo-device-event", (e) => {
     const data = e.detail;
     if (!data) return;
-    window.showToast(`Device "${data.device_name}" is now ${data.new_status}`, "info", "U3 Live Sync");
+    window.showToast(`Device "${window.esc(data.device_name)}" is now ${window.esc(data.new_status)}`, "info", "U3 Live Sync");
     updateDeviceCardUI(data.device_id, data.new_status);
   });
 
@@ -314,7 +343,7 @@ if (!window.__iotAppInitialized) {
       });
 
       socket.on("device_status_changed", (data) => {
-        window.showToast(`Device "${data.device_name}" is now ${data.new_status}`, "info", "Real-time Update");
+        window.showToast(`Device "${window.esc(data.device_name)}" is now ${window.esc(data.new_status)}`, "info", "Real-time Update");
         if (typeof window.updateDeviceStatus === "function") {
           window.updateDeviceStatus(data.device_id, data.new_status, data.device_name);
         }
@@ -374,6 +403,9 @@ if (!window.__iotAppInitialized) {
 
   // ---------- Initialize on DOM Ready ----------
   function bootstrapApp() {
+    document.querySelectorAll("[data-year]").forEach((el) => {
+      el.textContent = new Date().getFullYear();
+    });
     window.updateAuthUI();
     initMobileMenu();
     initNavbarScroll();

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>Admin Panel | U3 Smart</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/css/style.css">
@@ -20,7 +21,7 @@
         </span>
       </a>
 
-      <div class="nav-links hidden md:flex">
+      <div class="nav-links">
         <a href="./dashboard.html" class="nav-link">Dashboard</a>
         <a href="./devices.html" class="nav-link">Devices</a>
         <a href="./admin.html" class="nav-link active">Admin</a>
@@ -29,10 +30,10 @@
       <div class="flex items-center gap-3">
         <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
         <button class="nav-btn" onclick="logout()">Logout</button>
-        <button class="nav-btn secondary" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">&#x1F31A;</button>
-        <span id="wsStatusIndicator" class="ws-status ws-offline">&#x1F4E7; Disconnected</span>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <span id="wsStatusIndicator" class="ws-status ws-offline">&#9679; Offline</span>
       </div>
-          <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
     </div>
   </nav>
   <!-- Mobile Menu Overlay -->
@@ -40,7 +41,7 @@
   <div id="mobileMenu" class="mobile-menu">
     <div class="mobile-menu-close">
       <div style="display:flex; align-items:center; gap:0.6rem;"><img src="./assets/images/logo.svg" alt="U3 Smart" style="width:30px; height:30px; border-radius:8px;"><h3>U3 Smart</h3></div>
-      <button id="mobileMenuClose">&#10006;</button>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
     </div>
     <nav>
       <ul>
@@ -203,7 +204,7 @@
         </div>
         <div class="form-group">
           <label>Password</label>
-          <input type="password" name="password" class="form-control" placeholder="Leave blank to keep current">
+          <input type="password" name="password" class="form-control" placeholder="Leave blank to keep current" minlength="8" autocomplete="new-password">
           <p class="form-text">Only required for new users.</p>
         </div>
         <div class="form-group">
@@ -241,7 +242,7 @@
       try {
         const data = await api.get("/auth/me");
         const u = data.user;
-        const roleName = u.role_name || u.role || "user";
+        const roleName = u.role_name || esc(u.role) || "user";
         if (roleName !== "admin" && roleName !== "manager") {
           window.location.href = "./dashboard.html";
           return;
@@ -272,16 +273,16 @@
         const body = document.getElementById("usersBody");
         body.innerHTML = data.users.map(u => `
           <tr>
-            <td>${u.username}</td>
-            <td>${u.email}</td>
-            <td>${u.full_name || '—'}</td>
-            <td><span class="badge badge-${u.role_name || u.role}">${u.role_name}</span></td>
+            <td>${esc(u.username)}</td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(u.full_name) || '—'}</td>
+            <td><span class="badge badge-${esc(u.role_name) || esc(u.role)}">${esc(u.role_name)}</span></td>
             <td><span class="badge ${u.is_active?'badge-user':'badge-viewer'}">${u.is_active?'Active':'Disabled'}</span></td>
             <td>${new Date(u.created_at).toLocaleDateString()}</td>
             <td>
               <div style="display:flex; gap:0.3rem;">
-                <button class="btn-outline-sm" onclick="editUser(${u.id})">&#9998;</button>
-                ${u.role_name === 'admin' ? '<span style="color:var(--text-muted); padding:0.4rem;">&#10006;</span>' : `<button class="btn-danger-sm" onclick="deleteUser(${u.id})">&#10006;</button>`}
+                <button class="btn-outline-sm" onclick="editUser(${esc(u.id)})">&#9998;</button>
+                ${u.role_name === 'admin' ? '<span style="color:var(--text-muted); padding:0.4rem;">&#10006;</span>' : `<button class="btn-danger-sm" onclick="deleteUser(${esc(u.id)})">&#10006;</button>`}
               </div>
             </td>
           </tr>
@@ -296,7 +297,7 @@
         const data = await api.get("/roles");
         cachedRoles = data.roles;
         const sel = document.getElementById("userRoleSelect");
-        sel.innerHTML = data.roles.map(r => `<option value="${r.id}">${r.name} (${r.description})</option>`).join("");
+        sel.innerHTML = data.roles.map(r => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.description)})</option>`).join("");
         if (selectedRoleId != null) {
           sel.value = String(selectedRoleId);
         }
@@ -376,10 +377,10 @@
           const permCount = (r.permissions || []).length;
           return `
             <tr>
-              <td><strong>${r.name}</strong></td>
-              <td>${r.description}</td>
-              <td><span class="badge badge-${r.name}">${permCount} permissions</span></td>
-              <td><button class="btn-primary-sm" onclick="editRolePermissions(${r.id}, '${r.name}')">Edit</button></td>
+              <td><strong>${esc(r.name)}</strong></td>
+              <td>${esc(r.description)}</td>
+              <td><span class="badge badge-${esc(r.name)}">${permCount} permissions</span></td>
+              <td><button class="btn-primary-sm" data-role-name="${esc(r.name)}" onclick="editRolePermissions(${Number(r.id)}, this.dataset.roleName)">Edit</button></td>
             </tr>
           `;
         }).join("");
@@ -398,8 +399,8 @@
         const container = document.getElementById("permCheckboxes");
         container.innerHTML = allPerms.map(p => `
           <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.9rem; cursor:pointer;">
-            <input type="checkbox" name="permissions" value="${p.name}" ${activePerms.has(p.name) ? 'checked' : ''}>
-            ${p.name} <span style="color:var(--text-muted); font-size:0.8rem;">(${p.module}:${p.action})</span>
+            <input type="checkbox" name="permissions" value="${esc(p.name)}" ${activePerms.has(p.name) ? 'checked' : ''}>
+            ${esc(p.name)} <span style="color:var(--text-muted); font-size:0.8rem;">(${esc(p.module)}:${esc(p.action)})</span>
           </label>
         `).join("");
         document.getElementById("permRoleName").textContent = roleName;
@@ -434,10 +435,10 @@
         body.innerHTML = data.logs.map(l => `
           <tr>
             <td>${new Date(l.created_at).toLocaleString()}</td>
-            <td>${l.device_name}</td>
-            <td>${l.action}</td>
-            <td>${l.details || '—'}</td>
-            <td>${l.user_name || 'system'}</td>
+            <td>${esc(l.device_name)}</td>
+            <td>${esc(l.action)}</td>
+            <td>${esc(l.details) || '—'}</td>
+            <td>${esc(l.user_name) || 'system'}</td>
           </tr>
         `).join("");
       } catch (e) {
@@ -456,13 +457,13 @@
         }
         body.innerHTML = data.appointments.map(a => `
           <tr>
-            <td>${a.customer_name}</td>
-            <td>${a.customer_email}</td>
-            <td>${a.service_type}</td>
-            <td>${a.appointment_date}</td>
-            <td>${a.appointment_time}</td>
+            <td>${esc(a.customer_name)}</td>
+            <td>${esc(a.customer_email)}</td>
+            <td>${esc(a.service_type)}</td>
+            <td>${esc(a.appointment_date)}</td>
+            <td>${esc(a.appointment_time)}</td>
             <td>
-              <select onchange="updateAppointmentStatus(${a.id}, this.value)" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">
+              <select onchange="updateAppointmentStatus(${esc(a.id)}, this.value)" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">
                 <option value="pending" ${a.status === 'pending' ? 'selected' : ''}>Pending</option>
                 <option value="confirmed" ${a.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
                 <option value="completed" ${a.status === 'completed' ? 'selected' : ''}>Completed</option>
@@ -470,7 +471,7 @@
               </select>
             </td>
             <td>
-              <button class="btn-danger-sm" onclick="deleteAppointment(${a.id})">&#10006;</button>
+              <button class="btn-danger-sm" onclick="deleteAppointment(${esc(a.id)})">&#10006;</button>
             </td>
           </tr>
         `).join("");

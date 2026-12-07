@@ -23,61 +23,59 @@
   <div id="toast-container" class="toast-container"></div>
 
   <!-- Navbar -->
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Main">
     <div class="navbar-inner">
-      <a href="./" class="logo">
-        <img src="./assets/images/logo.svg" alt="U3 Smart Logo" class="logo-mark">
+      <a href="./" class="logo" aria-label="U3 Smart home">
+        <img src="./assets/images/logo.svg" alt="" class="logo-mark" width="40" height="40">
         <span class="logo-word">
           <span class="logo-word-main"><em>U3</em> Smart</span>
           <span class="logo-word-sub">Architectural Living</span>
         </span>
       </a>
 
-      <div class="nav-links hidden md:flex">
-        <a href="./" class="nav-link active">Home</a>
+      <div class="nav-links">
+        <a href="./" class="nav-link active" aria-current="page">Home</a>
         <a href="./services.html" class="nav-link">Services</a>
         <a href="./pricing.html" class="nav-link">Pricing</a>
         <a href="./case-studies.html" class="nav-link">Portfolio</a>
         <a href="./team.html" class="nav-link">Studio</a>
         <a href="./company.html" class="nav-link">About</a>
         <a href="./blog.html" class="nav-link">Journal</a>
-        <a href="./appointments.html" class="nav-link">Book</a>
         <a href="./contact.html" class="nav-link">Contact</a>
       </div>
 
-      <div class="flex items-center gap-3">
-        <span id="userDisplay" class="text-sm text-muted hidden md:inline" data-user-display></span>
+      <div class="nav-actions">
         <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
-        <button class="nav-btn" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
-        <button class="nav-btn secondary" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Showroom Theme">&#127769;</button>
-        <span id="wsStatusIndicator" class="ws-status ws-offline">&#9679; Offline</span>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
       </div>
-
-      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
     </div>
   </nav>
 
   <!-- Mobile Menu -->
+  
   <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
-  <div id="mobileMenu" class="mobile-menu">
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="mobile-menu-close">
       <div style="display:flex; align-items:center; gap:0.6rem;">
-        <img src="./assets/images/logo.svg" alt="U3 Smart" style="width:32px; height:32px; border-radius:8px;">
+        <img src="./assets/images/logo.svg" alt="" style="width:32px; height:32px; border-radius:8px;">
         <h3>U3 Smart</h3>
       </div>
-      <button id="mobileMenuClose">&#10006;</button>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
     </div>
-    <nav>
+    <nav aria-label="Mobile">
       <ul>
-        <li><a href="./">Home</a></li>
+        <li><a href="./" aria-current="page" class="active">Home</a></li>
         <li><a href="./services.html">Services</a></li>
         <li><a href="./pricing.html">Pricing</a></li>
         <li><a href="./case-studies.html">Portfolio</a></li>
-        <li><a href="./team.html">Studio Team</a></li>
-        <li><a href="./company.html">About U3 Smart</a></li>
+        <li><a href="./team.html">Studio</a></li>
+        <li><a href="./company.html">About</a></li>
         <li><a href="./blog.html">Journal</a></li>
-        <li><a href="./appointments.html">Book Showroom Consultation</a></li>
         <li><a href="./contact.html">Contact</a></li>
+        <li><a href="./appointments.html">Book Consultation</a></li>
       </ul>
     </nav>
     <div class="auth-actions">
@@ -321,7 +319,7 @@
     <div class="footer-grid">
       <div class="footer-col">
         <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
-          <img src="./assets/images/logo.svg" alt="U3 Smart" style="width:38px; height:38px; border-radius:10px;">
+          <img src="./assets/images/logo.svg" alt="" style="width:38px; height:38px; border-radius:10px;">
           <h4 style="margin-bottom:0;">U3 Smart</h4>
         </div>
         <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
@@ -331,7 +329,7 @@
         <ul>
           <li><a href="./services.html">Smart Residence Implementation</a></li>
           <li><a href="./services.html">Architectural IoT Consulting</a></li>
-          <li><a href="./services.html">Bespoke Firmware &amp; Cloud</a></li>
+          <li><a href="./products.html">Device Collection</a></li>
           <li><a href="./pricing.html">Transparent Investment Plans</a></li>
         </ul>
       </div>
@@ -348,13 +346,13 @@
         <h4>Client Care</h4>
         <ul>
           <li><a href="./appointments.html">Book Consultation</a></li>
-          <li><a href="./support.html">24/7 Support Center</a></li>
+          <li><a href="./support.html">Support Center</a></li>
           <li><a href="./contact.html">Contact Studio</a></li>
           <li><a href="./login.html">Client Portal Login</a></li>
         </ul>
       </div>
     </div>
-    <div class="footer-bottom">&copy; 2026 U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
   </footer>
 
   <script src="./assets/js/wow.js"></script>
@@ -368,9 +366,9 @@
           .slice(0, 4)
           .map(s => `
             <div class="feature-card service-card">
-              <div class="feature-icon" style="font-size: 1.85rem;">${s.icon || '&#10024;'}</div>
-              <h3>${s.title}</h3>
-              <p style="margin-bottom: 1.1rem;">${s.description || s.subtitle || ''}</p>
+              <div class="feature-icon" style="font-size: 1.85rem;">${esc(s.icon) || '&#10024;'}</div>
+              <h3>${esc(s.title)}</h3>
+              <p style="margin-bottom: 1.1rem;">${esc(s.description) || esc(s.subtitle) || ''}</p>
               <a href="./services.html" style="font-size: 0.88rem; color: var(--accent); font-weight: 700;">Explore capability &#8594;</a>
             </div>
           `).join("");
@@ -389,13 +387,13 @@
               <div class="product-image">
                 <div style="text-align:center;">
                   <div style="font-size:2.6rem; margin-bottom:0.35rem;">&#127963;&#65039;</div>
-                  <span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.16em; color:#fde68a; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.35); padding:0.25rem 0.7rem; border-radius:999px;">${c.client_industry || 'Architecture'}</span>
+                  <span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.16em; color:#fde68a; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.35); padding:0.25rem 0.7rem; border-radius:999px;">${esc(c.client_industry) || 'Architecture'}</span>
                 </div>
               </div>
               <div class="product-info">
-                <div style="font-size: 0.82rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem;">${c.client_name}</div>
-                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">${c.title}</h3>
-                <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1rem;">${c.solution || c.challenge || ''}</p>
+                <div style="font-size: 0.82rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem;">${esc(c.client_name)}</div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">${esc(c.title)}</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1rem;">${esc(c.solution) || esc(c.challenge) || ''}</p>
                 <a href="./case-studies.html" style="margin-top:auto; font-size:0.86rem; font-weight:700; color:var(--accent);">Read case study &#8594;</a>
               </div>
             </div>
@@ -409,11 +407,11 @@
         const grid = document.getElementById("homeTestimonialGrid");
         grid.innerHTML = data.testimonials.slice(0, 3).map(t => `
           <div class="feature-card">
-            <div style="color: var(--accent-bright); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 0.85rem;">${'&#9733;'.repeat(t.rating || 5)}</div>
-            <p style="font-style: italic; font-size: 0.98rem; margin-bottom: 1.35rem; color: var(--text);">"${t.content}"</p>
+            <div style="color: var(--accent-bright); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 0.85rem;">${'&#9733;'.repeat(Math.max(1, Math.min(5, parseInt(t.rating, 10) || 5)))}</div>
+            <p style="font-style: italic; font-size: 0.98rem; margin-bottom: 1.35rem; color: var(--text);">"${esc(t.content)}"</p>
             <div style="border-top: 1px solid var(--border); padding-top: 0.9rem;">
-              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text);">${t.client_name}</div>
-              <div style="font-size: 0.82rem; color: var(--text-muted);">${t.client_role ? t.client_role + ' &bull; ' : ''}${t.client_company || ''}</div>
+              <div style="font-weight: 700; font-size: 0.95rem; color: var(--text);">${esc(t.client_name)}</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">${t.client_role ? t.client_role + ' &bull; ' : ''}${esc(t.client_company) || ''}</div>
             </div>
           </div>
         `).join("");

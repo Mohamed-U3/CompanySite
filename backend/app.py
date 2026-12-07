@@ -7,6 +7,9 @@ Provides:
 - Real-time WebSocket for live device status updates
 """
 import os
+import re
+import time
+import threading
 import bcrypt
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
@@ -91,6 +94,53 @@ def row_to_dict(row):
     return dict(row) if row else None
 
 
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MIN_PASSWORD_LENGTH = 8
+
+
+def is_valid_email(email):
+    return bool(email) and len(email) <= 254 and EMAIL_RE.match(email) is not None
+
+
+# ---------------------------------------------------------------------------
+# Login throttling: 10 failed attempts per IP+username per 15 minutes.
+# In-memory, so it resets on restart; good enough for a single-process deploy.
+# ---------------------------------------------------------------------------
+LOGIN_WINDOW_SECONDS = 15 * 60
+LOGIN_MAX_FAILURES = 10
+_failed_logins = {}
+_failed_logins_lock = threading.Lock()
+
+
+def _login_key(username):
+    return f"{request.remote_addr}|{username.lower()}"
+
+
+def _recent_failures(key):
+    cutoff = time.time() - LOGIN_WINDOW_SECONDS
+    with _failed_logins_lock:
+        attempts = [t for t in _failed_logins.get(key, []) if t > cutoff]
+        if attempts:
+            _failed_logins[key] = attempts
+        else:
+            _failed_logins.pop(key, None)
+        return len(attempts)
+
+
+def _record_failure(key):
+    with _failed_logins_lock:
+        _failed_logins.setdefault(key, []).append(time.time())
+
+
+def _clear_failures(key):
+    with _failed_logins_lock:
+        _failed_logins.pop(key, None)
+
+
+def is_staff(user):
+    return user and user.get("role_name") in ("admin", "manager")
+
+
 # ===========================================================================
 # HEALTH CHECK ROUTE (Render / Cloud Monitoring)
 # ===========================================================================
@@ -119,6 +169,12 @@ def register():
     if not username or not email or not password:
         conn.close()
         return jsonify({"error": "Username, email and password are required"}), 400
+    if not is_valid_email(email):
+        conn.close()
+        return jsonify({"error": "Please enter a valid email address"}), 400
+    if len(password) < MIN_PASSWORD_LENGTH:
+        conn.close()
+        return jsonify({"error": f"Password must be at least {MIN_PASSWORD_LENGTH} characters"}), 400
 
     # Check existing
     if cur.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone():
@@ -159,6 +215,11 @@ def login():
         conn.close()
         return jsonify({"error": "Username and password are required"}), 400
 
+    throttle_key = _login_key(username)
+    if _recent_failures(throttle_key) >= LOGIN_MAX_FAILURES:
+        conn.close()
+        return jsonify({"error": "Too many failed attempts. Please wait 15 minutes and try again."}), 429
+
     cur.execute("""
         SELECT u.id, u.username, u.email, u.password_hash, u.full_name, u.role_id,
                u.is_active, COALESCE(r.name, 'user') AS role_name
@@ -170,13 +231,17 @@ def login():
     conn.close()
 
     if not row:
+        _record_failure(throttle_key)
         return jsonify({"error": "Invalid credentials"}), 401
     user = dict(row)
-    if not user["is_active"]:
-        return jsonify({"error": "Account is disabled"}), 401
 
     if not bcrypt.checkpw(password.encode("utf-8"), user["password_hash"].encode("utf-8")):
+        _record_failure(throttle_key)
         return jsonify({"error": "Invalid credentials"}), 401
+    # Checked after the password so a disabled account can't be discovered without its password
+    if not user["is_active"]:
+        return jsonify({"error": "Account is disabled"}), 401
+    _clear_failures(throttle_key)
 
     token = create_access_token(user["id"], user["username"], user["role_name"])
     return jsonify({
@@ -242,9 +307,20 @@ def create_user():
         conn.close()
         return jsonify({"error": "Email already registered"}), 409
 
+    if not is_valid_email(email):
+        conn.close()
+        return jsonify({"error": "Please enter a valid email address"}), 400
+    if len(password) < MIN_PASSWORD_LENGTH:
+        conn.close()
+        return jsonify({"error": f"Password must be at least {MIN_PASSWORD_LENGTH} characters"}), 400
+
+    default_role = cur.execute("SELECT id FROM roles WHERE name = 'user'").fetchone()
+    default_role_id = default_role["id"] if default_role else None
     if not role_id:
-        role_row = cur.execute("SELECT id FROM roles WHERE name = 'user'").fetchone()
-        role_id = role_row["id"] if role_row else None
+        role_id = default_role_id
+    elif str(role_id) != str(default_role_id) and not user_has_permission(conn, request.current_user, "users:manage_roles"):
+        conn.close()
+        return jsonify({"error": "Assigning roles requires the users:manage_roles permission"}), 403
 
     pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     cur.execute("""
@@ -263,6 +339,30 @@ def update_user(user_id):
     conn = get_connection()
     cur = conn.cursor()
     data = request.get_json(silent=True) or {}
+
+    actor = request.current_user
+    target = cur.execute("SELECT id, role_id FROM users WHERE id = ?", (user_id,)).fetchone()
+    if not target:
+        conn.close()
+        return jsonify({"error": "User not found"}), 404
+    role_changing = "role_id" in data and str(data["role_id"]) != str(target["role_id"])
+    # Changing roles is a privilege-escalation path (a manager could otherwise make anyone,
+    # including themselves, an admin), so it needs users:manage_roles, not just users:update.
+    if role_changing and not user_has_permission(conn, actor, "users:manage_roles"):
+        conn.close()
+        return jsonify({"error": "Changing roles requires the users:manage_roles permission"}), 403
+    if user_id == actor["id"] and role_changing:
+        conn.close()
+        return jsonify({"error": "You cannot change your own role"}), 400
+    if user_id == actor["id"] and "is_active" in data and not data["is_active"]:
+        conn.close()
+        return jsonify({"error": "You cannot disable your own account"}), 400
+    if "email" in data and not is_valid_email((data.get("email") or "").strip()):
+        conn.close()
+        return jsonify({"error": "Please enter a valid email address"}), 400
+    if data.get("password") and len(data["password"]) < MIN_PASSWORD_LENGTH:
+        conn.close()
+        return jsonify({"error": f"Password must be at least {MIN_PASSWORD_LENGTH} characters"}), 400
 
     fields = []
     values = []
@@ -290,6 +390,8 @@ def update_user(user_id):
 @app.route("/api/users/<int:user_id>", methods=["DELETE"])
 @require_permission("users:delete")
 def delete_user(user_id):
+    if user_id == request.current_user["id"]:
+        return jsonify({"error": "You cannot delete your own account"}), 400
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("UPDATE devices SET owner_id = NULL WHERE owner_id = ?", (user_id,))
@@ -445,7 +547,9 @@ def get_device(device_id):
     cur.execute("SELECT * FROM devices WHERE id = ?", (device_id,))
     row = cur.fetchone()
     conn.close()
-    if not row:
+    user = request.current_user
+    # Customers may only see their own (or shared) devices; 404 rather than 403 to avoid leaking IDs
+    if not row or (not is_staff(user) and row["owner_id"] not in (None, user["id"])):
         return jsonify({"error": "Device not found"}), 404
     return jsonify(dict(row))
 
@@ -1120,4 +1224,5 @@ def serve_static(filename):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    socketio.run(app, host="0.0.0.0", port=port, debug=True, allow_unsafe_werkzeug=True)
+    debug = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true", "yes")
+    socketio.run(app, host="0.0.0.0", port=port, debug=debug, allow_unsafe_werkzeug=True)

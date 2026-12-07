@@ -26,14 +26,22 @@ if (!window.__iotApiInitialized) {
     window.location.href = clean ? `${window.SITE_ROOT}/${clean}` : `${window.SITE_ROOT}/`;
   };
 
-  // Allow ?api=https://your-service.onrender.com override saved in localStorage
+  // Security: the API origin comes ONLY from assets/js/config.js. A ?api=... URL override used
+  // to be persisted to localStorage, which let anyone send a crafted link that silently routed
+  // that visitor's future logins (username + password) to an attacker-controlled server.
   try {
-    const params = new URLSearchParams(window.location.search);
-    const apiParam = params.get("api");
-    if (apiParam && /^https?:\/\//i.test(apiParam)) {
-      localStorage.setItem("u3_cloud_api_origin", apiParam.replace(/\/+$/, ""));
-    }
+    localStorage.removeItem("u3_cloud_api_origin");
   } catch (_) {}
+
+  window.esc = window.esc || function esc(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  };
 
   window.getToken = function getToken() {
     return localStorage.getItem(window.tokenKey);
@@ -98,11 +106,7 @@ if (!window.__iotApiInitialized) {
 
     backendCheckPromise = (async () => {
       const cfg = await ensureCloudConfig();
-      const cloudOrigin = (
-        localStorage.getItem("u3_cloud_api_origin") ||
-        cfg.CLOUD_API_ORIGIN ||
-        ""
-      ).replace(/\/+$/, "");
+      const cloudOrigin = (cfg.CLOUD_API_ORIGIN || "").replace(/\/+$/, "");
 
       if (!cloudOrigin) {
         window.IS_STATIC_DEMO = true;

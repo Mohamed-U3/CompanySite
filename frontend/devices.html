@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>Devices | U3 Smart</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/css/style.css">
@@ -20,7 +21,7 @@
         </span>
       </a>
 
-      <div class="nav-links hidden md:flex">
+      <div class="nav-links">
         <a href="./dashboard.html" class="nav-link">Dashboard</a>
         <a href="./devices.html" class="nav-link active">Devices</a>
         <a href="./products.html" class="nav-link">Store</a>
@@ -30,11 +31,11 @@
       <div class="flex items-center gap-3">
         <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
         <button class="nav-btn" onclick="logout()">Logout</button>
-        <button class="nav-btn secondary" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">&#x1F31A;</button>
-        <span id="wsStatusIndicator" class="ws-status ws-offline">&#x1F4E7; Disconnected</span>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <span id="wsStatusIndicator" class="ws-status ws-offline">&#9679; Offline</span>
       </div>
 
-      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
     </div>
   </nav>
   <!-- Mobile Menu Overlay -->
@@ -42,7 +43,7 @@
   <div id="mobileMenu" class="mobile-menu">
     <div class="mobile-menu-close">
       <div style="display:flex; align-items:center; gap:0.6rem;"><img src="./assets/images/logo.svg" alt="U3 Smart" style="width:30px; height:30px; border-radius:8px;"><h3>U3 Smart</h3></div>
-      <button id="mobileMenuClose">&#10006;</button>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
     </div>
     <nav>
       <ul>
@@ -189,7 +190,7 @@
       try {
         const data = await api.get("/auth/me");
         const u = data.user;
-        const roleName = u.role_name || u.role || "user";
+        const roleName = u.role_name || esc(u.role) || "user";
         document.getElementById("sidebarUser").textContent = u.full_name || u.username;
         document.getElementById("sidebarRole").textContent = roleName;
         document.getElementById("userDisplay").textContent = u.full_name || u.username;
@@ -209,19 +210,19 @@
         const data = await api.get("/devices");
         const body = document.getElementById("devicesBody");
         body.innerHTML = data.devices.map(d => `
-          <tr data-device-id="${d.id}">
-            <td><strong>${d.name}</strong></td>
-            <td>${d.category}</td>
-            <td>${d.brand || '—'} / ${d.model || '—'}</td>
-            <td>${d.location || '—'}</td>
-            <td><span class="badge ${d.status==='online'?'status-online':'status-offline'}">${d.status}</span></td>
-            <td>${d.owner_name || 'Shared'}</td>
+          <tr data-device-id="${esc(d.id)}">
+            <td><strong>${esc(d.name)}</strong></td>
+            <td>${esc(d.category)}</td>
+            <td>${esc(d.brand) || '—'} / ${esc(d.model) || '—'}</td>
+            <td>${esc(d.location) || '—'}</td>
+            <td><span class="badge ${d.status==='online'?'status-online':'status-offline'}">${esc(d.status)}</span></td>
+            <td>${esc(d.owner_name) || 'Shared'}</td>
             <td>
               <div style="display:flex; gap:0.3rem;">
-                <button class="btn-primary-sm" onclick="toggleDevice(${d.id}, '${d.status}')" title="Toggle Power">${d.status==='online'?'Off':'On'}</button>
+                <button class="btn-primary-sm" data-status="${esc(d.status)}" onclick="toggleDevice(${Number(d.id)}, this.dataset.status)" title="Toggle Power">${d.status==='online'?'Off':'On'}</button>
                 ${canManageDevices ? `
-                  <button class="btn-outline-sm" onclick="editDevice(${d.id})" title="Edit">&#9998;</button>
-                  <button class="btn-danger-sm" onclick="deleteDevice(${d.id})" title="Delete">&#10006;</button>
+                  <button class="btn-outline-sm" onclick="editDevice(${esc(d.id)})" title="Edit">&#9998;</button>
+                  <button class="btn-danger-sm" onclick="deleteDevice(${esc(d.id)})" title="Delete">&#10006;</button>
                 ` : ''}
               </div>
             </td>
