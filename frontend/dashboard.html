@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>Dashboard | U3 Smart</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/css/style.css">
@@ -20,7 +21,7 @@
         </span>
       </a>
 
-      <div class="nav-links hidden md:flex">
+      <div class="nav-links">
         <a href="./dashboard.html" class="nav-link active">Dashboard</a>
         <a href="./devices.html" class="nav-link">My Devices</a>
         <a href="./products.html" class="nav-link">Store</a>
@@ -30,11 +31,11 @@
       <div class="flex items-center gap-3">
         <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
         <button class="nav-btn" onclick="logout()">Logout</button>
-        <button class="nav-btn secondary" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">&#x1F31A;</button>
-        <span id="wsStatusIndicator" class="ws-status ws-offline">&#x1F4E7; Disconnected</span>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <span id="wsStatusIndicator" class="ws-status ws-offline">&#9679; Offline</span>
       </div>
 
-      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
     </div>
   </nav>
   <!-- Mobile Menu Overlay -->
@@ -42,7 +43,7 @@
   <div id="mobileMenu" class="mobile-menu">
     <div class="mobile-menu-close">
       <div style="display:flex; align-items:center; gap:0.6rem;"><img src="./assets/images/logo.svg" alt="U3 Smart" style="width:30px; height:30px; border-radius:8px;"><h3>U3 Smart</h3></div>
-      <button id="mobileMenuClose">&#10006;</button>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
     </div>
     <nav>
       <ul>
@@ -159,7 +160,7 @@
       try {
         const data = await api.get("/auth/me");
         const u = data.user;
-        const roleName = u.role_name || u.role || "user";
+        const roleName = u.role_name || esc(u.role) || "user";
         document.getElementById("sidebarUser").textContent = u.full_name || u.username;
         document.getElementById("sidebarRole").textContent = roleName;
         document.getElementById("headerUserName").textContent = u.full_name || u.username;
@@ -198,14 +199,14 @@
           return;
         }
         container.innerHTML = data.devices.map(d => `
-          <div class="stat-card" data-device-id="${d.id}" style="flex-direction:row; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+          <div class="stat-card" data-device-id="${esc(d.id)}" style="flex-direction:row; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
             <div>
-              <div style="font-weight:600; color:var(--primary);">${d.name}</div>
-              <div style="font-size:0.8rem; color:var(--text-muted);">${d.category} &#8226; ${d.location || '—'}</div>
+              <div style="font-weight:600; color:var(--primary);">${esc(d.name)}</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">${esc(d.category)} &#8226; ${esc(d.location) || '—'}</div>
             </div>
             <div style="display:flex; align-items:center; gap:0.5rem;">
-              <span class="badge ${d.status==='online'?'status-online':'status-offline'}">${d.status}</span>
-              <button class="btn-primary-sm" onclick="toggleDevice(${d.id}, '${d.status}')">
+              <span class="badge ${d.status==='online'?'status-online':'status-offline'}">${esc(d.status)}</span>
+              <button class="btn-primary-sm" data-status="${esc(d.status)}" onclick="toggleDevice(${Number(d.id)}, this.dataset.status)">
                 ${d.status==='online'?'Turn Off':'Turn On'}
               </button>
             </div>
@@ -224,9 +225,9 @@
         const time = new Date(l.created_at).toLocaleString();
         return `<tr>
           <td>${time}</td>
-          <td>${l.device_name}</td>
-          <td>${l.action}</td>
-          <td>${l.user_name || 'system'}</td>
+          <td>${esc(l.device_name)}</td>
+          <td>${esc(l.action)}</td>
+          <td>${esc(l.user_name) || 'system'}</td>
         </tr>`;
       }).join("");
     }

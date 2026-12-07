@@ -11,3 +11,6 @@ services:
         value: "3.12.8"
       - key: JWT_SECRET_KEY
         generateValue: true
+      # Initial password for the "admin" account (read it from the Render dashboard -> Environment)
+      - key: ADMIN_PASSWORD
+        generateValue: true

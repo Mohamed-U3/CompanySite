@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact the U3 Smart studio to plan lighting, climate, security and automation for your home or building.">
   <title>Contact | U3 Smart</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/css/style.css">
@@ -11,56 +12,62 @@
 <body class="antialiased">
 
   <!-- Navbar -->
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Main">
     <div class="navbar-inner">
-      <a href="./" class="logo">
-        <img src="./assets/images/logo.svg" alt="U3 Smart Logo" class="logo-mark">
+      <a href="./" class="logo" aria-label="U3 Smart home">
+        <img src="./assets/images/logo.svg" alt="" class="logo-mark" width="40" height="40">
         <span class="logo-word">
           <span class="logo-word-main"><em>U3</em> Smart</span>
           <span class="logo-word-sub">Architectural Living</span>
         </span>
       </a>
 
-      <div class="nav-links hidden md:flex">
+      <div class="nav-links">
         <a href="./" class="nav-link">Home</a>
         <a href="./services.html" class="nav-link">Services</a>
-        <a href="./case-studies.html" class="nav-link">Case Studies</a>
-        <a href="./team.html" class="nav-link">Team</a>
-        <a href="./company.html" class="nav-link">Company</a>
-        <a href="./blog.html" class="nav-link">Blog</a>
-        <a href="./contact.html" class="nav-link active">Contact</a>
+        <a href="./pricing.html" class="nav-link">Pricing</a>
+        <a href="./case-studies.html" class="nav-link">Portfolio</a>
+        <a href="./team.html" class="nav-link">Studio</a>
+        <a href="./company.html" class="nav-link">About</a>
+        <a href="./blog.html" class="nav-link">Journal</a>
+        <a href="./contact.html" class="nav-link active" aria-current="page">Contact</a>
       </div>
 
-      <div class="flex items-center gap-3">
-        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
-        <button class="nav-btn" id="ctLoginBtn">Login</button>
-        <button class="nav-btn secondary" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">&#x1F31A;</button>
-        <span id="wsStatusIndicator" class="ws-status ws-offline">&#x1F4E7; Disconnected</span>
+      <div class="nav-actions">
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
       </div>
-
-      <button class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
     </div>
   </nav>
   <!-- Mobile Menu Overlay -->
+  
   <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
-  <div id="mobileMenu" class="mobile-menu">
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="mobile-menu-close">
-      <div style="display:flex; align-items:center; gap:0.6rem;"><img src="./assets/images/logo.svg" alt="U3 Smart" style="width:30px; height:30px; border-radius:8px;"><h3>U3 Smart</h3></div>
-      <button id="mobileMenuClose">&#10006;</button>
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <img src="./assets/images/logo.svg" alt="" style="width:32px; height:32px; border-radius:8px;">
+        <h3>U3 Smart</h3>
+      </div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
     </div>
-    <nav>
+    <nav aria-label="Mobile">
       <ul>
         <li><a href="./">Home</a></li>
         <li><a href="./services.html">Services</a></li>
-        <li><a href="./case-studies.html">Case Studies</a></li>
-        <li><a href="./team.html">Team</a></li>
-        <li><a href="./company.html">Company</a></li>
-        <li><a href="./blog.html">Blog</a></li>
-        <li><a href="./contact.html">Contact</a></li>
+        <li><a href="./pricing.html">Pricing</a></li>
+        <li><a href="./case-studies.html">Portfolio</a></li>
+        <li><a href="./team.html">Studio</a></li>
+        <li><a href="./company.html">About</a></li>
+        <li><a href="./blog.html">Journal</a></li>
+        <li><a href="./contact.html" aria-current="page" class="active">Contact</a></li>
+        <li><a href="./appointments.html">Book Consultation</a></li>
       </ul>
     </nav>
     <div class="auth-actions">
-      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Client Login</button>
       <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
     </div>
   </div>
@@ -68,7 +75,7 @@
   <!-- Page Header -->
   <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
     <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Contact Us</h1>
-    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Have a question or need a custom IoT solution? We'd love to hear from you.</p>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Planning a new build, a renovation or a smarter workplace? Tell us about your space and a U3 Smart systems architect will get back to you.</p>
   </section>
 
   <!-- Contact Content -->
@@ -154,7 +161,43 @@
 
   <!-- Footer -->
   <footer>
-    <div class="footer-bottom">&copy; 2026 U3 Smart All rights reserved.</div>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <img src="./assets/images/logo.svg" alt="" style="width:38px; height:38px; border-radius:10px;">
+          <h4 style="margin-bottom:0;">U3 Smart</h4>
+        </div>
+        <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Capabilities</h4>
+        <ul>
+          <li><a href="./services.html">Smart Residence Implementation</a></li>
+          <li><a href="./services.html">Architectural IoT Consulting</a></li>
+          <li><a href="./products.html">Device Collection</a></li>
+          <li><a href="./pricing.html">Transparent Investment Plans</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="./company.html">About U3 Smart</a></li>
+          <li><a href="./team.html">Leadership &amp; Engineers</a></li>
+          <li><a href="./case-studies.html">Case Studies</a></li>
+          <li><a href="./blog.html">Insights Journal</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Client Care</h4>
+        <ul>
+          <li><a href="./appointments.html">Book Consultation</a></li>
+          <li><a href="./support.html">Support Center</a></li>
+          <li><a href="./contact.html">Contact Studio</a></li>
+          <li><a href="./login.html">Client Portal Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
   </footer>
 
   <script src="./assets/js/app.js"></script>

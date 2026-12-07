@@ -9,6 +9,7 @@ import sys
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKEND_DIR = os.path.join(BASE_DIR, "backend")
 REQUIREMENTS = os.path.join(BACKEND_DIR, "requirements.txt")
+DEBUG = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true", "yes")
 
 
 def install_dependencies():
@@ -38,11 +39,15 @@ def main():
         print(" Backend running at: http://localhost:5000")
         print(" mDNS address:       http://u3-smart.local:5000")
         print(" WebSocket enabled:  ws://localhost:5000")
-        print(" Default admin:      admin / admin123")
+        print(" Default admin:      admin / admin123 (unless ADMIN_PASSWORD was set)")
+        if not DEBUG:
+            print(" Debug/auto-reload:  off (set FLASK_DEBUG=1 to enable)")
         print("=" * 60)
         zc = start_mdns()
     try:
-        socketio.run(app, host="0.0.0.0", port=5000, debug=True, allow_unsafe_werkzeug=True)
+        # The Werkzeug debugger allows running code from the browser, and this server listens on
+        # the whole LAN (0.0.0.0), so debug mode is opt-in rather than always on.
+        socketio.run(app, host="0.0.0.0", port=5000, debug=DEBUG, allow_unsafe_werkzeug=True)
     finally:
         stop_mdns(zc)
 

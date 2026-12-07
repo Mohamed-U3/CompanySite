@@ -3,7 +3,7 @@
  *
  * 1. Deploy your repo on https://dashboard.render.com -> New -> Blueprint
  * 2. Copy your Render URL (default from render.yaml is https://u3-smart-api.onrender.com)
- * 3. Paste it below (or visit your GitHub Pages link once with ?api=https://YOUR-APP.onrender.com)
+ * 3. Paste it below and push (the old ?api= URL override was removed for security)
  */
 window.U3_CONFIG = {
   CLOUD_API_ORIGIN: "https://u3-smart-api.onrender.com",
