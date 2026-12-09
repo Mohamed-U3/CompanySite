@@ -1,4 +1,4 @@
-name: Sync U3 Smart Frontend to gh-pages
+name: Deploy U3 Smart to GitHub Pages
 
 on:
   push:
@@ -10,13 +10,16 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: "gh-pages-sync"
+  group: "pages-deploy"
   cancel-in-progress: true
 
 jobs:
-  publish-gh-pages:
+  sync-gh-pages:
+    if: github.ref_name != 'gh-pages'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -37,3 +40,34 @@ jobs:
           publish_dir: ./_site
           publish_branch: gh-pages
           force_orphan: true
+
+  deploy-pages:
+    needs: sync-gh-pages
+    if: always() && github.ref_name != 'gh-pages'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble clean static frontend (no README.md)
+        run: |
+          mkdir -p _site
+          cp -r frontend/. _site/
+          cp -r frontend/assets _site/static
+          touch _site/.nojekyll
+          rm -f _site/README.md
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy directly to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
