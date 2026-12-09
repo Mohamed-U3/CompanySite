@@ -6,7 +6,7 @@
 if (!window.__u3DemoBackendLoaded) {
   window.__u3DemoBackendLoaded = true;
 
-  const STORAGE_KEY = "u3_smart_demo_db_v1";
+  const STORAGE_KEY = "u3_smart_demo_db_v2";
   const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("u3_smart_live") : null;
 
   const ALL_PERMISSIONS = [
@@ -165,32 +165,51 @@ if (!window.__u3DemoBackendLoaded) {
       case_studies: [
         {
           id: 1,
+          title: "8-Zone Smart Residence — Local Home Assistant & Fail-Safe Defiter System",
+          client_name: "U3 Smart Flagship Residence",
+          client_industry: "Interactive 3D WebGL Twin",
+          challenge: "Controlling 41 independent lighting circuits and dual CCTV feeds across 8 rooms with ~12ms local latency and 100% physical wall-switch reliability even when Wi-Fi or the server is powered off.",
+          solution: "Engineered per-room ESP32-C3 Mini + Solid-State Relay (SSR) modules wired in 2-Way Defiter (SPDT) circuits to manual wall switches, unified on a 100% local Home Assistant server across Phone, Wall Tablet, Smart TV, and Alexa — complete with a bilingual (EN/AR) 3D WebGL simulation.",
+          results: JSON.stringify([
+            "8 smart rooms & 41 independent lighting relays",
+            "100% Fail-Safe 2-Way Defiter manual wall switches",
+            "~12ms local LAN control with zero cloud dependency",
+            "5 control channels + live 3D WebGL digital twin",
+          ]),
+          demo_url: "https://mohamedmostafa789.github.io/Smart-Home-3d-demo/",
+          is_featured: 1,
+        },
+        {
+          id: 2,
           title: "Executive Headquarters Retrofit",
           client_name: "TechStart Studio",
           client_industry: "Commercial Architecture",
           challenge: "Harsh fluorescent lighting and manual HVAC zones causing discomfort and high utility overhead.",
           solution: "Deployed U3 Smart circadian luminaires, occupancy sensors, and zone climate automation unified under one glass console.",
           results: JSON.stringify(["Energy consumption reduced 35%", "Adaptive circadian daylighting", "Single-pane remote facility control"]),
+          demo_url: null,
           is_featured: 1,
         },
         {
-          id: 2,
+          id: 3,
           title: "Climate-Critical Vault Telemetry",
           client_name: "ColdChain Logistics",
           client_industry: "Precision Storage",
           challenge: "Zero real-time visibility into temperature and humidity drift across multi-zone vaults.",
           solution: "Engineered a wireless industrial sensor mesh with instant anomaly alerts and automated compliance logs.",
           results: JSON.stringify(["Zero thermal excursions", "Sub-second mobile & SMS alerts", "Automated audit compliance"]),
+          demo_url: null,
           is_featured: 1,
         },
         {
-          id: 3,
+          id: 4,
           title: "Penthouse Autonomous Living Suite",
           client_name: "Private Residence",
           client_industry: "Luxury Residential",
           challenge: "Homeowner wanted effortless lighting, motorized drapery, audio, and security with zero visible wall clutter.",
           solution: "Integrated brushed-brass keypads, concealed ceiling audio, and local Matter/Thread automation with 4 signature scenes.",
           results: JSON.stringify(["100% local cloud-free privacy", "12ms instant scene transitions", "Seamless single-app family control"]),
+          demo_url: null,
           is_featured: 1,
         },
       ],

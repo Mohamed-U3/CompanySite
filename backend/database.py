@@ -390,11 +390,16 @@ def init_database():
             solution TEXT,
             results TEXT,                           -- JSON array of result strings
             image_url TEXT,
+            demo_url TEXT,
             is_featured INTEGER DEFAULT 0,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    try:
+        cur.execute("ALTER TABLE case_studies ADD COLUMN demo_url TEXT")
+    except sqlite3.OperationalError:
+        pass
 
     # -------------------------------------------------
     # Appointments table (Booking system)
@@ -588,6 +593,22 @@ def init_database():
             INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, is_featured)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, sample_case_studies[0])
+    flagship_3d_url = "https://mohamedmostafa789.github.io/Smart-Home-3d-demo/"
+    if not cur.execute("SELECT 1 FROM case_studies WHERE demo_url = ?", (flagship_3d_url,)).fetchone():
+        cur.execute("""
+            INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, demo_url, is_featured)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            "8-Zone Smart Residence — Local Home Assistant & Fail-Safe Defiter System",
+            "U3 Smart Flagship Residence",
+            "Interactive 3D WebGL Twin",
+            "Controlling 41 independent lighting circuits and dual CCTV feeds across 8 rooms with ~12ms local latency and 100% physical wall-switch reliability even when Wi-Fi or the server is powered off.",
+            "Engineered per-room ESP32-C3 Mini + Solid-State Relay (SSR) modules wired in 2-Way Defiter (SPDT) circuits to manual wall switches, unified on a 100% local Home Assistant server across Phone, Wall Tablet, Smart TV, and Alexa — complete with a bilingual (EN/AR) 3D WebGL simulation.",
+            '["8 smart rooms & 41 independent lighting relays", "100% Fail-Safe 2-Way Defiter manual wall switches", "~12ms local LAN control with zero cloud dependency", "5 control channels + live 3D WebGL digital twin"]',
+            "/static/images/logo.svg",
+            flagship_3d_url,
+            1,
+        ))
     cur.execute("UPDATE testimonials SET content = REPLACE(content, 'IoT Smart Home Co.', 'U3 Smart')")
     cur.execute("UPDATE team_members SET email = REPLACE(email, '@iotsmarthome.example', '@u3smart.com'), is_featured = 1")
 

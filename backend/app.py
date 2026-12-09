@@ -961,7 +961,12 @@ def list_all_team():
 def list_case_studies():
     conn = get_connection()
     cur = conn.cursor()
-    cur.execute("SELECT * FROM case_studies WHERE is_featured = 1 ORDER BY id LIMIT 6")
+    cur.execute("""
+        SELECT * FROM case_studies
+        WHERE is_featured = 1
+        ORDER BY CASE WHEN demo_url IS NOT NULL AND demo_url != '' THEN 0 ELSE 1 END, id
+        LIMIT 6
+    """)
     cases = [dict(r) for r in cur.fetchall()]
     conn.close()
     return jsonify({"case_studies": cases})
@@ -989,8 +994,8 @@ def create_case_study():
         conn.close()
         return jsonify({"error": "Title is required"}), 400
     cur.execute("""
-        INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, is_featured)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO case_studies (title, client_name, client_industry, challenge, solution, results, image_url, demo_url, is_featured)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         title,
         data.get("client_name"),
@@ -999,6 +1004,7 @@ def create_case_study():
         data.get("solution"),
         data.get("results"),
         data.get("image_url"),
+        data.get("demo_url"),
         data.get("is_featured", 0),
     ))
     conn.commit()
