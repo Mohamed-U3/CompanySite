@@ -47,16 +47,16 @@ if (!window.__u3WowModuleLoaded) {
     function initParticles() {
       particles = [];
       for (let i = 0; i < particleCount; i++) {
-        // Dual Architectural Warmth (Gold) + Precision Tech (Cyan) mesh constellation
+        // Apple Home / Control4 Minimalist: Electric Blue & Titanium Silver mesh nodes
         const pick = Math.random();
-        const tone = pick > 0.5 ? "56, 189, 248" : (pick > 0.2 ? "251, 191, 36" : "253, 230, 138");
+        const tone = pick > 0.45 ? "37, 99, 235" : (pick > 0.18 ? "59, 130, 246" : "148, 163, 184");
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
           vx: (Math.random() - 0.5) * 0.48,
           vy: (Math.random() - 0.5) * 0.48,
           size: Math.random() * 4.2 + 2.0,
-          opacity: Math.random() * 0.55 + 0.30,
+          opacity: Math.random() * 0.48 + 0.25,
           rgb: tone,
         });
       }
@@ -91,7 +91,7 @@ if (!window.__u3WowModuleLoaded) {
 
           if (dist < 175) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 175) * 0.26})`;
+            ctx.strokeStyle = `rgba(59, 130, 246, ${(1 - dist / 175) * 0.24})`;
             ctx.lineWidth = 1.05;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
