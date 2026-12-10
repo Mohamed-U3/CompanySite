@@ -25,7 +25,6 @@
       <div class="nav-links">
         <a href="./" class="nav-link">Home</a>
         <a href="./services.html" class="nav-link active" aria-current="page">Services</a>
-        <a href="./pricing.html" class="nav-link">Pricing</a>
         <a href="./case-studies.html" class="nav-link">Portfolio</a>
         <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a>
         <a href="./team.html" class="nav-link">Studio</a>
@@ -59,7 +58,6 @@
         <li><a href="./">Home</a></li>
         <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
         <li><a href="./services.html" aria-current="page" class="active">Services</a></li>
-        <li><a href="./pricing.html">Pricing</a></li>
         <li><a href="./case-studies.html">Portfolio</a></li>
         <li><a href="./team.html">Studio</a></li>
         <li><a href="./company.html">About</a></li>        <li><a href="./contact.html">Contact</a></li>
@@ -83,7 +81,7 @@
     <div class="section-header text-center" style="max-width: 860px; margin: 0 auto 2rem;">
       <span class="section-kicker" data-i18n="plannerKicker">Interactive 3D System Configurator</span>
       <h2 style="font-size: clamp(1.85rem, 3.2vw, 2.5rem); font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;" data-i18n="plannerTitle">Design Your Smart Home &amp; Preview It Live in 3D</h2>
-      <p style="color: var(--text-muted); font-size: 1.02rem; line-height: 1.65;" data-i18n="plannerSub">Choose your property type, package preset, or customize individual smart living, security, safety, energy, outdoor, and AI modules — then test real home scenes and fail-safe controls live in 3D.</p>
+      <p style="color: var(--text-muted); font-size: 1.02rem; line-height: 1.65;" data-i18n="plannerSub">Choose multiple floors (including Underground B1), up to 28 rooms, up to 120 lighting circuits, security cameras &amp; sirens, or add any custom smart feature — then test your exact setup live in 3D (or explore our Default 3D Demo anytime).</p>
     </div>
 
     <div class="planner-3d-shell">
@@ -147,42 +145,47 @@
 
             <div class="planner-slider-box">
               <div class="planner-slider-head" style="margin-bottom: 0.5rem;">
-                <span class="planner-group-label" style="margin-bottom: 0;" data-i18n="lblSelectRooms">Select Indoor Rooms</span>
+                <span class="planner-group-label" style="margin-bottom: 0;" data-i18n="lblSelectFloors">Select Floors (Including Underground)</span>
+                <span class="planner-slider-val" id="cfgFloorsVal">1</span>
+              </div>
+              <div class="planner-zone-grid" id="plannerFloorToggleGrid">
+                <button type="button" class="planner-zone-chip" data-floor-toggle="B1" aria-pressed="false">
+                  <span data-i18n="flB1">&#11015;&#65039; Underground (B1)</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip active" data-floor-toggle="GF" aria-pressed="true">
+                  <span data-i18n="flGF">&#127968; Ground Floor (GF)</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip" data-floor-toggle="1F" aria-pressed="false">
+                  <span data-i18n="fl1F">&#127970; First Floor (1F)</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip" data-floor-toggle="2F" aria-pressed="false">
+                  <span data-i18n="fl2F">&#9728;&#65039; Second / Roof (2F)</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head" style="margin-bottom: 0.5rem;">
+                <span class="planner-group-label" style="margin-bottom: 0;" data-i18n="lblSelectRooms">Select Indoor Rooms (Up to 28 Rooms)</span>
                 <span class="planner-slider-val" id="cfgRoomsVal">5</span>
               </div>
-              <div class="planner-zone-grid" id="plannerRoomGrid">
-                <button type="button" class="planner-zone-chip active" data-room-id="living" aria-pressed="true">
-                  <span data-i18n="roomLiving">Living Room</span>
-                  <span class="zone-check">&#10003;</span>
-                </button>
-                <button type="button" class="planner-zone-chip active" data-room-id="dining" aria-pressed="true">
-                  <span data-i18n="roomDining">Dining Room</span>
-                  <span class="zone-check">&#10003;</span>
-                </button>
-                <button type="button" class="planner-zone-chip active" data-room-id="kitchen" aria-pressed="true">
-                  <span data-i18n="roomKitchen">Kitchen</span>
-                  <span class="zone-check">&#10003;</span>
-                </button>
-                <button type="button" class="planner-zone-chip active" data-room-id="corridor" aria-pressed="true">
-                  <span data-i18n="roomCorridor">Corridor &amp; Foyer</span>
-                  <span class="zone-check">&#10003;</span>
-                </button>
-                <button type="button" class="planner-zone-chip active" data-room-id="bedroom1" aria-pressed="true">
-                  <span data-i18n="roomBed1">Master Bedroom</span>
-                  <span class="zone-check">&#10003;</span>
-                </button>
-                <button type="button" class="planner-zone-chip" data-room-id="bedroom2" aria-pressed="false">
-                  <span data-i18n="roomBed2">Second Bedroom</span>
-                  <span class="zone-check">&#10003;</span>
-                </button>
-                <button type="button" class="planner-zone-chip" data-room-id="bathroom" aria-pressed="false">
-                  <span data-i18n="roomBath">Bathroom</span>
-                  <span class="zone-check">&#10003;</span>
-                </button>
-                <button type="button" class="planner-zone-chip" data-room-id="toilet" aria-pressed="false">
-                  <span data-i18n="roomToilet">Guest Toilet</span>
-                  <span class="zone-check">&#10003;</span>
-                </button>
+              <div id="plannerRoomGrid" data-no-i18n></div>
+              <div style="margin-top: 0.7rem;">
+                <div class="planner-group-label" style="margin-bottom: 0.35rem;" data-i18n="lblAddRoom">Add Extra Custom Room</div>
+                <div class="planner-custom-row">
+                  <input type="text" id="customRoomInput" class="planner-custom-input" placeholder="e.g. Library, Wine Cellar, Spa..." data-i18n-placeholder="phCustomRoom" maxlength="36">
+                  <select id="customRoomFloor" class="planner-custom-select" aria-label="Floor for custom room">
+                    <option value="B1">B1</option>
+                    <option value="GF" selected>GF</option>
+                    <option value="1F">1F</option>
+                    <option value="2F">2F</option>
+                  </select>
+                  <button type="button" id="addCustomRoomBtn" class="planner-mini-btn active" data-i18n="btnAddRoom">+ Add</button>
+                </div>
               </div>
             </div>
 
@@ -217,18 +220,18 @@
 
             <div class="planner-slider-box">
               <div class="planner-slider-head">
-                <label for="cfgSwitches" data-i18n="plannerSwitches">Lighting Switches / Relays</label>
+                <label for="cfgSwitches" data-i18n="plannerSwitches">Lighting Switches / Relays (Up to 120)</label>
                 <span class="planner-slider-val" id="cfgSwitchesVal">20</span>
               </div>
-              <input type="range" id="cfgSwitches" class="planner-range" min="4" max="48" step="1" value="20">
+              <input type="range" id="cfgSwitches" class="planner-range" min="4" max="120" step="1" value="20">
             </div>
 
             <div class="planner-slider-box">
               <div class="planner-slider-head">
-                <label for="cfgCameras" data-i18n="plannerCameras">CCTV Security Cameras</label>
+                <label for="cfgCameras" data-i18n="plannerCameras">CCTV Security Cameras (Up to 12)</label>
                 <span class="planner-slider-val" id="cfgCamerasVal">2</span>
               </div>
-              <input type="range" id="cfgCameras" class="planner-range" min="0" max="4" step="1" value="2">
+              <input type="range" id="cfgCameras" class="planner-range" min="0" max="12" step="1" value="2">
             </div>
           </div>
 
@@ -318,6 +321,22 @@
                   <span class="planner-toggle-sub" data-i18n="optContactsSub">Instant open-door/window alerts, glass-break &amp; Away Mode arming</span>
                 </span>
                 <input type="checkbox" id="cfgContacts">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgSirens">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optSirens">Indoor/Outdoor Sirens &amp; Perimeter Beams</span>
+                  <span class="planner-toggle-sub" data-i18n="optSirensSub">High-decibel intrusion sirens, strobe beacons &amp; infrared garden fence beams</span>
+                </span>
+                <input type="checkbox" id="cfgSirens">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgBasementSafety">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optBasementSafety">Underground Sump Pump, Flood &amp; CO Protection</span>
+                  <span class="planner-toggle-sub" data-i18n="optBasementSafetySub">Dedicated B1 basement water-level sump pump automation, flood &amp; exhaust CO sensors</span>
+                </span>
+                <input type="checkbox" id="cfgBasementSafety">
               </label>
 
               <label class="planner-toggle-card" for="cfgGate">
@@ -418,6 +437,24 @@
                 <input type="checkbox" id="cfgAlexa" checked>
               </label>
             </div>
+
+            <div class="planner-slider-box" style="margin-top: 0.75rem;">
+              <div class="planner-group-label" data-i18n="lblCustomFeatures">Add Any Custom Smart Feature</div>
+              <p style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.5rem; line-height: 1.45;" data-i18n="lblCustomFeaturesSub">Want a custom automation not listed above? Type it below or tap a quick suggestion to spawn it live in 3D &amp; include it in your proposal.</p>
+              <div class="planner-custom-row">
+                <input type="text" id="customFeatureInput" class="planner-custom-input" placeholder="e.g. Smart Elevator, Sauna, Pergola..." data-i18n-placeholder="phCustomFeature" maxlength="44">
+                <button type="button" id="addCustomFeatureBtn" class="planner-mini-btn active" data-i18n="btnAddFeature">+ Add Feature</button>
+              </div>
+              <div class="planner-pill-row" style="margin-top: 0.55rem;">
+                <button type="button" class="planner-pill" data-quick-feature="Smart Elevator" data-i18n="qfElevator">+ Smart Elevator</button>
+                <button type="button" class="planner-pill" data-quick-feature="Motorized Pergola" data-i18n="qfPergola">+ Motorized Pergola</button>
+                <button type="button" class="planner-pill" data-quick-feature="Sauna &amp; Spa Control" data-i18n="qfSauna">+ Sauna &amp; Spa</button>
+                <button type="button" class="planner-pill" data-quick-feature="Smart Water Tank &amp; Pump" data-i18n="qfTank">+ Water Tank &amp; Pump</button>
+                <button type="button" class="planner-pill" data-quick-feature="Smart Pet Care" data-i18n="qfPet">+ Smart Pet Care</button>
+                <button type="button" class="planner-pill" data-quick-feature="Home Cinema Projector" data-i18n="qfCinema">+ Cinema Projector</button>
+              </div>
+              <div id="customFeatureList" class="planner-custom-chips" data-no-i18n></div>
+            </div>
           </div>
         </div>
 
@@ -433,6 +470,16 @@
                 <button type="button" class="planner-mini-btn active" id="plannerOrbitBtn" data-i18n="plannerAutoOrbit">Auto-Orbit</button>
                 <button type="button" class="planner-mini-btn" id="plannerDayBtn" data-i18n="plannerDayNight">Day / Evening</button>
                 <button type="button" class="planner-mini-btn" id="plannerResetBtn" data-i18n="plannerResetCam">Reset 3D View</button>
+              </div>
+            </div>
+
+            <!-- Floor View Switcher + Default Demo vs. Live Custom Test Bar -->
+            <div class="planner-floor-bar">
+              <span id="plannerModePill" class="planner-mode-pill" data-no-i18n>Default 3D Demo Showcase</span>
+              <div id="plannerFloorBtns" class="planner-toolbar-group" data-no-i18n></div>
+              <div class="planner-toolbar-group" style="margin-inline-start: auto;">
+                <button type="button" class="planner-mini-btn active" id="plannerTestDemoBtn" data-i18n="btnTestIn3D">&#9654; Test Setup in 3D</button>
+                <button type="button" class="planner-mini-btn" id="plannerResetDefaultBtn" data-i18n="btnResetDefault">&#8634; Default 3D Demo</button>
               </div>
             </div>
 
@@ -604,7 +651,6 @@
           <li><a href="./services.html">Smart Residence Implementation</a></li>
           <li><a href="./services.html">Architectural IoT Consulting</a></li>
           <li><a href="./products.html">Device Collection</a></li>
-          <li><a href="./pricing.html">Transparent Investment Plans</a></li>
         </ul>
       </div>
       <div class="footer-col">

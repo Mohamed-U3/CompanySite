@@ -2212,6 +2212,138 @@ html[dir="rtl"] .footer-col a:hover {
   border-bottom: 1px solid rgba(56, 189, 248, 0.14);
 }
 
+.planner-floor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  background: rgba(7, 13, 27, 0.96);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+.planner-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.planner-mode-pill.custom-active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+
+.planner-floor-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.planner-floor-btn:hover {
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.planner-floor-btn.active {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #060b16;
+  border-color: transparent;
+}
+
+.planner-custom-row {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+
+.planner-custom-input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(7, 13, 27, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #f8fafc;
+  border-radius: 9px;
+  padding: 0.42rem 0.68rem;
+  font-size: 0.78rem;
+}
+
+.planner-custom-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.planner-custom-select {
+  background: rgba(7, 13, 27, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #f8fafc;
+  border-radius: 9px;
+  padding: 0.42rem 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.planner-custom-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+
+.planner-custom-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #a7f3d0;
+  border-radius: 999px;
+  padding: 0.24rem 0.62rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.planner-custom-chip button {
+  background: none;
+  border: none;
+  color: #fca5a5;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.planner-floor-section-head {
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+  margin: 0.6rem 0 0.32rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.planner-floor-section-head:first-child {
+  margin-top: 0;
+}
+
 .planner-scenes-label {
   font-size: 0.72rem;
   font-weight: 800;
