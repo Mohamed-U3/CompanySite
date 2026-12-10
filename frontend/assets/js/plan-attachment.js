@@ -83,6 +83,10 @@
 
     const switchesLabel = ar ? `${activePlan.switchesCount || 0} مفتاح إضاءة` : `${activePlan.switchesCount || 0} Lighting Relays`;
     const camsLabel = ar ? `${activePlan.camerasCount || 0} كاميرا مراقبة` : `${activePlan.camerasCount || 0} CCTV Cameras`;
+    const floorsArr = Array.isArray(activePlan.floors) && activePlan.floors.length ? activePlan.floors : [];
+    const floorsLabel = floorsArr.length
+      ? (ar ? `${floorsArr.length} أدوار: ${floorsArr.join(" • ")}` : `${floorsArr.length} Floor${floorsArr.length > 1 ? "s" : ""}: ${floorsArr.join(" • ")}`)
+      : "";
 
     box.innerHTML = `
       <div class="attached-plan-head">
@@ -100,6 +104,7 @@
         <div class="attached-plan-chips">
           <span class="attached-plan-chip">${esc(ar ? propObj.ar : propObj.en)}</span>
           <span class="attached-plan-chip">${esc(ar ? archObj.ar : archObj.en)}</span>
+          ${floorsLabel ? `<span class="attached-plan-chip room">${esc(floorsLabel)}</span>` : ""}
           <span class="attached-plan-chip">${esc(switchesLabel)}</span>
           <span class="attached-plan-chip">${esc(camsLabel)}</span>
         </div>
