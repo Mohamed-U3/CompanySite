@@ -38,6 +38,7 @@
         <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
         <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
         <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
         <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
       </div>
@@ -73,9 +74,134 @@
   </div>
 
   <!-- Page Header -->
-  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+  <section class="hero" style="padding: 4rem 2rem 2.25rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
     <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Our Services</h1>
     <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Professional IoT implementation, consulting, and development for homes and businesses.</p>
+  </section>
+
+  <!-- Interactive 3D Smart Home Requirements Configurator -->
+  <section id="planner-3d" class="section" style="padding-top: 2.75rem; padding-bottom: 2.5rem;">
+    <div class="section-header text-center" style="max-width: 820px; margin: 0 auto 2.25rem;">
+      <span class="section-kicker" data-i18n="plannerKicker">Interactive 3D System Configurator</span>
+      <h2 style="font-size: clamp(1.85rem, 3.2vw, 2.5rem); font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;" data-i18n="plannerTitle">Design Your Smart Home &amp; Preview It Live in 3D</h2>
+      <p style="color: var(--text-muted); font-size: 1.02rem; line-height: 1.65;" data-i18n="plannerSub">Select your exact requirements below — rooms, lighting switches, fail-safe 2-Way Defiter wiring, Alexa, Smart TV, Wall Tablet, CCTV cameras, AC, and Smart Lock — and watch your custom U3 Smart architecture materialize live in 3D.</p>
+    </div>
+
+    <div class="planner-3d-shell">
+      <div class="planner-grid">
+        <!-- Left Panel: Client Requirements Form -->
+        <div class="planner-controls" aria-label="Smart home requirements configurator">
+          <div class="planner-slider-box">
+            <div class="planner-slider-head">
+              <label for="cfgRooms" data-i18n="plannerRooms">Rooms / Zones</label>
+              <span class="planner-slider-val" id="cfgRoomsVal">5</span>
+            </div>
+            <input type="range" id="cfgRooms" class="planner-range" min="1" max="8" step="1" value="5">
+          </div>
+
+          <div class="planner-slider-box">
+            <div class="planner-slider-head">
+              <label for="cfgSwitches" data-i18n="plannerSwitches">Lighting Switches / Relays</label>
+              <span class="planner-slider-val" id="cfgSwitchesVal">20</span>
+            </div>
+            <input type="range" id="cfgSwitches" class="planner-range" min="4" max="48" step="1" value="20">
+          </div>
+
+          <div class="planner-slider-box">
+            <div class="planner-slider-head">
+              <label for="cfgCameras" data-i18n="plannerCameras">CCTV Security Cameras</label>
+              <span class="planner-slider-val" id="cfgCamerasVal">2</span>
+            </div>
+            <input type="range" id="cfgCameras" class="planner-range" min="0" max="4" step="1" value="2">
+          </div>
+
+          <div class="planner-toggle-list">
+            <label class="planner-toggle-card active" for="cfgDefiter">
+              <span>
+                <span class="planner-toggle-title" data-i18n="plannerDefiter">2-Way Defiter Wall Switches</span>
+                <span class="planner-toggle-sub" data-i18n="plannerDefiterSub">100% fail-safe physical wall switches (works even if server/Wi-Fi is OFF)</span>
+              </span>
+              <input type="checkbox" id="cfgDefiter" checked>
+            </label>
+
+            <label class="planner-toggle-card active" for="cfgAlexa">
+              <span>
+                <span class="planner-toggle-title" data-i18n="plannerAlexa">Amazon Alexa Voice Control</span>
+                <span class="planner-toggle-sub" data-i18n="plannerAlexaSub">Hands-free room &amp; scene voice commands via Echo node</span>
+              </span>
+              <input type="checkbox" id="cfgAlexa" checked>
+            </label>
+
+            <label class="planner-toggle-card active" for="cfgTv">
+              <span>
+                <span class="planner-toggle-title" data-i18n="plannerTv">Smart TV Dashboard &amp; CCTV</span>
+                <span class="planner-toggle-sub" data-i18n="plannerTvSub">Live Home Assistant &amp; camera feeds on Living Room TV</span>
+              </span>
+              <input type="checkbox" id="cfgTv" checked>
+            </label>
+
+            <label class="planner-toggle-card active" for="cfgTablet">
+              <span>
+                <span class="planner-toggle-title" data-i18n="plannerTablet">Wall-Mounted Control Tablet</span>
+                <span class="planner-toggle-sub" data-i18n="plannerTabletSub">Dedicated architectural flush wall panel for whole-home control</span>
+              </span>
+              <input type="checkbox" id="cfgTablet" checked>
+            </label>
+
+            <label class="planner-toggle-card active" for="cfgAc">
+              <span>
+                <span class="planner-toggle-title" data-i18n="plannerAc">Smart AC / Climate Control</span>
+                <span class="planner-toggle-sub" data-i18n="plannerAcSub">Room climate schedules &amp; energy-saving automation</span>
+              </span>
+              <input type="checkbox" id="cfgAc" checked>
+            </label>
+
+            <label class="planner-toggle-card active" for="cfgLock">
+              <span>
+                <span class="planner-toggle-title" data-i18n="plannerLock">Biometric Smart Door Lock</span>
+                <span class="planner-toggle-sub" data-i18n="plannerLockSub">Encrypted keyless foyer entry with guest passcodes</span>
+              </span>
+              <input type="checkbox" id="cfgLock" checked>
+            </label>
+          </div>
+        </div>
+
+        <!-- Right Panel: Live 3D WebGL Stage + Hardware Summary (BOM) -->
+        <div class="planner-stage">
+          <div class="planner-canvas-card">
+            <div class="planner-toolbar">
+              <div class="planner-toolbar-group">
+                <button type="button" class="planner-mini-btn" id="plannerServerBtn" data-no-i18n>Home Server: ON (~12ms LAN)</button>
+                <button type="button" class="planner-mini-btn" id="plannerLightsBtn" data-i18n="plannerLightsAll">Toggle All Lights</button>
+              </div>
+              <div class="planner-toolbar-group">
+                <button type="button" class="planner-mini-btn active" id="plannerOrbitBtn" data-i18n="plannerAutoOrbit">Auto-Orbit</button>
+                <button type="button" class="planner-mini-btn" id="plannerDayBtn" data-i18n="plannerDayNight">Day / Evening</button>
+                <button type="button" class="planner-mini-btn" id="plannerResetBtn" data-i18n="plannerResetCam">Reset 3D View</button>
+              </div>
+            </div>
+
+            <div class="planner-canvas-wrap">
+              <canvas id="plannerGlCanvas" aria-label="Interactive 3D Smart Home Visualization"></canvas>
+              <canvas id="plannerHudCanvas" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="planner-canvas-tip">
+              <span data-i18n="plannerTip">Drag to orbit 3D &bull; Scroll/Pinch to zoom &bull; Click glowing SW buttons on walls to flip 2-Way Defiter switches live</span>
+            </div>
+          </div>
+
+          <div class="planner-bom-card">
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: #fde68a; margin-bottom: 0.25rem;" data-i18n="plannerBomTitle">Your Custom U3 Smart Architecture Summary</h3>
+            <div id="plannerBomGrid" class="planner-bom-grid" data-no-i18n></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center;">
+              <a href="./contact.html?service=smart-home-implementation" id="plannerQuoteBtn" class="btn-primary" data-i18n="plannerQuoteBtn">Request Quote for This Exact Setup</a>
+              <a href="./appointments.html?service=Smart%20Home%20Implementation" id="plannerBookBtn" class="btn-outline" data-i18n="plannerBookBtn">Book Consultation With This Plan</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Services Grid -->
@@ -202,19 +328,10 @@
   </footer>
 
   <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/i18n.js"></script>
+  <script src="./assets/js/services-3d-planner.js"></script>
   <script>
-    // Login button state
-    const loginBtn = document.getElementById("svcLoginBtn");
-    if (loginBtn) {
-      const token = localStorage.getItem("iot_auth_token");
-      if (token) {
-        loginBtn.textContent = "Client Portal";
-        loginBtn.onclick = () => { window.location.href = "./dashboard.html"; };
-      } else {
-        loginBtn.onclick = () => { window.location.href = "./login.html"; };
-      }
-    }
-
     // Load services
     async function loadServices() {
       try {
@@ -241,6 +358,5 @@
     }
     loadServices();
   </script>
-  <script src="./assets/js/app.js"></script>
 </body>
 </html>

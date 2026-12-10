@@ -401,6 +401,27 @@ if (!window.__iotAppInitialized) {
     document.head.appendChild(s);
   }
 
+  // ---------- Load Language Engine (EN / AR) Automatically ----------
+  function ensureI18nLoaded() {
+    if (window.__u3I18nLoaded) return;
+    const existing = document.querySelector('script[src*="js/i18n.js"]');
+    if (existing) return;
+    const s = document.createElement("script");
+    s.src = `${window.SITE_ROOT}/assets/js/i18n.js`;
+    s.async = true;
+    document.head.appendChild(s);
+  }
+
+  // Fallback toggleLanguage if clicked before i18n.js finishes loading
+  window.toggleLanguage = window.toggleLanguage || function toggleLanguage() {
+    const next = localStorage.getItem("u3_lang") === "ar" ? "en" : "ar";
+    localStorage.setItem("u3_lang", next);
+    ensureI18nLoaded();
+    setTimeout(() => {
+      if (typeof window.setLanguage === "function") window.setLanguage(next, false);
+    }, 150);
+  };
+
   // ---------- Initialize on DOM Ready ----------
   function bootstrapApp() {
     document.querySelectorAll("[data-year]").forEach((el) => {
@@ -412,6 +433,7 @@ if (!window.__iotAppInitialized) {
     initDarkMode();
     initWebSocket();
     ensureWowEffectsLoaded();
+    ensureI18nLoaded();
   }
 
   if (document.readyState === "loading") {

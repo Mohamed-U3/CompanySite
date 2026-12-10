@@ -48,6 +48,7 @@
         <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
         <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
         <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
         <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
       </div>
@@ -232,7 +233,6 @@
     <div class="section-header reveal">
       <span class="section-kicker">The U3 Smart Standard</span>
       <h2>Designed Like Architecture. Engineered Like Aerospace.</h2>
-      <p>Move your cursor across any card to feel our tactile 3D glass &amp; ambient warm-gold lighting finish.</p>
     </div>
     <div class="features-grid">
       <div class="feature-card reveal reveal-delay-1">
@@ -253,103 +253,8 @@
     </div>
   </section>
 
-  <!-- Interactive Luxury Showroom Visualizer -->
-  <section id="showroom-visualizer" class="section" style="background: #fff;">
-    <div class="section-header reveal">
-      <span class="section-kicker">Interactive Experience</span>
-      <h2>Live U3 Smart Residence Simulator</h2>
-      <p>Trigger curated lighting &amp; climate scenes, filter by architectural zone, or tap individual fixtures in real time.</p>
-    </div>
-
-    <div class="smart-home-visualizer reveal reveal-delay-1">
-      <!-- One-Tap Architectural Scene Bar -->
-      <div class="scene-bar">
-        <button type="button" class="scene-pill active" data-scene="evening">&#127769; Evening Lounge</button>
-        <button type="button" class="scene-pill" data-scene="morning">&#9728;&#65039; Morning Daylight</button>
-        <button type="button" class="scene-pill" data-scene="cinema">&#127916; Private Cinema</button>
-        <button type="button" class="scene-pill" data-scene="away">&#128274; Away Eco-Guard</button>
-      </div>
-
-      <!-- Floor Plan Zones -->
-      <div class="home-floor-plan">
-        <div class="room room-active" data-room="all">
-          <div class="room-icon">&#127968;</div>
-          <div class="room-label">Whole Residence</div>
-          <div class="room-device-count">6 active zones</div>
-        </div>
-        <div class="room" data-room="living-room">
-          <div class="room-icon">&#128715;&#65039;</div>
-          <div class="room-label">Grand Salon</div>
-          <div class="room-device-count">Lighting &amp; Audio</div>
-        </div>
-        <div class="room" data-room="perimeter">
-          <div class="room-icon">&#128737;&#65039;</div>
-          <div class="room-label">Suite &amp; Perimeter</div>
-          <div class="room-device-count">Climate &amp; Access</div>
-        </div>
-      </div>
-
-      <!-- Interactive Fixtures -->
-      <div class="visualizer-devices-grid">
-        <div class="device-card device-online" data-device="smart-bulb" data-room-target="living-room">
-          <div class="device-info">
-            <div class="device-name">Cove Linear Chandelier</div>
-            <div class="device-category">2700K Warm Dim &bull; Grand Salon</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Active</div>
-        </div>
-
-        <div class="device-card device-online" data-device="smart-thermostat" data-room-target="perimeter">
-          <div class="device-info">
-            <div class="device-name">Radiant Climate Suite</div>
-            <div class="device-category">21.5&deg;C Whisper HVAC &bull; Master Wing</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Active</div>
-        </div>
-
-        <div class="device-card device-online" data-device="smart-lock" data-room-target="perimeter">
-          <div class="device-info">
-            <div class="device-name">Biometric Entry Mortise</div>
-            <div class="device-category">Encrypted Deadbolt &bull; Foyer</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Active</div>
-        </div>
-
-        <div class="device-card device-online" data-device="smart-camera" data-room-target="perimeter">
-          <div class="device-info">
-            <div class="device-name"> Courtyard 4K Sentry</div>
-            <div class="device-category">AI Perimeter Vision &bull; Exterior</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Active</div>
-        </div>
-
-        <div class="device-card device-offline" data-device="smart-plug" data-room-target="living-room">
-          <div class="device-info">
-            <div class="device-name">Espresso Bar Relay</div>
-            <div class="device-category">Smart Power Load &bull; Chef's Kitchen</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-offline">Standby</div>
-        </div>
-
-        <div class="device-card device-online" data-device="smart-speaker" data-room-target="living-room">
-          <div class="device-info">
-            <div class="device-name">In-Ceiling Spatial Audio</div>
-            <div class="device-category">Dolby Atmos Zone &bull; Grand Salon</div>
-          </div>
-          <div class="device-toggle"></div>
-          <div class="device-status status-online">Active</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- Core Services Preview -->
-  <section class="section">
+  <section class="section" style="background: #fff;">
     <div class="section-header reveal">
       <span class="section-kicker">Capabilities</span>
       <h2>End-to-End Architectural Services</h2>
@@ -361,7 +266,7 @@
   </section>
 
   <!-- Case Studies Preview -->
-  <section class="section" style="background: #fff;">
+  <section class="section">
     <div class="section-header reveal">
       <span class="section-kicker">Selected Commissions</span>
       <h2>Signature Installations</h2>
@@ -373,7 +278,7 @@
   </section>
 
   <!-- Testimonials -->
-  <section class="section">
+  <section class="section" style="background: #fff;">
     <div class="section-header reveal">
       <span class="section-kicker">Client Perspectives</span>
       <h2>Trusted by Homeowners &amp; Visionary Brands</h2>

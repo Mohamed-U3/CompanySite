@@ -41,6 +41,7 @@
         <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
         <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
         <a href="./appointments.html" class="nav-btn nav-cta active">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
         <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
       </div>
@@ -215,6 +216,31 @@
       tomorrow.setDate(tomorrow.getDate() + 1);
       dateInput.min = tomorrow.toISOString().split("T")[0];
     }
+
+    // Pre-fill service & custom 3D configurator plan from URL query parameters
+    (function prefillAppointmentFromPlanner() {
+      const params = new URLSearchParams(window.location.search);
+      const service = params.get("service");
+      const plan = params.get("plan");
+      const form = document.getElementById("appointmentForm");
+      if (!form) return;
+      if (service && form.service_type) {
+        const hasOpt = Array.from(form.service_type.options).some((o) => o.value === service);
+        if (hasOpt) form.service_type.value = service;
+      }
+      if (plan && form.notes) {
+        form.notes.value = plan;
+        form.notes.rows = 7;
+        const msg = document.getElementById("apptMsg");
+        if (msg) {
+          const isAr = localStorage.getItem("u3_lang") === "ar";
+          msg.textContent = isAr
+            ? "تم إرفاق مواصفات تصميمك ثلاثي الأبعاد في خانة الملاحظات — اختر الموعد المناسب لك أدناه."
+            : "Your custom 3D Smart Home plan has been attached to Additional Notes — pick your preferred date and time below.";
+          msg.classList.remove("hidden");
+        }
+      }
+    })();
 
     document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
