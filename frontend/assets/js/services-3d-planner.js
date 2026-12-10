@@ -1986,11 +1986,17 @@
       </div>
     `).join("");
 
-    const encodedPlan = encodeURIComponent(buildSummaryText());
+    const planText = buildSummaryText();
+    try {
+      const payload = JSON.stringify({ plan: planText, ts: Date.now() });
+      sessionStorage.setItem("u3_planner_plan", payload);
+      localStorage.setItem("u3_planner_plan", payload);
+    } catch (_) {}
+
     const quoteBtn = document.getElementById("plannerQuoteBtn");
     const bookBtn = document.getElementById("plannerBookBtn");
-    if (quoteBtn) quoteBtn.href = `./contact.html?service=smart-home-implementation&plan=${encodedPlan}`;
-    if (bookBtn) bookBtn.href = `./appointments.html?service=Smart%20Home%20Implementation&plan=${encodedPlan}`;
+    if (quoteBtn) quoteBtn.setAttribute("href", "./contact.html?service=smart-home-implementation&from=planner");
+    if (bookBtn) bookBtn.setAttribute("href", "./appointments.html?service=Smart%20Home%20Implementation&from=planner");
   }
 
   /* ==========================================================================
@@ -2218,6 +2224,27 @@
       camTarget.pitch = 0.74;
       updateIdealZoom();
     });
+
+    // Reliable Quote & Consultation CTA navigation (saves latest 3D plan to storage + clean short URL)
+    function bindPlannerCta(btnId, targetPage, serviceParam) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const targetUrl = `./${targetPage}?service=${encodeURIComponent(serviceParam)}&from=planner`;
+      btn.setAttribute("href", targetUrl);
+      btn.addEventListener("click", (e) => {
+        const planText = buildSummaryText();
+        try {
+          const payload = JSON.stringify({ plan: planText, service: serviceParam, ts: Date.now() });
+          sessionStorage.setItem("u3_planner_plan", payload);
+          localStorage.setItem("u3_planner_plan", payload);
+        } catch (_) {}
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        window.location.href = targetUrl;
+      });
+    }
+    bindPlannerCta("plannerQuoteBtn", "contact.html", "smart-home-implementation");
+    bindPlannerCta("plannerBookBtn", "appointments.html", "Smart Home Implementation");
 
     window.addEventListener("u3-lang-changed", () => {
       renderBOM();

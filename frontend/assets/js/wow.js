@@ -155,7 +155,7 @@ if (!window.__u3WowModuleLoaded) {
   }
 
   // ---------- Magnetic CTA Buttons ----------
-  const MAGNETIC_SELECTOR = ".btn-primary, .btn-outline, .nav-btn:not(#darkModeToggle)";
+  const MAGNETIC_SELECTOR = ".btn-primary:not([data-no-magnetic]):not(#plannerQuoteBtn), .btn-outline:not([data-no-magnetic]):not(#plannerBookBtn), .nav-btn:not(#darkModeToggle):not(#langToggle)";
 
   function bindMagneticButtons(root = document) {
     if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -168,7 +168,9 @@ if (!window.__u3WowModuleLoaded) {
         const rect = btn.getBoundingClientRect();
         const relX = e.clientX - rect.left - rect.width / 2;
         const relY = e.clientY - rect.top - rect.height / 2;
-        btn.style.transform = `translate(${(relX * 0.2).toFixed(1)}px, ${(relY * 0.25 - 2).toFixed(1)}px)`;
+        const dx = Math.max(-6, Math.min(6, relX * 0.08));
+        const dy = Math.max(-4, Math.min(4, relY * 0.12 - 1.5));
+        btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
       });
 
       btn.addEventListener("mouseleave", () => {

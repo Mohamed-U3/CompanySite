@@ -217,11 +217,20 @@
       dateInput.min = tomorrow.toISOString().split("T")[0];
     }
 
-    // Pre-fill service & custom 3D configurator plan from URL query parameters
+    // Pre-fill service & custom 3D configurator plan from URL query parameters or saved planner draft
     (function prefillAppointmentFromPlanner() {
       const params = new URLSearchParams(window.location.search);
       const service = params.get("service");
-      const plan = params.get("plan");
+      let plan = params.get("plan");
+      if (!plan && params.get("from") === "planner") {
+        try {
+          const raw = sessionStorage.getItem("u3_planner_plan") || localStorage.getItem("u3_planner_plan");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.plan) plan = parsed.plan;
+          }
+        } catch (_) {}
+      }
       const form = document.getElementById("appointmentForm");
       if (!form) return;
       if (service && form.service_type) {
@@ -230,7 +239,7 @@
       }
       if (plan && form.notes) {
         form.notes.value = plan;
-        form.notes.rows = 7;
+        form.notes.rows = 10;
         const msg = document.getElementById("apptMsg");
         if (msg) {
           const isAr = localStorage.getItem("u3_lang") === "ar";
@@ -239,6 +248,7 @@
             : "Your custom 3D Smart Home plan has been attached to Additional Notes — pick your preferred date and time below.";
           msg.classList.remove("hidden");
         }
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     })();
 

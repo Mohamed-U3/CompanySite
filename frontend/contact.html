@@ -202,11 +202,20 @@
 
   <script src="./assets/js/app.js"></script>
   <script>
-    // Pre-fill service & custom 3D configurator plan from URL query parameters
+    // Pre-fill service & custom 3D configurator plan from URL query parameters or saved planner draft
     (function prefillFromPlanner() {
       const params = new URLSearchParams(window.location.search);
       const service = params.get("service");
-      const plan = params.get("plan");
+      let plan = params.get("plan");
+      if (!plan && params.get("from") === "planner") {
+        try {
+          const raw = sessionStorage.getItem("u3_planner_plan") || localStorage.getItem("u3_planner_plan");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.plan) plan = parsed.plan;
+          }
+        } catch (_) {}
+      }
       const form = document.getElementById("contactForm");
       if (!form) return;
       if (service && form.service_interest) {
@@ -215,7 +224,7 @@
       }
       if (plan && form.message) {
         form.message.value = plan;
-        form.message.rows = 8;
+        form.message.rows = 10;
         const msg = document.getElementById("contactMsg");
         if (msg) {
           const isAr = localStorage.getItem("u3_lang") === "ar";
@@ -224,6 +233,7 @@
             : "Your custom 3D Smart Home specifications have been pre-filled below — add your details to receive a tailored quote.";
           msg.classList.remove("hidden");
         }
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     })();
 
