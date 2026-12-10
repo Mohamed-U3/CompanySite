@@ -147,11 +147,73 @@
             </div>
 
             <div class="planner-slider-box">
-              <div class="planner-slider-head">
-                <label for="cfgRooms" data-i18n="plannerRooms">Rooms / Zones</label>
+              <div class="planner-slider-head" style="margin-bottom: 0.5rem;">
+                <span class="planner-group-label" style="margin-bottom: 0;" data-i18n="lblSelectRooms">Select Indoor Rooms</span>
                 <span class="planner-slider-val" id="cfgRoomsVal">5</span>
               </div>
-              <input type="range" id="cfgRooms" class="planner-range" min="1" max="8" step="1" value="5">
+              <div class="planner-zone-grid" id="plannerRoomGrid">
+                <button type="button" class="planner-zone-chip active" data-room-id="living" aria-pressed="true">
+                  <span data-i18n="roomLiving">Living Room</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip active" data-room-id="dining" aria-pressed="true">
+                  <span data-i18n="roomDining">Dining Room</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip active" data-room-id="kitchen" aria-pressed="true">
+                  <span data-i18n="roomKitchen">Kitchen</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip active" data-room-id="corridor" aria-pressed="true">
+                  <span data-i18n="roomCorridor">Corridor &amp; Foyer</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip active" data-room-id="bedroom1" aria-pressed="true">
+                  <span data-i18n="roomBed1">Master Bedroom</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip" data-room-id="bedroom2" aria-pressed="false">
+                  <span data-i18n="roomBed2">Second Bedroom</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip" data-room-id="bathroom" aria-pressed="false">
+                  <span data-i18n="roomBath">Bathroom</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip" data-room-id="toilet" aria-pressed="false">
+                  <span data-i18n="roomToilet">Guest Toilet</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head" style="margin-bottom: 0.5rem;">
+                <span class="planner-group-label" style="margin-bottom: 0;" data-i18n="lblSelectOutdoor">Select Outdoor Zones (Optional)</span>
+                <span class="planner-slider-val" id="cfgOutdoorVal">0</span>
+              </div>
+              <div class="planner-zone-grid" id="plannerOutdoorGrid">
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="gardenIrrigationEnabled" aria-pressed="false">
+                  <span data-i18n="zoneGarden">&#127793; Garden &amp; Irrigation</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="poolAutomationEnabled" aria-pressed="false">
+                  <span data-i18n="zonePool">&#127946; Swimming Pool</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="gateGarageEnabled" aria-pressed="false">
+                  <span data-i18n="zoneGate">&#128663; Main Gate &amp; Garage</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="solarBatteryEnabled" aria-pressed="false">
+                  <span data-i18n="zoneSolar">&#9728;&#65039; Solar &amp; Battery</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="evChargerEnabled" aria-pressed="false">
+                  <span data-i18n="zoneEv">&#9889; EV Charger</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+              </div>
             </div>
 
             <div class="planner-slider-box">
