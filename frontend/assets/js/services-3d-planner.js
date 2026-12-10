@@ -1,9 +1,11 @@
 /**
- * U3 Smart — Interactive 3D Smart Home Requirements Configurator
- * Pure WebGL1 + 2D Canvas HUD (zero external 3D dependencies), inspired by Smart-Home-3d-demo.
- * Dynamically constructs 1-8 rooms, 4-48 lighting relays/fixtures, per-room ESP32-C3+SSR nodes,
- * 2-Way Defiter clickable 3D wall switches, Alexa, Smart TV, Wall Tablet, 0-4 CCTV Cameras,
- * Smart AC units, and Biometric Smart Door Lock in real time from client requirements.
+ * U3 Smart — Interactive 3D Smart Home Solutions Configurator
+ * Pure WebGL1 + 2D Architectural HUD (zero external 3D dependencies), inspired by Smart-Home-3d-demo.
+ * Supports Property Types (Apartment, Villa, Office, Hotel), Quick Package Presets, Architecture Mode,
+ * 20+ smart-home solution modules (Lighting, RGB/Circadian, Motorized Curtains, HVAC/IAQ, Security/CCTV,
+ * Biometric Lock/Doorbell, Gate/Garage, Fire/Gas & Water-Leak Safety Valves, Energy Meter, Solar/Battery,
+ * EV Charger, Garden Irrigation, Pool Automation, Multi-Room Audio, Smart TV/Appliances, Smart Bathroom,
+ * Elderly Care, Wall Tablet & AI Voice), plus 6 Live Animated Home Scenes & Fail-Safe Server OFF Test.
  */
 (function () {
   "use strict";
@@ -20,11 +22,13 @@
   const isAr = () => (typeof window.getLanguage === "function" ? window.getLanguage() === "ar" : false);
 
   /* ==========================================================================
-     1. ROOM CATALOG (UP TO 8 ARCHITECTURAL ROOMS) & USER CONFIG STATE
+     1. ROOM CATALOG (CONTIGUOUS 1-8 ZONES) & FULL CONFIGURATOR STATE
      ========================================================================== */
   const ALL_ROOM_DEFS = [
     {
       id: "living", nameEn: "Living Room", nameAr: "المعيشة",
+      officeEn: "Main Conference", officeAr: "قاعة الاجتماعات",
+      hotelEn: "Suite Lounge", hotelAr: "صالة الجناح",
       bounds: { x1: -7.8, z1: 0.4, x2: -1.4, z2: 5.4 },
       floorColor: [0.64, 0.50, 0.36], floorMat: 1,
       lightPos: [-4.6, 2.38, 2.9], espPos: [-1.62, 1.95, 0.62], wallSwPos: [-1.52, 1.32, 3.65], swIsX: true,
@@ -32,6 +36,8 @@
     },
     {
       id: "dining", nameEn: "Dining Room", nameAr: "السفرة",
+      officeEn: "Workstations", officeAr: "مكاتب العمل",
+      hotelEn: "Suite Dining", hotelAr: "منطقة الطعام",
       bounds: { x1: -1.4, z1: 0.4, x2: 4.1, z2: 5.4 },
       floorColor: [0.66, 0.52, 0.38], floorMat: 1,
       lightPos: [1.35, 2.38, 2.9], espPos: [3.85, 1.95, 0.62], wallSwPos: [-1.28, 1.32, 1.55], swIsX: true,
@@ -39,6 +45,8 @@
     },
     {
       id: "kitchen", nameEn: "Kitchen", nameAr: "المطبخ",
+      officeEn: "Pantry & Coffee", officeAr: "ركن الضيافة",
+      hotelEn: "Kitchenette", hotelAr: "مطبخ الجناح",
       bounds: { x1: 4.1, z1: 0.4, x2: 7.8, z2: 5.4 },
       floorColor: [0.80, 0.81, 0.83], floorMat: 2,
       lightPos: [5.95, 2.38, 2.9], espPos: [4.32, 1.95, 0.62], wallSwPos: [4.22, 1.32, 3.55], swIsX: true,
@@ -46,6 +54,8 @@
     },
     {
       id: "corridor", nameEn: "Corridor & Foyer", nameAr: "الممر والمدخل",
+      officeEn: "Reception Hall", officeAr: "الاستقبال والممر",
+      hotelEn: "Suite Entry", hotelAr: "مدخل الجناح",
       bounds: { x1: -7.8, z1: -1.3, x2: 7.8, z2: 0.4 },
       floorColor: [0.78, 0.77, 0.74], floorMat: 2,
       lightPos: [0.0, 2.38, -0.45], espPos: [0.9, 1.95, -1.12], wallSwPos: [-0.8, 1.32, -1.18], swIsX: false,
@@ -53,6 +63,8 @@
     },
     {
       id: "bedroom1", nameEn: "Master Bedroom", nameAr: "النوم الرئيسية",
+      officeEn: "Executive Office", officeAr: "مكتب المدير",
+      hotelEn: "Master Suite", hotelAr: "غرفة النوم الملكية",
       bounds: { x1: -7.8, z1: -5.4, x2: -2.9, z2: -1.3 },
       floorColor: [0.61, 0.47, 0.34], floorMat: 1,
       lightPos: [-5.35, 2.38, -3.35], espPos: [-3.15, 1.95, -1.52], wallSwPos: [-3.65, 1.32, -1.42], swIsX: false,
@@ -60,6 +72,8 @@
     },
     {
       id: "bedroom2", nameEn: "Second Bedroom", nameAr: "غرفة النوم 2",
+      officeEn: "Focus Room", officeAr: "غرفة الاجتماعات 2",
+      hotelEn: "Guest Suite", hotelAr: "غرفة الضيوف",
       bounds: { x1: -2.9, z1: -5.4, x2: 2.1, z2: -1.3 },
       floorColor: [0.62, 0.48, 0.35], floorMat: 1,
       lightPos: [-0.4, 2.38, -3.35], espPos: [1.88, 1.95, -1.52], wallSwPos: [-0.4, 1.32, -1.42], swIsX: false,
@@ -67,6 +81,8 @@
     },
     {
       id: "bathroom", nameEn: "Bathroom", nameAr: "الحمام",
+      officeEn: "Restroom", officeAr: "دورة المياه",
+      hotelEn: "Spa Bathroom", hotelAr: "الحمام الذكي",
       bounds: { x1: 2.1, z1: -5.4, x2: 5.5, z2: -1.3 },
       floorColor: [0.76, 0.80, 0.84], floorMat: 2,
       lightPos: [3.8, 2.38, -3.35], espPos: [2.32, 1.95, -1.52], wallSwPos: [3.65, 1.32, -1.42], swIsX: false,
@@ -74,6 +90,8 @@
     },
     {
       id: "toilet", nameEn: "Guest Toilet", nameAr: "حمام الضيوف",
+      officeEn: "Server & Utility", officeAr: "غرفة الشبكة",
+      hotelEn: "Powder Room", hotelAr: "حمام الضيوف",
       bounds: { x1: 5.5, z1: -5.4, x2: 7.8, z2: -1.3 },
       floorColor: [0.78, 0.81, 0.84], floorMat: 2,
       lightPos: [6.65, 2.38, -3.35], espPos: [5.72, 1.95, -1.52], wallSwPos: [6.45, 1.32, -1.42], swIsX: false,
@@ -94,23 +112,146 @@
     alexa: [-7.18, 0.66, 1.55],
     tablet: [-1.52, 1.46, 1.95],
     lock: [7.68, 1.15, -0.45],
+    gasSensor: [5.95, 2.22, 0.68],
+    waterValve: [7.52, 0.85, 1.55],
+    energyPanel: [-7.58, 1.55, -0.45],
+    curtainCenter: [-4.6, 1.75, 5.34],
+    gateCenter: [-4.5, 1.05, 10.35],
+    solarCenter: [5.8, 1.2, 8.6],
+    evCharger: [-7.4, 1.2, 8.5],
+    poolCenter: [1.3, 0.35, 8.2],
+    gardenCenter: [5.9, 0.55, 7.6],
+    sosButton: [-6.45, 0.78, -4.65],
   };
 
   const state = {
+    // Property & setup
+    propertyType: "apartment", // apartment | villa | office | hotel
+    preset: "custom",          // custom | starter | comfort | security | energy | premium
+    architecture: "hybrid",    // hybrid | wireless | wired
     roomsCount: 5,
     switchesCount: 20,
     camerasCount: 2,
+
+    // Smart Living
     defiterEnabled: true,
-    alexaEnabled: true,
-    smartTvEnabled: true,
-    wallTabletEnabled: true,
+    rgbLightingEnabled: true,
+    motionSensorsEnabled: true,
+    curtainsEnabled: true,
     acEnabled: true,
+    audioEnabled: false,
+    smartTvEnabled: true,
+    smartBathroomEnabled: false,
+
+    // Smart Protection
     smartLockEnabled: true,
+    contactSensorsEnabled: false,
+    gateGarageEnabled: false,
+    fireGasSafetyEnabled: true,
+    waterLeakEnabled: true,
+    elderlyCareEnabled: false,
+
+    // Smart Energy & Outdoor
+    energyMeterEnabled: false,
+    solarBatteryEnabled: false,
+    evChargerEnabled: false,
+    gardenIrrigationEnabled: false,
+    poolAutomationEnabled: false,
+
+    // Smart Intelligence & Control
+    wallTabletEnabled: true,
+    alexaEnabled: true,
+
+    // Live simulation runtime state
+    activeScene: "welcome", // welcome | movie | goodnight | party | away | safety
     serverOnline: true,
     isDayMode: false,
     autoOrbit: true,
     lockSecured: true,
+    curtainOpenTarget: 0.9,
+    curtainOpenCur: 0.9,
+    gateOpenTarget: 0.0,
+    gateOpenCur: 0.0,
+    securityArmed: false,
+    safetyAlertActive: false,
   };
+
+  const PRESETS = {
+    starter: {
+      propertyType: "apartment", roomsCount: 4, switchesCount: 14, camerasCount: 0,
+      defiterEnabled: true, rgbLightingEnabled: false, motionSensorsEnabled: false, curtainsEnabled: false,
+      acEnabled: true, audioEnabled: false, smartTvEnabled: false, smartBathroomEnabled: false,
+      smartLockEnabled: false, contactSensorsEnabled: false, gateGarageEnabled: false,
+      fireGasSafetyEnabled: false, waterLeakEnabled: false, elderlyCareEnabled: false,
+      energyMeterEnabled: false, solarBatteryEnabled: false, evChargerEnabled: false,
+      gardenIrrigationEnabled: false, poolAutomationEnabled: false,
+      wallTabletEnabled: false, alexaEnabled: false,
+    },
+    comfort: {
+      propertyType: "apartment", roomsCount: 6, switchesCount: 24, camerasCount: 1,
+      defiterEnabled: true, rgbLightingEnabled: true, motionSensorsEnabled: true, curtainsEnabled: true,
+      acEnabled: true, audioEnabled: true, smartTvEnabled: true, smartBathroomEnabled: true,
+      smartLockEnabled: true, contactSensorsEnabled: false, gateGarageEnabled: false,
+      fireGasSafetyEnabled: false, waterLeakEnabled: false, elderlyCareEnabled: false,
+      energyMeterEnabled: false, solarBatteryEnabled: false, evChargerEnabled: false,
+      gardenIrrigationEnabled: false, poolAutomationEnabled: false,
+      wallTabletEnabled: true, alexaEnabled: true,
+    },
+    security: {
+      propertyType: "apartment", roomsCount: 6, switchesCount: 18, camerasCount: 4,
+      defiterEnabled: true, rgbLightingEnabled: false, motionSensorsEnabled: true, curtainsEnabled: false,
+      acEnabled: false, audioEnabled: false, smartTvEnabled: true, smartBathroomEnabled: false,
+      smartLockEnabled: true, contactSensorsEnabled: true, gateGarageEnabled: true,
+      fireGasSafetyEnabled: true, waterLeakEnabled: true, elderlyCareEnabled: true,
+      energyMeterEnabled: false, solarBatteryEnabled: false, evChargerEnabled: false,
+      gardenIrrigationEnabled: false, poolAutomationEnabled: false,
+      wallTabletEnabled: true, alexaEnabled: false,
+    },
+    energy: {
+      propertyType: "villa", roomsCount: 6, switchesCount: 22, camerasCount: 2,
+      defiterEnabled: true, rgbLightingEnabled: false, motionSensorsEnabled: true, curtainsEnabled: true,
+      acEnabled: true, audioEnabled: false, smartTvEnabled: false, smartBathroomEnabled: false,
+      smartLockEnabled: true, contactSensorsEnabled: true, gateGarageEnabled: false,
+      fireGasSafetyEnabled: false, waterLeakEnabled: true, elderlyCareEnabled: false,
+      energyMeterEnabled: true, solarBatteryEnabled: true, evChargerEnabled: true,
+      gardenIrrigationEnabled: true, poolAutomationEnabled: false,
+      wallTabletEnabled: true, alexaEnabled: false,
+    },
+    premium: {
+      propertyType: "villa", roomsCount: 8, switchesCount: 41, camerasCount: 4,
+      defiterEnabled: true, rgbLightingEnabled: true, motionSensorsEnabled: true, curtainsEnabled: true,
+      acEnabled: true, audioEnabled: true, smartTvEnabled: true, smartBathroomEnabled: true,
+      smartLockEnabled: true, contactSensorsEnabled: true, gateGarageEnabled: true,
+      fireGasSafetyEnabled: true, waterLeakEnabled: true, elderlyCareEnabled: true,
+      energyMeterEnabled: true, solarBatteryEnabled: true, evChargerEnabled: true,
+      gardenIrrigationEnabled: true, poolAutomationEnabled: true,
+      wallTabletEnabled: true, alexaEnabled: true,
+    },
+  };
+
+  const TOGGLE_MAP = [
+    ["cfgDefiter", "defiterEnabled"],
+    ["cfgRgb", "rgbLightingEnabled"],
+    ["cfgMotion", "motionSensorsEnabled"],
+    ["cfgCurtains", "curtainsEnabled"],
+    ["cfgAc", "acEnabled"],
+    ["cfgAudio", "audioEnabled"],
+    ["cfgTv", "smartTvEnabled"],
+    ["cfgBathroom", "smartBathroomEnabled"],
+    ["cfgLock", "smartLockEnabled"],
+    ["cfgContacts", "contactSensorsEnabled"],
+    ["cfgGate", "gateGarageEnabled"],
+    ["cfgFireGas", "fireGasSafetyEnabled"],
+    ["cfgWaterLeak", "waterLeakEnabled"],
+    ["cfgElderly", "elderlyCareEnabled"],
+    ["cfgEnergy", "energyMeterEnabled"],
+    ["cfgSolar", "solarBatteryEnabled"],
+    ["cfgEv", "evChargerEnabled"],
+    ["cfgGarden", "gardenIrrigationEnabled"],
+    ["cfgPool", "poolAutomationEnabled"],
+    ["cfgTablet", "wallTabletEnabled"],
+    ["cfgAlexa", "alexaEnabled"],
+  ];
 
   let activeRooms = [];
   let roomLightsOn = {};
@@ -118,6 +259,23 @@
   const pulses = [];
   const hitZones = [];
   let alexaSpeakingUntil = 0;
+
+  function hasOutdoorYard() {
+    return (
+      state.propertyType === "villa" ||
+      state.gateGarageEnabled ||
+      state.gardenIrrigationEnabled ||
+      state.poolAutomationEnabled ||
+      state.solarBatteryEnabled ||
+      state.evChargerEnabled
+    );
+  }
+
+  function getRoomLabel(r) {
+    if (state.propertyType === "office") return isAr() ? r.officeAr : r.officeEn;
+    if (state.propertyType === "hotel") return isAr() ? r.hotelAr : r.hotelEn;
+    return isAr() ? r.nameAr : r.nameEn;
+  }
 
   /* ==========================================================================
      2. WEBGL1 ARCHITECTURAL SHADERS & MESH BUILDERS
@@ -179,6 +337,7 @@
       }
 
       if (uMatType > 0.5 && uMatType < 1.5) {
+        // Warm wood planks
         vec2 uv = vec2(vWorldPos.x * 1.05, vWorldPos.z * 4.2);
         float row = floor(uv.y);
         float shift = mod(row, 2.0) * 0.5;
@@ -191,6 +350,7 @@
         baseCol *= (1.0 - max(seamY, seamX) * 0.30);
         specStrength = 0.42;
       } else if (uMatType >= 1.5 && uMatType < 2.5) {
+        // Stone / tile grid
         vec2 uv = vWorldPos.xz * 1.15;
         float tv = hash21(floor(uv));
         float gx = abs(fract(uv.x) - 0.5);
@@ -200,19 +360,23 @@
         baseCol = mix(baseCol, baseCol * 0.58, grout * 0.85);
         specStrength = 0.62;
       } else if (uMatType >= 2.5 && uMatType < 3.5) {
+        // Marble veining
         float v1 = sin(vWorldPos.x * 6.5 + sin(vWorldPos.z * 4.2) * 2.2) * 0.5 + 0.5;
         float vein = smoothstep(0.76, 0.98, v1);
         baseCol = mix(baseCol, baseCol * 0.78, vein * 0.52);
         specStrength = 0.72;
       } else if (uMatType >= 3.5 && uMatType < 4.5) {
+        // Glass / water / solar mirror reflection
         float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.5);
-        baseCol = mix(baseCol, vec3(0.48, 0.66, 0.88), fresnel * 0.72);
-        specStrength = 1.05;
+        baseCol = mix(baseCol, vec3(0.48, 0.74, 0.95), fresnel * 0.72);
+        specStrength = 1.15;
       } else if (uMatType >= 4.5 && uMatType < 5.5) {
-        float weave = sin(vWorldPos.x * 65.0) * sin(vWorldPos.z * 65.0) * 0.035;
+        // Fabric / lawn weave
+        float weave = sin(vWorldPos.x * 48.0) * sin(vWorldPos.z * 48.0) * 0.04;
         baseCol *= (0.96 + weave);
         specStrength = 0.06;
       } else if (uMatType >= 5.5) {
+        // Brushed metal
         float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.0);
         baseCol += vec3(0.24, 0.22, 0.18) * fresnel;
         specStrength = 1.15;
@@ -245,7 +409,7 @@
 
       col += emis;
       float camDist = length(uCamPos - vWorldPos);
-      float fog = clamp((camDist - 30.0) / 42.0, 0.0, 0.55);
+      float fog = clamp((camDist - 36.0) / 48.0, 0.0, 0.5);
       vec3 fogCol = mix(vec3(0.02, 0.032, 0.068), vec3(0.11, 0.16, 0.25), clamp(uAmbient.r * 1.4, 0.0, 1.0));
       col = mix(col, fogCol, fog);
       col = (col * (2.35 * col + 0.05)) / (col * (2.25 * col + 0.72) + 0.07);
@@ -367,26 +531,40 @@
   function updateScreenTextures() {
     if (state.smartTvEnabled) {
       const c = tvTex.ctx;
-      c.fillStyle = "#08101e";
+      c.fillStyle = state.activeScene === "movie" ? "#050712" : "#08101e";
       c.fillRect(0, 0, 256, 144);
-      c.fillStyle = "#d97706";
+      c.fillStyle = state.safetyAlertActive ? "#dc2626" : (state.activeScene === "movie" ? "#6366f1" : "#d97706");
       c.fillRect(0, 0, 256, 20);
-      c.fillStyle = "#0c0a09";
-      c.font = "bold 10px sans-serif";
-      c.fillText("U3 SMART • HOME ASSISTANT TV", 8, 13);
+      c.fillStyle = "#ffffff";
+      c.font = "bold 9.5px sans-serif";
+      const header = state.safetyAlertActive
+        ? "ALERT: KITCHEN SAFETY VALVE SHUT"
+        : state.activeScene === "movie"
+          ? "U3 CINEMA MODE • DOLBY AUDIO"
+          : "U3 SMART • HOME ASSISTANT TV";
+      c.fillText(header, 8, 13);
 
       const camSlots = Math.min(2, state.camerasCount);
-      if (camSlots > 0) {
+      if (state.activeScene === "movie") {
+        c.fillStyle = "#111827";
+        c.fillRect(14, 28, 228, 66);
+        c.fillStyle = "#c084fc";
+        c.font = "bold 12px sans-serif";
+        c.fillText("CINEMA SCENE ACTIVE", 52, 56);
+        c.fillStyle = "#94a3b8";
+        c.font = "9px sans-serif";
+        c.fillText("Curtains Closed • Lights Dimmed", 52, 74);
+      } else if (camSlots > 0) {
         for (let i = 0; i < camSlots; i++) {
           const x = camSlots === 1 ? 48 : 8 + i * 124;
           const w = camSlots === 1 ? 160 : 116;
           c.fillStyle = roomLightsOn.living ? "#23324c" : "#10192b";
           c.fillRect(x, 28, w, 62);
-          c.strokeStyle = "#38bdf8";
+          c.strokeStyle = state.securityArmed ? "#f87171" : "#38bdf8";
           c.strokeRect(x, 28, w, 62);
           c.fillStyle = "#fff";
           c.font = "bold 9px monospace";
-          c.fillText(`CAM0${i + 1} ● LIVE`, x + 6, 40);
+          c.fillText(`CAM0${i + 1} ${state.securityArmed ? "ARMED" : "LIVE"}`, x + 6, 40);
           c.fillStyle = roomLightsOn.living ? "#fbbf24" : "#38bdf8";
           c.beginPath();
           c.arc(x + w / 2, 62, 13, 0, Math.PI * 2);
@@ -405,7 +583,7 @@
         c.fillStyle = lit ? "rgba(245,158,11,0.42)" : "#1e293b";
         c.fillRect(8 + i * 62, 98, 56, 36);
         c.fillStyle = lit ? "#fde68a" : "#94a3b8";
-        c.font = "bold 8.5px sans-serif";
+        c.font = "bold 8px sans-serif";
         c.fillText(r.nameEn.split(" ")[0], 12 + i * 62, 114);
         c.fillText(`${r.relayCount} SW`, 12 + i * 62, 127);
       });
@@ -418,11 +596,11 @@
       const c = tabletTex.ctx;
       c.fillStyle = "#090f1d";
       c.fillRect(0, 0, 192, 128);
-      c.fillStyle = "#f59e0b";
+      c.fillStyle = state.safetyAlertActive ? "#ef4444" : "#f59e0b";
       c.fillRect(0, 0, 192, 18);
       c.fillStyle = "#0c0a09";
-      c.font = "bold 9px sans-serif";
-      c.fillText("U3 WALL CONTROL PANEL", 8, 12);
+      c.font = "bold 8.5px sans-serif";
+      c.fillText(`U3 TWIN • ${state.activeScene.toUpperCase()}`, 8, 12);
 
       activeRooms.forEach((r, i) => {
         const col = i % 4, row = Math.floor(i / 4);
@@ -472,11 +650,15 @@
   }
 
   /* ==========================================================================
-     3. PARAMETRIC 3D SCENE BUILDER (REBUILDS LIVE FROM REQUIREMENTS!)
+     3. PARAMETRIC 3D SCENE BUILDER (ALL SOLUTION CATEGORIES)
      ========================================================================== */
   let staticObjs = [];
   let dynamicFixtures = [];
+  let rgbStrips = [];
   let wallSwitchLEDs = [];
+  let ceilingSpeakers = [];
+  let motionNodes = [];
+  let curtainAnchors = [];
 
   function addObj(mesh, x, y, z, w, h, d, color, emissive = [0,0,0], shininess = 32, matType = 0, tex = null) {
     staticObjs.push({ mesh, x, y, z, w, h, d, color, emissive, shininess, matType, tex });
@@ -494,10 +676,10 @@
     addBox(cx, 0.055, cz, w + 0.02, 0.11, d + 0.02, [0.34, 0.25, 0.18], [0,0,0], 26, 1);
   }
 
-  function addPlant(x, z) {
-    addCyl(x, 0.20, z, 0.19, 0.40, [0.68, 0.56, 0.46], [0,0,0], 28, 3);
-    addSph(x, 0.62, z, 0.23, 0.27, 0.23, [0.16, 0.44, 0.22], [0,0,0], 10, 5);
-    addSph(x + 0.11, 0.78, z - 0.07, 0.17, 0.21, 0.17, [0.22, 0.54, 0.28], [0,0,0], 10, 5);
+  function addPlant(x, z, scale = 1.0) {
+    addCyl(x, 0.20 * scale, z, 0.19 * scale, 0.40 * scale, [0.68, 0.56, 0.46], [0,0,0], 28, 3);
+    addSph(x, 0.62 * scale, z, 0.23 * scale, 0.27 * scale, 0.23 * scale, [0.16, 0.44, 0.22], [0,0,0], 10, 5);
+    addSph(x + 0.11 * scale, 0.78 * scale, z - 0.07 * scale, 0.17 * scale, 0.21 * scale, 0.17 * scale, [0.22, 0.54, 0.28], [0,0,0], 10, 5);
   }
 
   function addFixture(mesh, roomId, x, y, z, w, h, d, onColor) {
@@ -519,6 +701,8 @@
     addBox(x, y, z, w, 0.32, d, [0.92, 0.94, 0.96], [0,0,0], 65, 0);
     addBox(x, y - 0.10, z + (rotateZ ? 0 : 0.135), rotateZ ? 0.27 : 0.95, 0.04, rotateZ ? 0.95 : 0.03,
       [0.2, 0.85, 1.0], [0.08, 0.55, 0.92], 90, 0);
+    // Companion Temp / Humidity / CO2 IAQ Sensor box
+    addBox(x + 0.72, y - 0.65, z, 0.14, 0.14, 0.05, [0.94, 0.95, 0.97], [0.04, 0.25, 0.35], 70, 0);
   }
 
   function distributeSwitches(rooms, totalSwitches) {
@@ -538,7 +722,11 @@
   function rebuildScene() {
     staticObjs = [];
     dynamicFixtures = [];
+    rgbStrips = [];
     wallSwitchLEDs = [];
+    ceilingSpeakers = [];
+    motionNodes = [];
+    curtainAnchors = [];
 
     activeRooms = ALL_ROOM_DEFS.slice(0, state.roomsCount).map((r) => ({ ...r }));
     distributeSwitches(activeRooms, state.switchesCount);
@@ -549,7 +737,7 @@
       }
     });
 
-    // Compute dynamic plinth bounding active rooms cleanly
+    const outdoor = hasOutdoorYard();
     let minX = 99, maxX = -99, minZ = 99, maxZ = -99;
     activeRooms.forEach((r) => {
       minX = Math.min(minX, r.bounds.x1);
@@ -557,20 +745,25 @@
       minZ = Math.min(minZ, r.bounds.z1);
       maxZ = Math.max(maxZ, r.bounds.z2);
     });
+    if (outdoor) {
+      minX = Math.min(minX, -7.8);
+      maxX = Math.max(maxX, 7.8);
+      maxZ = Math.max(maxZ, 10.5);
+    }
+
     const pad = 0.7;
     const px = (minX + maxX) / 2, pz = (minZ + maxZ) / 2;
     const pw = (maxX - minX) + pad * 2, pd = (maxZ - minZ) + pad * 2;
 
-    // Architectural dark stone base slab
+    // Architectural base stone plinth
     addBox(px, -0.24, pz, pw, 0.38, pd, [0.09, 0.11, 0.16], [0,0,0], 18, 0);
 
-    // Recenter camera target neatly on the active floorplan
     camTarget.tx = px;
     camTarget.tz = pz;
 
     const hasRoom = (id) => activeRooms.some((r) => r.id === id);
 
-    // Build each active room's floor, perimeter walls, ESP32-C3 + SSR box, switches & fixtures!
+    // 1. Build Interior Rooms
     activeRooms.forEach((r) => {
       const b = r.bounds;
       const cx = (b.x1 + b.x2) / 2, cz = (b.z1 + b.z2) / 2;
@@ -579,13 +772,13 @@
       // Room floor
       addBox(cx, 0.0, cz, rw - 0.04, 0.08, rd - 0.04, r.floorColor, [0,0,0], 44, r.floorMat);
 
-      // Room perimeter walls (front south edge uses low glass sill so camera sees inside clearly!)
-      addWall(b.x1, b.z1, b.x2, b.z1, 2.45, 0.14); // North wall
-      addWall(b.x1, b.z1, b.x1, b.z2, 2.45, 0.14); // West wall
-      addWall(b.x2, b.z1, b.x2, b.z2, 2.45, 0.14); // East wall
-      addWall(b.x1, b.z2, b.x2, b.z2, 0.36, 0.12, [0.68, 0.72, 0.78]); // Low cutaway front wall
+      // Perimeter walls
+      addWall(b.x1, b.z1, b.x2, b.z1, 2.45, 0.14);
+      addWall(b.x1, b.z1, b.x1, b.z2, 2.45, 0.14);
+      addWall(b.x2, b.z1, b.x2, b.z2, 2.45, 0.14);
+      addWall(b.x1, b.z2, b.x2, b.z2, 0.36, 0.12, [0.68, 0.72, 0.78]);
 
-      // Per-Room ESP32-C3 Mini + Solid-State Relay (SSR) Controller Box
+      // Per-room controller box (ESP32-C3 / KNX Actuator depending on architecture)
       const [ex, ey, ez] = r.espPos;
       addBox(ex, ey, ez, 0.32, 0.24, 0.14, [0.10, 0.14, 0.22], [0,0,0], 70, 6);
       addBox(ex, ey + 0.04, ez + 0.075, 0.16, 0.05, 0.02,
@@ -599,24 +792,49 @@
         wallSwitchLEDs.push({ roomId: r.id, x: sx, y: sy, z: sz, isX: r.swIsX });
       }
 
-      // Dynamic Lighting Fixtures scaled to r.relayCount!
+      // Optional Door/Window Contact Sensors on south sill
+      if (state.contactSensorsEnabled && (r.id === "living" || r.id === "dining" || r.id === "bedroom1")) {
+        const cEm = state.securityArmed ? [1.1, 0.18, 0.18] : [0.12, 0.95, 0.55];
+        addBox(cx, 0.42, b.z2, 0.46, 0.06, 0.08, [0.9, 0.92, 0.95], cEm, 90, 0);
+      }
+
+      // Optional Motion & Presence Sensors
+      if (state.motionSensorsEnabled) {
+        addSph(b.x1 + 0.36, 2.34, b.z1 + 0.36, 0.09, 0.05, 0.09, [0.92, 0.94, 0.96], [0.12, 0.72, 1.0], 80, 0);
+        motionNodes.push({ roomId: r.id, pos: [b.x1 + 0.36, 2.34, b.z1 + 0.36] });
+        if (r.id === "corridor") {
+          // Glowing Night-Path step markers along corridor baseboard
+          for (let sx = -6.2; sx <= 6.2; sx += 2.4) {
+            addFixture("box", "corridor", sx, 0.16, -1.20, 0.26, 0.06, 0.05, [1.1, 0.78, 0.28]);
+          }
+        }
+      }
+
+      // Optional Multi-Room Ceiling Audio Speakers
+      if (state.audioEnabled && (r.id === "living" || r.id === "dining" || r.id === "bedroom1" || r.id === "kitchen")) {
+        const spkPos = [cx + rw * 0.24, 2.42, cz - rd * 0.22];
+        addCyl(spkPos[0], spkPos[1], spkPos[2], 0.18, 0.04, [0.16, 0.18, 0.22], [0,0,0], 65, 6);
+        ceilingSpeakers.push({ roomId: r.id, pos: spkPos });
+      }
+
+      // Dynamic Lighting Fixtures scaled to r.relayCount
       const isCool = r.id === "kitchen" || r.id === "bathroom" || r.id === "toilet";
       const glowCol = isCool ? [1.18, 1.32, 1.50] : [1.45, 1.12, 0.58];
 
-      // Primary centerpiece fixture (Chandelier for Living/Dining/Bedrooms, flush luminaire for Bath/Kitchen/Corridor)
       if (r.id === "living" || r.id === "dining" || r.id === "bedroom1" || r.id === "bedroom2") {
         addChandelier(r.id, cx, 2.18, cz, Math.min(rw, rd) * 0.12);
       } else {
         addFixture("cyl", r.id, cx, 2.40, cz, 0.44, 0.06, 0.44, glowCol);
       }
 
-      // Additional spotlights & LED cove profiles based on switchesCount!
-      const extras = Math.min(8, Math.max(0, r.relayCount - 1));
-      if (extras >= 1) {
-        // Warm architectural LED cove profile along north wall
+      // Optional RGB / Circadian Architectural Cove Lighting Strips
+      if (state.rgbLightingEnabled && (r.id === "living" || r.id === "dining" || r.id === "bedroom1" || r.id === "bedroom2")) {
+        rgbStrips.push({ roomId: r.id, x: cx, y: 2.38, z: b.z1 + 0.14, w: rw * 0.80, h: 0.06, d: 0.09 });
+      } else if (r.relayCount >= 2) {
         addFixture("box", r.id, cx, 2.38, b.z1 + 0.16, rw * 0.74, 0.05, 0.08, glowCol);
       }
-      const spots = Math.max(0, extras - 1);
+
+      const spots = Math.min(6, Math.max(0, r.relayCount - 2));
       for (let s = 0; s < spots; s++) {
         const angle = (s / Math.max(1, spots)) * Math.PI * 2 + 0.5;
         const sx = cx + Math.cos(angle) * (rw * 0.28);
@@ -624,17 +842,34 @@
         addFixture("cyl", r.id, sx, 2.42, sz, 0.22, 0.05, 0.22, glowCol);
       }
 
-      // Room-specific architectural furniture
+      // Optional Motorized Smart Curtains along front facade windows
+      if (state.curtainsEnabled && (r.id === "living" || r.id === "dining" || r.id === "bedroom1")) {
+        const trackZ = r.id === "bedroom1" ? b.z1 + 0.16 : b.z2 - 0.14;
+        addBox(cx, 2.32, trackZ, rw - 0.5, 0.06, 0.08, [0.82, 0.70, 0.38], [0,0,0], 90, 6); // Motorized track rail
+        curtainAnchors.push({ x1: b.x1 + 0.28, x2: b.x2 - 0.28, z: trackZ, h: 2.02 });
+      }
+
+      // Room-specific architectural furniture & devices
       if (r.id === "living") {
-        addBox(-4.6, 0.05, 3.0, 3.8, 0.03, 2.9, [0.54, 0.50, 0.46], [0,0,0], 6, 5); // Rug
-        addBox(-3.1, 0.26, 3.05, 1.04, 0.42, 3.1, [0.30, 0.34, 0.42], [0,0,0], 8, 5); // Sofa L
-        addBox(-2.65, 0.62, 3.05, 0.22, 0.50, 3.1, [0.24, 0.28, 0.36], [0,0,0], 8, 5);
-        addBox(-4.55, 0.26, 4.2, 2.2, 0.42, 0.96, [0.30, 0.34, 0.42], [0,0,0], 8, 5);
-        addBox(-4.55, 0.62, 4.62, 2.2, 0.50, 0.22, [0.24, 0.28, 0.36], [0,0,0], 8, 5);
-        addCyl(-4.9, 0.33, 2.9, 0.62, 0.06, [0.90, 0.89, 0.87], [0,0,0], 78, 3); // Marble table
-        addCyl(-4.9, 0.16, 2.9, 0.36, 0.28, [0.80, 0.66, 0.34], [0,0,0], 85, 6);
-        addBox(-7.68, 1.38, 2.9, 0.06, 2.1, 3.6, [0.36, 0.26, 0.18], [0,0,0], 28, 1); // Wood-slat wall
-        addBox(-7.26, 0.30, 2.9, 0.68, 0.44, 3.3, [0.22, 0.19, 0.17], [0,0,0], 45, 3); // Console
+        if (state.propertyType === "office") {
+          // Executive Conference Table + Chairs
+          addBox(-4.6, 0.74, 2.9, 3.6, 0.08, 1.55, [0.28, 0.22, 0.18], [0,0,0], 68, 1);
+          addBox(-4.6, 0.36, 2.9, 2.4, 0.70, 0.55, [0.16, 0.18, 0.22], [0,0,0], 60, 6);
+          [-5.8, -4.6, -3.4].forEach((dx) => {
+            addBox(dx, 0.44, 1.85, 0.44, 0.46, 0.44, [0.26, 0.30, 0.38], [0,0,0], 10, 5);
+            addBox(dx, 0.44, 3.95, 0.44, 0.46, 0.44, [0.26, 0.30, 0.38], [0,0,0], 10, 5);
+          });
+        } else {
+          addBox(-4.6, 0.05, 3.0, 3.8, 0.03, 2.9, [0.54, 0.50, 0.46], [0,0,0], 6, 5);
+          addBox(-3.1, 0.26, 3.05, 1.04, 0.42, 3.1, [0.30, 0.34, 0.42], [0,0,0], 8, 5);
+          addBox(-2.65, 0.62, 3.05, 0.22, 0.50, 3.1, [0.24, 0.28, 0.36], [0,0,0], 8, 5);
+          addBox(-4.55, 0.26, 4.2, 2.2, 0.42, 0.96, [0.30, 0.34, 0.42], [0,0,0], 8, 5);
+          addBox(-4.55, 0.62, 4.62, 2.2, 0.50, 0.22, [0.24, 0.28, 0.36], [0,0,0], 8, 5);
+          addCyl(-4.9, 0.33, 2.9, 0.62, 0.06, [0.90, 0.89, 0.87], [0,0,0], 78, 3);
+          addCyl(-4.9, 0.16, 2.9, 0.36, 0.28, [0.80, 0.66, 0.34], [0,0,0], 85, 6);
+        }
+        addBox(-7.68, 1.38, 2.9, 0.06, 2.1, 3.6, [0.36, 0.26, 0.18], [0,0,0], 28, 1);
+        addBox(-7.26, 0.30, 2.9, 0.68, 0.44, 3.3, [0.22, 0.19, 0.17], [0,0,0], 45, 3);
         addPlant(-7.12, 4.82);
 
         if (state.smartTvEnabled) {
@@ -642,7 +877,6 @@
           addBox(-7.56, 1.48, 2.9, 0.02, 1.06, 1.98, [1,1,1], [0,0,0], 90, 0, tvTex);
           addFixture("box", "living", -7.64, 1.48, 2.9, 0.04, 1.28, 2.24, [0.32, 0.82, 1.55]);
         } else {
-          // Framed architectural art when TV is off
           addBox(-7.62, 1.50, 2.9, 0.05, 0.92, 1.45, [0.76, 0.62, 0.42], [0,0,0], 25, 3);
         }
 
@@ -655,23 +889,51 @@
           addBox(NODES.tablet[0] - 0.035, NODES.tablet[1], NODES.tablet[2], 0.02, 0.36, 0.56, [1,1,1], [0,0,0], 90, 0, tabletTex);
         }
 
-        if (state.acEnabled) {
-          addACUnit(-4.6, 2.12, 0.58, false);
-        }
+        if (state.acEnabled) addACUnit(-4.6, 2.12, 0.58, false);
       } else if (r.id === "kitchen") {
         addBox(6.0, 0.44, 0.92, 3.2, 0.88, 0.68, [0.22, 0.24, 0.28], [0,0,0], 42, 0);
-        addBox(6.0, 0.90, 0.92, 3.24, 0.06, 0.72, [0.92, 0.91, 0.89], [0,0,0], 78, 3); // Marble counter
-        addBox(5.9, 0.44, 3.15, 2.0, 0.88, 0.95, [0.24, 0.26, 0.30], [0,0,0], 42, 0); // Kitchen island
+        addBox(6.0, 0.90, 0.92, 3.24, 0.06, 0.72, [0.92, 0.91, 0.89], [0,0,0], 78, 3);
+        addBox(5.9, 0.44, 3.15, 2.0, 0.88, 0.95, [0.24, 0.26, 0.30], [0,0,0], 42, 0);
         addBox(5.9, 0.90, 3.15, 2.06, 0.06, 1.02, [0.92, 0.91, 0.89], [0,0,0], 78, 3);
         [5.25, 5.9, 6.55].forEach((bx) => addCyl(bx, 0.32, 3.95, 0.17, 0.62, [0.76, 0.60, 0.36], [0,0,0], 55, 6));
+
+        // Smart Appliances (Coffee machine + Smart Water Heater indicator) when Smart TV/Appliances enabled
+        if (state.smartTvEnabled) {
+          addBox(4.85, 1.12, 0.92, 0.34, 0.38, 0.28, [0.14, 0.15, 0.18], [0.12, 0.08, 0.03], 75, 6);
+          addCyl(7.25, 1.68, 0.78, 0.20, 0.62, [0.90, 0.92, 0.95], [0.05, 0.18, 0.25], 65, 6); // Smart water heater
+        }
+
+        // Fire, Smoke & Gas Leak Safety + Certified Motorized Gas Valve
+        if (state.fireGasSafetyEnabled) {
+          addCyl(NODES.gasSensor[0], NODES.gasSensor[1], NODES.gasSensor[2], 0.15, 0.07, [0.94, 0.94, 0.96],
+            state.safetyAlertActive ? [1.6, 0.15, 0.15] : [0.15, 0.9, 0.45], 80, 0);
+          // Gas shutoff valve actuator on pipe
+          addBox(6.8, 1.25, 0.68, 0.22, 0.22, 0.18, [0.78, 0.16, 0.16],
+            state.safetyAlertActive ? [1.3, 0.18, 0.12] : [0.22, 0.05, 0.05], 70, 6);
+        }
+
+        // Water-Leak Sensor Puck & Automatic Main Water Shutoff Valve
+        if (state.waterLeakEnabled) {
+          addCyl(5.6, 0.07, 1.48, 0.12, 0.05, [0.15, 0.65, 0.95],
+            state.safetyAlertActive ? [1.4, 0.3, 0.2] : [0.08, 0.55, 1.0], 85, 0);
+          addBox(NODES.waterValve[0], NODES.waterValve[1], NODES.waterValve[2], 0.18, 0.24, 0.24, [0.12, 0.48, 0.85],
+            state.safetyAlertActive ? [1.1, 0.2, 0.2] : [0.06, 0.35, 0.85], 75, 6);
+        }
       } else if (r.id === "bedroom1" || r.id === "bedroom2") {
-        addBox(cx, 0.30, cz - 0.45, 2.15, 0.44, 2.25, [0.88, 0.86, 0.82], [0,0,0], 8, 5); // Bed
-        addBox(cx, 0.72, cz - 1.52, 2.35, 1.15, 0.14, [0.34, 0.28, 0.24], [0,0,0], 14, 5); // Headboard
+        addBox(cx, 0.30, cz - 0.45, 2.15, 0.44, 2.25, [0.88, 0.86, 0.82], [0,0,0], 8, 5);
+        addBox(cx, 0.72, cz - 1.52, 2.35, 1.15, 0.14, [0.34, 0.28, 0.24], [0,0,0], 14, 5);
         addBox(cx - 0.48, 0.56, cz - 1.18, 0.68, 0.14, 0.38, [0.96, 0.94, 0.90], [0,0,0], 6, 5);
         addBox(cx + 0.48, 0.56, cz - 1.18, 0.68, 0.14, 0.38, [0.96, 0.94, 0.90], [0,0,0], 6, 5);
         if (state.acEnabled) addACUnit(cx, 2.12, b.z1 + 0.18, false);
+
+        // Elderly Care Bedside SOS Call Button + Floor Glow Strip
+        if (state.elderlyCareEnabled && r.id === "bedroom1") {
+          addBox(NODES.sosButton[0], 0.42, NODES.sosButton[2], 0.48, 0.52, 0.46, [0.32, 0.25, 0.19], [0,0,0], 30, 1);
+          addCyl(NODES.sosButton[0], 0.71, NODES.sosButton[2], 0.10, 0.05, [0.95, 0.2, 0.2], [1.1, 0.15, 0.15], 90, 0);
+          addFixture("box", "bedroom1", cx, 0.07, cz + 0.82, 2.2, 0.04, 0.07, [1.2, 0.85, 0.32]);
+        }
       } else if (r.id === "dining") {
-        addBox(cx, 0.74, cz, 2.4, 0.08, 1.25, [0.90, 0.89, 0.87], [0,0,0], 75, 3); // Dining table
+        addBox(cx, 0.74, cz, 2.4, 0.08, 1.25, [0.90, 0.89, 0.87], [0,0,0], 75, 3);
         addCyl(cx - 0.85, 0.36, cz, 0.08, 0.72, [0.78, 0.64, 0.34], [0,0,0], 85, 6);
         addCyl(cx + 0.85, 0.36, cz, 0.08, 0.72, [0.78, 0.64, 0.34], [0,0,0], 85, 6);
         [-0.75, 0, 0.75].forEach((dx) => {
@@ -680,11 +942,20 @@
         });
       } else if (r.id === "bathroom" || r.id === "toilet") {
         addBox(cx, 0.42, b.z1 + 0.42, Math.min(rw - 0.6, 1.6), 0.76, 0.56, [0.88, 0.89, 0.91], [0,0,0], 65, 3);
-        addBox(cx, 1.48, b.z1 + 0.14, Math.min(rw - 0.8, 1.2), 0.88, 0.04, [0.45, 0.62, 0.82], [0.05, 0.08, 0.12], 95, 4);
+        const mirrorGlow = state.smartBathroomEnabled ? [0.45, 0.88, 1.25] : [0.05, 0.08, 0.12];
+        addBox(cx, 1.48, b.z1 + 0.14, Math.min(rw - 0.8, 1.25), 0.92, 0.05, [0.55, 0.76, 0.92], mirrorGlow, 95, 4);
+        if (state.smartBathroomEnabled && r.id === "bathroom") {
+          // Smart Humidity Exhaust Fan + Heated Floor subtle glow
+          addBox(cx + 0.9, 2.28, b.z1 + 0.16, 0.34, 0.34, 0.08, [0.85, 0.88, 0.92], [0.1, 0.45, 0.65], 70, 6);
+          addBox(cx, 0.05, cz + 0.45, rw * 0.55, 0.02, rd * 0.38, [0.88, 0.55, 0.32], [0.24, 0.10, 0.03], 40, 2);
+        }
+        if (state.waterLeakEnabled && r.id === "bathroom") {
+          addCyl(cx - 0.7, 0.07, b.z1 + 0.85, 0.11, 0.05, [0.15, 0.65, 0.95], [0.08, 0.55, 1.0], 85, 0);
+        }
       }
     });
 
-    // Central Local Home Assistant Server Node
+    // 2. Central Local Home Assistant Server Node
     const srvPos = hasRoom("corridor") ? NODES.server : [activeRooms[0].bounds.x2 - 0.45, 1.55, activeRooms[0].bounds.z1 + 0.25];
     NODES.serverActive = srvPos;
     addBox(srvPos[0], srvPos[1], srvPos[2], 0.44, 0.34, 0.22, [0.09, 0.13, 0.20], [0,0,0], 80, 6);
@@ -692,24 +963,33 @@
       state.serverOnline ? [0.12, 0.88, 0.55] : [0.95, 0.22, 0.22],
       state.serverOnline ? [0.15, 1.1, 0.65] : [1.0, 0.15, 0.15], 95, 0);
 
-    // Optional Biometric Smart Door Lock at entrance
+    // 3. Optional Smart Energy Meter & Load Management Distribution Panel
+    const energyPos = hasRoom("corridor") ? NODES.energyPanel : [activeRooms[0].bounds.x1 + 0.24, 1.55, activeRooms[0].bounds.z1 + 0.8];
+    NODES.energyActive = energyPos;
+    if (state.energyMeterEnabled) {
+      addBox(energyPos[0], energyPos[1], energyPos[2], 0.18, 0.62, 0.48, [0.14, 0.17, 0.22], [0,0,0], 78, 6);
+      addBox(energyPos[0] + 0.10, energyPos[1] + 0.08, energyPos[2], 0.03, 0.22, 0.26, [0.12, 0.88, 0.55], [0.12, 1.0, 0.52], 95, 0);
+    }
+
+    // 4. Entrance Biometric Smart Lock, Video Doorbell & Hotel Master Card Slot
     const lockBase = hasRoom("corridor")
       ? NODES.lock
       : [activeRooms[0].bounds.x1 + 0.22, 1.15, activeRooms[0].bounds.z2 - 0.15];
     NODES.lockActive = lockBase;
-    if (state.smartLockEnabled) {
-      addBox(lockBase[0], 1.05, lockBase[2], 0.14, 2.08, 0.92, [0.28, 0.21, 0.15], [0,0,0], 35, 1); // Entrance door
-      addBox(lockBase[0] - 0.09, 1.15, lockBase[2] + 0.24, 0.07, 0.34, 0.11, [0.08, 0.09, 0.11], [0,0,0], 90, 6); // Smart mortise
+    if (state.smartLockEnabled || state.propertyType === "hotel") {
+      addBox(lockBase[0], 1.05, lockBase[2], 0.14, 2.08, 0.92, [0.28, 0.21, 0.15], [0,0,0], 35, 1);
+      addBox(lockBase[0] - 0.09, 1.15, lockBase[2] + 0.24, 0.07, 0.34, 0.11, [0.08, 0.09, 0.11], [0,0,0], 90, 6);
       addBox(lockBase[0] - 0.13, 1.22, lockBase[2] + 0.24, 0.02, 0.12, 0.07,
         state.lockSecured ? [0.16, 0.92, 0.52] : [0.98, 0.72, 0.18],
         state.lockSecured ? [0.18, 1.15, 0.6] : [1.2, 0.8, 0.18], 95, 0);
+      // Video Doorbell camera module
+      addBox(lockBase[0] + 0.10, 1.38, lockBase[2] - 0.56, 0.06, 0.22, 0.11, [0.10, 0.12, 0.16], [0.12, 0.65, 1.0], 85, 6);
     }
 
-    // Optional CCTV Security Cameras (0 - 4)
+    // 5. Optional CCTV Security Cameras (0 - 4)
     for (let i = 0; i < state.camerasCount; i++) {
       const spot = CAMERA_SPOTS[i];
       if (!spot) break;
-      // Place on active room if that room exists, otherwise place on living room corners
       const p = hasRoom(spot.roomId) ? spot.pos : [
         activeRooms[0].bounds.x1 + 0.25 + (i % 2) * (activeRooms[0].bounds.x2 - activeRooms[0].bounds.x1 - 0.5),
         2.32,
@@ -717,7 +997,74 @@
       ];
       spot.activePos = p;
       addSph(p[0], p[1], p[2], 0.12, 0.10, 0.12, [0.92, 0.94, 0.96], [0.04, 0.10, 0.16], 85, 6);
-      addSph(p[0], p[1] - 0.06, p[2], 0.05, 0.04, 0.05, [0.12, 0.78, 1.0], [0.18, 0.95, 1.4], 95, 0);
+      addSph(p[0], p[1] - 0.06, p[2], 0.05, 0.04, 0.05,
+        state.securityArmed ? [1.0, 0.22, 0.22] : [0.12, 0.78, 1.0],
+        state.securityArmed ? [1.3, 0.18, 0.18] : [0.18, 0.95, 1.4], 95, 0);
+    }
+
+    // 6. Optional Outdoor Villa Courtyard (Garden, Swimming Pool, Main Gate/Garage, Solar & EV Charger)
+    if (outdoor) {
+      // Stone terrace walkway & outdoor deck (z: 5.4 .. 10.4)
+      addBox(0.0, -0.02, 7.9, 15.6, 0.08, 5.0, [0.26, 0.28, 0.32], [0,0,0], 30, 2);
+      // Low perimeter courtyard wall
+      addWall(-7.8, 5.4, -7.8, 10.4, 0.85, 0.16, [0.52, 0.50, 0.48]);
+      addWall(7.8, 5.4, 7.8, 10.4, 0.85, 0.16, [0.52, 0.50, 0.48]);
+      addWall(-1.2, 10.4, 7.8, 10.4, 0.85, 0.16, [0.52, 0.50, 0.48]);
+
+      // Driveway / Smart Garage Bay (left front x: -7.6 .. -1.4)
+      if (state.gateGarageEnabled || state.evChargerEnabled) {
+        addBox(-4.5, 0.02, 7.9, 5.8, 0.05, 4.4, [0.22, 0.24, 0.28], [0,0,0], 24, 2);
+        // Sleek stylized parked EV car silhouette in driveway/garage bay
+        addBox(-4.5, 0.42, 7.7, 1.75, 0.48, 3.3, [0.18, 0.22, 0.30], [0,0,0], 88, 6);
+        addBox(-4.5, 0.80, 7.55, 1.48, 0.36, 1.7, [0.35, 0.55, 0.78], [0.04, 0.08, 0.14], 95, 4);
+        // Gate pillars
+        addBox(-7.55, 0.72, 10.35, 0.42, 1.44, 0.42, [0.46, 0.44, 0.42], [0,0,0], 30, 2);
+        addBox(-1.45, 0.72, 10.35, 0.42, 1.44, 0.42, [0.46, 0.44, 0.42], [0,0,0], 30, 2);
+      }
+
+      // EV Wallbox Charger on left garage wall
+      if (state.evChargerEnabled) {
+        addBox(NODES.evCharger[0], NODES.evCharger[1], NODES.evCharger[2], 0.24, 0.58, 0.38, [0.12, 0.15, 0.20], [0,0,0], 85, 6);
+        addBox(NODES.evCharger[0] + 0.14, NODES.evCharger[1], NODES.evCharger[2], 0.04, 0.32, 0.16, [0.12, 0.90, 1.0], [0.15, 1.15, 1.5], 95, 0);
+      }
+
+      // Swimming Pool Automation (center front x: -1.1 .. 3.7)
+      if (state.poolAutomationEnabled) {
+        addBox(1.3, 0.05, 8.0, 4.4, 0.12, 3.6, [0.84, 0.82, 0.78], [0,0,0], 55, 3); // Marble coping
+        addBox(1.3, 0.09, 8.0, 3.8, 0.08, 3.0, [0.06, 0.56, 0.78], [0.08, 0.52, 0.82], 95, 4); // Glowing turquoise water
+        // Poolside lounge chairs
+        addBox(0.3, 0.20, 6.0, 0.65, 0.16, 1.1, [0.92, 0.90, 0.86], [0,0,0], 12, 5);
+        addBox(2.2, 0.20, 6.0, 0.65, 0.16, 1.1, [0.92, 0.90, 0.86], [0,0,0], 12, 5);
+      }
+
+      // Smart Garden Irrigation & Outdoor Lighting (right front x: 3.9 .. 7.6)
+      if (state.gardenIrrigationEnabled || state.propertyType === "villa") {
+        addBox(5.75, 0.03, 7.9, 3.4, 0.08, 4.3, [0.14, 0.36, 0.18], [0,0,0], 8, 5); // Lush lawn
+        addPlant(4.65, 6.5, 1.15);
+        addPlant(6.95, 6.4, 1.3);
+        addPlant(6.85, 9.2, 1.1);
+        if (state.gardenIrrigationEnabled) {
+          // Warm outdoor garden path bollards
+          [4.35, 5.75, 7.15].forEach((bx) => {
+            addCyl(bx, 0.28, 9.75, 0.07, 0.56, [0.18, 0.18, 0.20], [0,0,0], 70, 6);
+            addCyl(bx, 0.54, 9.75, 0.075, 0.10, [1.0, 0.85, 0.45], [1.2, 0.85, 0.28], 90, 0);
+          });
+          // Irrigation sprinkler heads
+          addCyl(5.2, 0.10, 7.7, 0.09, 0.10, [0.15, 0.65, 0.95], [0.1, 0.6, 1.0], 80, 0);
+          addCyl(6.4, 0.10, 8.2, 0.09, 0.10, [0.15, 0.65, 0.95], [0.1, 0.6, 1.0], 80, 0);
+        }
+      }
+
+      // Solar Inverter & Battery Storage Array (positioned cleanly on courtyard solar pergola / south-east deck)
+      if (state.solarBatteryEnabled) {
+        addBox(5.75, 0.72, 6.1, 0.12, 1.4, 0.12, [0.35, 0.38, 0.42], [0,0,0], 70, 6);
+        addBox(7.25, 0.72, 6.1, 0.12, 1.4, 0.12, [0.35, 0.38, 0.42], [0,0,0], 70, 6);
+        // Dark sapphire photovoltaic solar panels with silver grid
+        addBox(6.5, 1.46, 6.1, 2.3, 0.08, 1.35, [0.06, 0.16, 0.36], [0.04, 0.18, 0.42], 95, 4);
+        // Wall-mounted LiFePO4 Battery Bank
+        addBox(7.52, 1.05, 5.62, 0.22, 0.92, 0.56, [0.92, 0.94, 0.96], [0,0,0], 80, 6);
+        addBox(7.39, 1.08, 5.62, 0.03, 0.46, 0.12, [0.12, 0.92, 0.52], [0.15, 1.2, 0.6], 95, 0);
+      }
     }
 
     updateScreenTextures();
@@ -725,11 +1072,95 @@
   }
 
   /* ==========================================================================
-     4. CAMERA, ORBIT, PINCH-TO-ZOOM & CLICKABLE 3D SWITCHES
+     4. LIVE INTEGRATED SMART HOME SCENES (SECTION 3 OF KNOWLEDGE BASE)
      ========================================================================== */
-  const cam = { yaw: 0.42, pitch: 0.76, dist: 19.5, tx: -1.5, ty: 0.6, tz: 0.8 };
-  const camTarget = { yaw: 0.42, pitch: 0.76, dist: 19.5, tx: -1.5, ty: 0.6, tz: 0.8 };
+  function applyScene(sceneId, silent = false) {
+    state.activeScene = sceneId;
+    state.safetyAlertActive = false;
+    state.securityArmed = false;
+
+    if (sceneId === "welcome") {
+      state.curtainOpenTarget = 0.92;
+      state.gateOpenTarget = 1.0;
+      state.lockSecured = false;
+      activeRooms.forEach((r) => {
+        roomLightsOn[r.id] = r.id === "living" || r.id === "dining" || r.id === "corridor" || r.id === "kitchen";
+        spawnPulse(NODES.serverActive, r.espPos, "#fbbf24");
+      });
+    } else if (sceneId === "movie") {
+      state.curtainOpenTarget = 0.0;
+      state.gateOpenTarget = 0.0;
+      activeRooms.forEach((r) => {
+        roomLightsOn[r.id] = r.id === "living";
+      });
+      if (state.smartTvEnabled) spawnPulse(NODES.serverActive, NODES.tv, "#a855f7");
+      ceilingSpeakers.forEach((sp) => spawnPulse(NODES.serverActive, sp.pos, "#38bdf8"));
+    } else if (sceneId === "goodnight") {
+      state.curtainOpenTarget = 0.0;
+      state.gateOpenTarget = 0.0;
+      state.lockSecured = true;
+      state.securityArmed = true;
+      activeRooms.forEach((r) => {
+        roomLightsOn[r.id] = r.id === "corridor" && (state.motionSensorsEnabled || state.elderlyCareEnabled);
+        spawnPulse(NODES.serverActive, r.espPos, "#6366f1");
+      });
+    } else if (sceneId === "party") {
+      state.curtainOpenTarget = 0.35;
+      activeRooms.forEach((r) => {
+        roomLightsOn[r.id] = true;
+        spawnPulse(NODES.serverActive, r.espPos, "#ec4899");
+      });
+      ceilingSpeakers.forEach((sp) => spawnPulse(NODES.serverActive, sp.pos, "#22d3ee"));
+    } else if (sceneId === "away") {
+      state.curtainOpenTarget = 0.0;
+      state.gateOpenTarget = 0.0;
+      state.lockSecured = true;
+      state.securityArmed = true;
+      activeRooms.forEach((r) => {
+        roomLightsOn[r.id] = false;
+        spawnPulse(NODES.serverActive, r.espPos, "#ef4444");
+      });
+    } else if (sceneId === "safety") {
+      state.safetyAlertActive = true;
+      state.curtainOpenTarget = 1.0;
+      state.gateOpenTarget = 1.0;
+      state.lockSecured = false;
+      activeRooms.forEach((r) => {
+        roomLightsOn[r.id] = r.id === "kitchen" || r.id === "corridor" || r.id === "living";
+      });
+      spawnPulse(NODES.gasSensor, NODES.serverActive, "#ef4444");
+      spawnPulse(NODES.serverActive, NODES.waterValve, "#38bdf8");
+      if (!silent && typeof window.showToast === "function") {
+        window.showToast(
+          tr(
+            "hudSafetyToast",
+            "Kitchen Safety Test: Certified alarm triggered, shutoff valves closed, and escape path illuminated. (Requires certified safety devices.)"
+          ),
+          "warning"
+        );
+      }
+    }
+
+    document.querySelectorAll(".planner-scene-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.scene === sceneId);
+    });
+    rebuildScene();
+  }
+
+  /* ==========================================================================
+     5. CAMERA, ORBIT, PINCH-TO-ZOOM & CLICKABLE 3D NODES
+     ========================================================================== */
+  const cam = { yaw: 0.42, pitch: 0.74, dist: 20.5, tx: -1.2, ty: 0.6, tz: 1.0 };
+  const camTarget = { yaw: 0.42, pitch: 0.74, dist: 20.5, tx: -1.2, ty: 0.6, tz: 1.0 };
   let lastVP = new Float32Array(16);
+
+  function updateIdealZoom() {
+    if (hasOutdoorYard()) {
+      camTarget.dist = 24.5;
+    } else {
+      camTarget.dist = state.roomsCount <= 1 ? 13.5 : state.roomsCount <= 2 ? 16.5 : 19.5;
+    }
+  }
 
   function projectToScreen(x, y, z) {
     const m = lastVP;
@@ -745,7 +1176,8 @@
   }
 
   function spawnPulse(from, to, color) {
-    pulses.push({ from, to, color, t: 0, speed: 1.8 });
+    if (!from || !to) return;
+    pulses.push({ from, to, color, t: 0, speed: 1.75 });
   }
 
   function toggleRoomLights(roomId, viaDefiter = false) {
@@ -753,7 +1185,7 @@
     if (!room) return;
     if (!state.serverOnline && !viaDefiter) {
       if (typeof window.showToast === "function") {
-        window.showToast(tr("hudSmartOffWarn", "Server is OFF — enable 2-Way Defiter switches!"), "warning");
+        window.showToast(tr("hudSmartOffWarn", "Server is OFF — click the glowing SW wall switches to test 2-Way Defiter fail-safe!"), "warning");
       }
       return;
     }
@@ -761,7 +1193,7 @@
     if (viaDefiter) {
       spawnPulse(room.wallSwPos, room.lightPos, "#22c55e");
       if (!state.serverOnline && typeof window.showToast === "function") {
-        window.showToast(tr("hudDefiterProof", "Fail-Safe Proven! Manual 2-Way Defiter wall switch worked even with Server OFF."), "success");
+        window.showToast(tr("hudDefiterProof", "Fail-Safe Proven! Manual 2-Way Defiter wall switch toggled lights even with Server OFF."), "success");
       }
     } else {
       spawnPulse(NODES.serverActive, room.espPos, "#f59e0b");
@@ -769,7 +1201,6 @@
     updateScreenTextures();
   }
 
-  // Pointer / Touch Orbit + Pinch-to-Zoom + Click Hit Testing
   let dragging = false, moved = 0, lastX = 0, lastY = 0;
   let pinchDist = 0;
 
@@ -801,7 +1232,7 @@
 
   glCanvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    camTarget.dist = Math.max(9.5, Math.min(30, camTarget.dist + e.deltaY * 0.014));
+    camTarget.dist = Math.max(9.5, Math.min(34, camTarget.dist + e.deltaY * 0.015));
   }, { passive: false });
 
   glCanvas.addEventListener("touchstart", (e) => {
@@ -820,7 +1251,7 @@
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       );
-      camTarget.dist = Math.max(9.5, Math.min(30, camTarget.dist - (d - pinchDist) * 0.04));
+      camTarget.dist = Math.max(9.5, Math.min(34, camTarget.dist - (d - pinchDist) * 0.04));
       pinchDist = d;
     }
   }, { passive: true });
@@ -831,7 +1262,6 @@
     const px = (clientX - rect.left) * dpr;
     const py = (clientY - rect.top) * dpr;
 
-    // Iterate backwards so topmost badges (Alexa, Lock, SW switches) win over room labels
     for (let i = hitZones.length - 1; i >= 0; i--) {
       const hz = hitZones[i];
       if (Math.hypot(px - hz.x, py - hz.y) <= hz.r) {
@@ -842,35 +1272,38 @@
         } else if (hz.type === "alexa") {
           if (!state.serverOnline) {
             if (typeof window.showToast === "function") {
-              window.showToast(
-                isAr()
-                  ? "السيرفر متوقف — أليكسا غير متصلة. اضغط على أزرار SW لتجربة الديفيتير اليدوي!"
-                  : "Server is OFF — Alexa cannot reach relays. Click glowing SW wall switches to test Defiter fail-safe!",
-                "warning",
-                "Amazon Alexa"
-              );
+              window.showToast(isAr()
+                ? "السيرفر متوقف — المساعد الصوتي غير متصل. استخدم أزرار SW اليدوية!"
+                : "Server is OFF — Voice Assistant offline. Click glowing SW wall switches!", "warning");
             }
             return;
           }
           alexaSpeakingUntil = performance.now() + 2600;
-          activeRooms.forEach((r) => {
-            roomLightsOn[r.id] = true;
-            spawnPulse(NODES.alexa, r.espPos, "#38bdf8");
-          });
-          updateScreenTextures();
+          applyScene("welcome", true);
           if (typeof window.showToast === "function") {
-            window.showToast(isAr() ? "أليكسا: تم تشغيل إضاءة المنزل!" : "Alexa: Evening Welcome scene activated!", "info", "Amazon Alexa");
+            window.showToast(isAr() ? "المساعد الذكي: تم تفعيل مشهد الترحيب بالمنزل!" : "Voice / AI Assistant: Welcome Home scene activated!", "info");
           }
         } else if (hz.type === "lock") {
           state.lockSecured = !state.lockSecured;
           rebuildScene();
           if (typeof window.showToast === "function") {
-            window.showToast(
-              state.lockSecured
-                ? (isAr() ? "تم تأمين القفل الذكي" : "Biometric Smart Lock secured")
-                : (isAr() ? "تم فتح القفل الذكي" : "Biometric Smart Lock unlocked"),
-              "success"
-            );
+            window.showToast(state.lockSecured
+              ? (isAr() ? "تم تأمين القفل الذكي" : "Biometric Smart Lock secured")
+              : (isAr() ? "تم فتح القفل الذكي" : "Biometric Smart Lock unlocked"), "success");
+          }
+        } else if (hz.type === "curtains") {
+          state.curtainOpenTarget = state.curtainOpenTarget > 0.5 ? 0.0 : 0.92;
+          spawnPulse(NODES.serverActive, NODES.curtainCenter, "#c084fc");
+        } else if (hz.type === "gate") {
+          state.gateOpenTarget = state.gateOpenTarget > 0.5 ? 0.0 : 1.0;
+          spawnPulse(NODES.serverActive, NODES.gateCenter, "#38bdf8");
+        } else if (hz.type === "sos") {
+          spawnPulse(NODES.sosButton, NODES.serverActive, "#ef4444");
+          if (state.wallTabletEnabled) spawnPulse(NODES.serverActive, NODES.tablet, "#ef4444");
+          if (typeof window.showToast === "function") {
+            window.showToast(isAr()
+              ? "تنبيه طوارئ رعاية كبار السن: تم إرسال إشعار فوري لأفراد العائلة!"
+              : "Elderly Care SOS Alert: Family notification triggered (non-medical alert).", "warning");
           }
         }
         return;
@@ -879,7 +1312,7 @@
   }
 
   /* ==========================================================================
-     5. RENDER LOOP & 2D ARCHITECTURAL HUD
+     6. RENDER LOOP & 2D ARCHITECTURAL HUD
      ========================================================================== */
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -928,14 +1361,18 @@
     prevTime = now;
     resize();
 
-    if (state.autoOrbit) camTarget.yaw += dt * 0.16;
-    const ease = 1 - Math.exp(-dt * 5.5);
+    if (state.autoOrbit) camTarget.yaw += dt * 0.14;
+    const ease = 1 - Math.exp(-dt * 5.2);
     cam.yaw += (camTarget.yaw - cam.yaw) * ease;
     cam.pitch += (camTarget.pitch - cam.pitch) * ease;
     cam.dist += (camTarget.dist - cam.dist) * ease;
     cam.tx += (camTarget.tx - cam.tx) * ease;
     cam.ty += (camTarget.ty - cam.ty) * ease;
     cam.tz += (camTarget.tz - cam.tz) * ease;
+
+    // Smoothly animate motorized curtains & sliding main gate
+    state.curtainOpenCur += (state.curtainOpenTarget - state.curtainOpenCur) * Math.min(1, dt * 4.5);
+    state.gateOpenCur += (state.gateOpenTarget - state.gateOpenCur) * Math.min(1, dt * 3.8);
 
     const eye = [
       cam.tx + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist,
@@ -944,7 +1381,7 @@
     ];
 
     const vp = mat4Mul(
-      mat4Perspective((43 * Math.PI) / 180, glCanvas.width / Math.max(1, glCanvas.height), 0.2, 100),
+      mat4Perspective((43 * Math.PI) / 180, glCanvas.width / Math.max(1, glCanvas.height), 0.2, 120),
       mat4LookAt(eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0])
     );
     lastVP = vp;
@@ -961,21 +1398,40 @@
     gl.uniform3fv(loc.uSunDir, [0.48, 0.86, 0.36]);
     gl.uniform3fv(loc.uCamPos, eye);
 
-    // Update 8 room-bounded point lights
+    // Dynamic RGB party / movie / safety lighting tint
+    const tSec = now * 0.0022;
+    const partyCol = [0.75 + 0.55 * Math.sin(tSec), 0.45 + 0.45 * Math.sin(tSec + 2.1), 0.75 + 0.55 * Math.sin(tSec + 4.2)];
+
     for (let i = 0; i < 8; i++) {
       const r = activeRooms[i];
       if (r) {
-        const targetGlow = roomLightsOn[r.id] ? 1.0 : 0.0;
+        const targetGlow = roomLightsOn[r.id] ? (state.activeScene === "movie" ? 0.38 : 1.0) : 0.0;
         smoothRoomGlow[i] += (targetGlow - smoothRoomGlow[i]) * Math.min(1, dt * 8);
         const g = smoothRoomGlow[i];
         lightPosFlat[i*3] = r.lightPos[0];
         lightPosFlat[i*3+1] = r.lightPos[1];
         lightPosFlat[i*3+2] = r.lightPos[2];
+
         const cool = r.id === "kitchen" || r.id === "bathroom" || r.id === "toilet";
         const intensity = g * (state.isDayMode ? 1.35 : 2.55);
-        lightColFlat[i*3] = (cool ? 0.96 : 1.18) * intensity;
-        lightColFlat[i*3+1] = (cool ? 1.02 : 0.90) * intensity;
-        lightColFlat[i*3+2] = (cool ? 1.12 : 0.52) * intensity;
+        if (state.safetyAlertActive && r.id === "kitchen") {
+          const flash = 0.5 + 0.5 * Math.sin(now * 0.018);
+          lightColFlat[i*3] = 2.4 * flash;
+          lightColFlat[i*3+1] = 0.25;
+          lightColFlat[i*3+2] = 0.2;
+        } else if (state.activeScene === "party" && state.rgbLightingEnabled) {
+          lightColFlat[i*3] = partyCol[0] * intensity;
+          lightColFlat[i*3+1] = partyCol[1] * intensity;
+          lightColFlat[i*3+2] = partyCol[2] * intensity;
+        } else if (state.activeScene === "movie" && r.id === "living") {
+          lightColFlat[i*3] = 0.45 * intensity;
+          lightColFlat[i*3+1] = 0.55 * intensity;
+          lightColFlat[i*3+2] = 1.45 * intensity;
+        } else {
+          lightColFlat[i*3] = (cool ? 0.96 : 1.18) * intensity;
+          lightColFlat[i*3+1] = (cool ? 1.02 : 0.90) * intensity;
+          lightColFlat[i*3+2] = (cool ? 1.12 : 0.52) * intensity;
+        }
         lightBoxFlat[i*4] = r.bounds.x1;
         lightBoxFlat[i*4+1] = r.bounds.z1;
         lightBoxFlat[i*4+2] = r.bounds.x2;
@@ -997,7 +1453,44 @@
       drawShape(o.mesh, o.x, o.y, o.z, o.w, o.h, o.d, o.color, o.emissive, o.shininess, o.matType, vp, o.tex);
     }
 
-    // Animated Alexa Cyan Ring
+    // Animated Motorized Smart Curtains (two sliding fabric panels per window!)
+    if (state.curtainsEnabled) {
+      const closedFrac = 1 - state.curtainOpenCur; // 0.08 open .. 1.0 closed
+      for (let i = 0; i < curtainAnchors.length; i++) {
+        const ca = curtainAnchors[i];
+        const span = ca.x2 - ca.x1;
+        const panelW = Math.max(0.28, (span * 0.49) * (0.14 + 0.86 * closedFrac));
+        const leftX = ca.x1 + panelW / 2;
+        const rightX = ca.x2 - panelW / 2;
+        const col = [0.85, 0.80, 0.72];
+        drawShape("box", leftX, 1.30, ca.z, panelW, ca.h, 0.07, col, [0,0,0], 10, 5, vp, null);
+        drawShape("box", rightX, 1.30, ca.z, panelW, ca.h, 0.07, col, [0,0,0], 10, 5, vp, null);
+      }
+    }
+
+    // Animated Automatic Sliding Main Gate
+    if (state.gateGarageEnabled && hasOutdoorYard()) {
+      const slideShift = state.gateOpenCur * 4.4;
+      drawShape("box", -4.5 + slideShift, 0.72, 10.35, 5.5, 1.24, 0.10, [0.20, 0.22, 0.26], [0,0,0], 80, 6, vp, null);
+      drawShape("box", -4.5 + slideShift, 1.28, 10.35, 5.5, 0.06, 0.12,
+        state.gateOpenTarget > 0.5 ? [0.16, 0.92, 0.52] : [0.95, 0.65, 0.16],
+        state.gateOpenTarget > 0.5 ? [0.15, 1.1, 0.55] : [1.1, 0.7, 0.12], 90, 0, vp, null);
+    }
+
+    // Animated RGB / Circadian Cove Strips
+    for (let i = 0; i < rgbStrips.length; i++) {
+      const st = rgbStrips[i];
+      const on = !!roomLightsOn[st.roomId];
+      let em = [0, 0, 0];
+      if (on) {
+        if (state.activeScene === "party") em = [partyCol[0] * 1.4, partyCol[1] * 1.4, partyCol[2] * 1.4];
+        else if (state.activeScene === "movie") em = [0.35, 0.55, 1.55];
+        else em = [1.45, 1.05, 0.45];
+      }
+      drawShape("box", st.x, st.y, st.z, st.w, st.h, st.d, on ? [1, 1, 1] : [0.35, 0.36, 0.4], em, 90, 0, vp, null);
+    }
+
+    // Animated Alexa / AI Cyan Ring
     if (state.alexaEnabled) {
       const speaking = now < alexaSpeakingUntil;
       const pw = 0.5 + 0.5 * Math.sin(now * 0.012);
@@ -1022,11 +1515,11 @@
     for (let i = 0; i < dynamicFixtures.length; i++) {
       const f = dynamicFixtures[i];
       const on = !!roomLightsOn[f.roomId];
-      drawShape(
-        f.mesh, f.x, f.y, f.z, f.w, f.h, f.d,
-        on ? [1.0, 0.98, 0.90] : [0.40, 0.42, 0.48],
-        on ? f.onColor : [0, 0, 0], 55, 0, vp, null
-      );
+      let em = on ? f.onColor : [0, 0, 0];
+      if (on && state.activeScene === "party" && state.rgbLightingEnabled) {
+        em = [partyCol[0] * 1.4, partyCol[1] * 1.4, partyCol[2] * 1.4];
+      }
+      drawShape(f.mesh, f.x, f.y, f.z, f.w, f.h, f.d, on ? [1.0, 0.98, 0.90] : [0.40, 0.42, 0.48], em, 55, 0, vp, null);
     }
 
     renderHUD(dt, now);
@@ -1054,16 +1547,22 @@
     if ("direction" in ctx) ctx.direction = "ltr";
     hitZones.length = 0;
 
-    // 1. Volumetric Warm/Cool Glow Halos
+    // 1. Volumetric Glow Halos
     activeRooms.forEach((r, idx) => {
       const g = smoothRoomGlow[idx];
       if (g < 0.05) return;
       const sp = projectToScreen(r.lightPos[0], r.lightPos[1] - 0.4, r.lightPos[2]);
       if (!sp) return;
-      const rad = Math.max(26, (720 / sp.w)) * dpr * (0.65 + 0.45 * g);
+      const rad = Math.max(24, (720 / sp.w)) * dpr * (0.65 + 0.45 * g);
       const cool = r.id === "kitchen" || r.id === "bathroom" || r.id === "toilet";
       const grad = ctx.createRadialGradient(sp.x, sp.y, 2, sp.x, sp.y, rad);
-      grad.addColorStop(0, cool ? `rgba(215, 240, 255, ${0.24 * g})` : `rgba(255, 206, 110, ${0.30 * g})`);
+      if (state.safetyAlertActive && r.id === "kitchen") {
+        grad.addColorStop(0, "rgba(239, 68, 68, 0.42)");
+      } else if (state.activeScene === "party" && state.rgbLightingEnabled) {
+        grad.addColorStop(0, `rgba(236, 72, 153, ${0.32 * g})`);
+      } else {
+        grad.addColorStop(0, cool ? `rgba(215, 240, 255, ${0.24 * g})` : `rgba(255, 206, 110, ${0.30 * g})`);
+      }
       grad.addColorStop(1, "rgba(255, 206, 110, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -1071,7 +1570,40 @@
       ctx.fill();
     });
 
-    // 2. Star-Topology Wi-Fi Links (Local Home Server <-> Per-Room ESP32-C3 Nodes + Optional Devices)
+    // 2. Animated Multi-Room Audio Acoustic Rings (when Audio active in Welcome/Movie/Party)
+    if (state.audioEnabled && (state.activeScene === "party" || state.activeScene === "movie" || state.activeScene === "welcome")) {
+      const phase = (now * 0.0014) % 1;
+      ceilingSpeakers.forEach((sp) => {
+        const p = projectToScreen(...sp.pos);
+        if (!p) return;
+        ctx.save();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - phase) * 0.7})`;
+        ctx.lineWidth = 1.6 * dpr;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (8 + phase * 22) * dpr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // 3. Animated Garden Sprinkler Water Arcs
+    if (state.gardenIrrigationEnabled && hasOutdoorYard()) {
+      const p1 = projectToScreen(5.2, 0.2, 7.7);
+      const p2 = projectToScreen(6.4, 0.2, 8.2);
+      const sprPhase = (now * 0.0018) % 1;
+      [p1, p2].forEach((pt) => {
+        if (!pt) return;
+        ctx.save();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - sprPhase) * 0.75})`;
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, (4 + sprPhase * 18) * dpr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // 4. Star-Topology Network Links (Local Server <-> Per-Room Nodes + Subsystems)
     const srvP = projectToScreen(...NODES.serverActive);
     if (srvP) {
       ctx.save();
@@ -1079,8 +1611,8 @@
       activeRooms.forEach((r) => {
         const ep = projectToScreen(...r.espPos);
         if (!ep) return;
-        ctx.strokeStyle = state.serverOnline ? "rgba(251, 146, 60, 0.62)" : "rgba(239, 68, 68, 0.35)";
-        ctx.lineWidth = 1.5 * dpr;
+        ctx.strokeStyle = state.serverOnline ? "rgba(251, 146, 60, 0.55)" : "rgba(239, 68, 68, 0.35)";
+        ctx.lineWidth = 1.4 * dpr;
         ctx.beginPath();
         ctx.moveTo(srvP.x, srvP.y);
         ctx.lineTo(ep.x, ep.y);
@@ -1088,16 +1620,19 @@
       });
 
       const extras = [];
-      if (state.smartTvEnabled) extras.push({ pos: NODES.tv, col: "rgba(56, 189, 248, 0.62)" });
-      if (state.alexaEnabled) extras.push({ pos: NODES.alexa, col: "rgba(0, 210, 255, 0.72)" });
-      if (state.wallTabletEnabled) extras.push({ pos: NODES.tablet, col: "rgba(192, 132, 252, 0.65)" });
-      if (state.smartLockEnabled) extras.push({ pos: NODES.lockActive, col: "rgba(52, 211, 153, 0.68)" });
+      if (state.smartTvEnabled) extras.push({ pos: NODES.tv, col: "rgba(56, 189, 248, 0.58)" });
+      if (state.alexaEnabled) extras.push({ pos: NODES.alexa, col: "rgba(0, 210, 255, 0.68)" });
+      if (state.wallTabletEnabled) extras.push({ pos: NODES.tablet, col: "rgba(192, 132, 252, 0.60)" });
+      if (state.smartLockEnabled) extras.push({ pos: NODES.lockActive, col: "rgba(52, 211, 153, 0.64)" });
+      if (state.energyMeterEnabled) extras.push({ pos: NODES.energyActive, col: "rgba(34, 197, 94, 0.65)" });
+      if (state.solarBatteryEnabled && hasOutdoorYard()) extras.push({ pos: [6.5, 1.5, 6.1], col: "rgba(16, 185, 129, 0.65)" });
+      if (state.evChargerEnabled && hasOutdoorYard()) extras.push({ pos: NODES.evCharger, col: "rgba(14, 165, 233, 0.65)" });
 
       extras.forEach((item) => {
         const p2 = projectToScreen(...item.pos);
         if (!p2) return;
-        ctx.strokeStyle = state.serverOnline ? item.col : "rgba(239, 68, 68, 0.3)";
-        ctx.lineWidth = 1.4 * dpr;
+        ctx.strokeStyle = state.serverOnline ? item.col : "rgba(239, 68, 68, 0.28)";
+        ctx.lineWidth = 1.3 * dpr;
         ctx.beginPath();
         ctx.moveTo(srvP.x, srvP.y);
         ctx.lineTo(p2.x, p2.y);
@@ -1106,7 +1641,7 @@
       ctx.restore();
     }
 
-    // 3. Animated Signal Pulses
+    // 5. Animated Signal Pulses
     for (let i = pulses.length - 1; i >= 0; i--) {
       const p = pulses[i];
       p.t += dt * p.speed;
@@ -1127,17 +1662,17 @@
       }
     }
 
-    // 4. Room Labels + Switch Counts
-    ctx.font = `700 ${Math.round(10.5 * dpr)}px 'Cairo', 'Plus Jakarta Sans', sans-serif`;
+    // 6. Clickable Room Labels + Relay Counts
+    ctx.font = `700 ${Math.round(10 * dpr)}px 'Cairo', 'Plus Jakarta Sans', sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     activeRooms.forEach((r) => {
       const p = projectToScreen((r.bounds.x1 + r.bounds.x2) / 2, 0.25, (r.bounds.z1 + r.bounds.z2) / 2);
       if (!p) return;
-      const label = `${isAr() ? r.nameAr : r.nameEn} (${r.relayCount})`;
-      const tw = ctx.measureText(label).width + 14 * dpr;
-      const th = 20 * dpr;
+      const label = `${getRoomLabel(r)} (${r.relayCount})`;
+      const tw = ctx.measureText(label).width + 13 * dpr;
+      const th = 19 * dpr;
       ctx.fillStyle = roomLightsOn[r.id] ? "rgba(28, 22, 12, 0.85)" : "rgba(10, 15, 28, 0.82)";
       ctx.strokeStyle = roomLightsOn[r.id] ? "rgba(251, 191, 36, 0.72)" : "rgba(148, 163, 184, 0.35)";
       ctx.lineWidth = 1.2 * dpr;
@@ -1147,16 +1682,16 @@
       ctx.stroke();
       ctx.fillStyle = roomLightsOn[r.id] ? "#fde68a" : "#cbd5e1";
       ctx.fillText(label, p.x, p.y);
-      hitZones.push({ type: "room", roomId: r.id, x: p.x, y: p.y, r: Math.max(tw * 0.48, 18 * dpr) });
+      hitZones.push({ type: "room", roomId: r.id, x: p.x, y: p.y, r: Math.max(tw * 0.45, 16 * dpr) });
     });
 
-    // 5. Clickable 3D 2-Way Defiter Wall Switches ('SW')
+    // 7. Clickable 3D 2-Way Defiter Wall Switches ('SW')
     if (state.defiterEnabled) {
       activeRooms.forEach((r) => {
         const sp = projectToScreen(...r.wallSwPos);
         if (!sp) return;
         const on = !!roomLightsOn[r.id];
-        const rad = 11.5 * dpr;
+        const rad = 11 * dpr;
         ctx.save();
         ctx.fillStyle = on ? "#f59e0b" : "#1e293b";
         ctx.strokeStyle = !state.serverOnline ? "#22c55e" : (on ? "#fef08a" : "#38bdf8");
@@ -1168,23 +1703,23 @@
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = on ? "#0c0a09" : "#f8fafc";
-        ctx.font = `800 ${Math.round(8.5 * dpr)}px sans-serif`;
+        ctx.font = `800 ${Math.round(8.2 * dpr)}px sans-serif`;
         ctx.fillText("SW", sp.x, sp.y + 0.5 * dpr);
         ctx.restore();
         hitZones.push({ type: "sw", roomId: r.id, x: sp.x, y: sp.y, r: rad + 6 * dpr });
       });
     }
 
-    // 6. Clickable Interactive Badges (Alexa, Smart Lock, Cameras, Server)
+    // 8. Interactive Subsystem Badges
     function drawBadge(pos, text, bg, border, type = null) {
       const p = projectToScreen(...pos);
       if (!p) return;
-      ctx.font = `800 ${Math.round(9 * dpr)}px sans-serif`;
-      const tw = ctx.measureText(text).width + 12 * dpr;
-      const th = 18 * dpr;
+      ctx.font = `800 ${Math.round(8.5 * dpr)}px sans-serif`;
+      const tw = ctx.measureText(text).width + 11 * dpr;
+      const th = 17 * dpr;
       ctx.fillStyle = bg;
       ctx.strokeStyle = border;
-      ctx.lineWidth = 1.4 * dpr;
+      ctx.lineWidth = 1.3 * dpr;
       ctx.beginPath();
       drawRoundRect(ctx, p.x - tw / 2, p.y - th / 2, tw, th, 9 * dpr);
       ctx.fill();
@@ -1194,103 +1729,205 @@
       if (type) hitZones.push({ type, x: p.x, y: p.y, r: Math.max(tw / 2, 16 * dpr) });
     }
 
+    const archTag = state.architecture === "wired" ? "KNX / HA" : state.architecture === "wireless" ? "MESH HA" : "HYBRID HA";
     drawBadge([NODES.serverActive[0], NODES.serverActive[1] + 0.42, NODES.serverActive[2]],
-      state.serverOnline ? "HA SERVER ●" : "SERVER OFF",
+      state.serverOnline ? `${archTag} ●` : "SERVER OFF",
       state.serverOnline ? "rgba(16, 185, 129, 0.85)" : "rgba(239, 68, 68, 0.88)", "#fff");
 
     if (state.alexaEnabled) {
       drawBadge([NODES.alexa[0], NODES.alexa[1] + 0.36, NODES.alexa[2]],
-        "ALEXA 🎙️", "rgba(6, 182, 212, 0.88)", "#a5f3fc", "alexa");
+        "AI / ALEXA 🎙️", "rgba(6, 182, 212, 0.88)", "#a5f3fc", "alexa");
     }
     if (state.smartLockEnabled) {
       drawBadge([NODES.lockActive[0], 2.28, NODES.lockActive[2]],
         state.lockSecured ? "LOCKED 🔒" : "OPEN 🔓",
         state.lockSecured ? "rgba(16, 185, 129, 0.88)" : "rgba(245, 158, 11, 0.9)", "#fff", "lock");
     }
+    if (state.curtainsEnabled) {
+      drawBadge([-4.6, 2.52, 5.26],
+        state.curtainOpenTarget > 0.5 ? "CURTAINS OPEN 🪟" : "CURTAINS SHUT 🪟",
+        "rgba(139, 92, 246, 0.86)", "#ddd6fe", "curtains");
+    }
+    if (state.fireGasSafetyEnabled && activeRooms.some((r) => r.id === "kitchen")) {
+      drawBadge([NODES.gasSensor[0], 2.55, NODES.gasSensor[2]],
+        state.safetyAlertActive ? "GAS VALVE SHUT ⚠️" : "GAS / SMOKE ✓",
+        state.safetyAlertActive ? "rgba(220, 38, 38, 0.95)" : "rgba(234, 88, 12, 0.84)", "#fed7aa");
+    }
+    if (state.waterLeakEnabled && activeRooms.some((r) => r.id === "kitchen")) {
+      drawBadge([NODES.waterValve[0], 1.35, NODES.waterValve[2]],
+        state.safetyAlertActive ? "WATER SHUT 💧" : "WATER VALVE ✓",
+        state.safetyAlertActive ? "rgba(220, 38, 38, 0.92)" : "rgba(2, 132, 199, 0.86)", "#bae6fd");
+    }
+    if (state.energyMeterEnabled) {
+      drawBadge([NODES.energyActive[0], NODES.energyActive[1] + 0.5, NODES.energyActive[2]],
+        "ENERGY METER ⚡", "rgba(22, 163, 74, 0.86)", "#bbf7d0");
+    }
+    if (state.elderlyCareEnabled && activeRooms.some((r) => r.id === "bedroom1")) {
+      drawBadge([NODES.sosButton[0], 1.15, NODES.sosButton[2]],
+        "SOS CALL 🆘", "rgba(225, 29, 72, 0.90)", "#fecdd3", "sos");
+    }
+    if (hasOutdoorYard()) {
+      if (state.gateGarageEnabled) {
+        drawBadge([-4.5, 1.75, 10.35],
+          state.gateOpenTarget > 0.5 ? "GATE OPEN 🚗" : "GATE CLOSED 🚗",
+          "rgba(51, 65, 85, 0.90)", "#fde68a", "gate");
+      }
+      if (state.solarBatteryEnabled) {
+        drawBadge([6.5, 2.02, 6.1], "SOLAR + BATTERY ☀️", "rgba(5, 150, 105, 0.88)", "#a7f3d0");
+      }
+      if (state.evChargerEnabled) {
+        drawBadge([NODES.evCharger[0], 1.85, NODES.evCharger[2]], "EV CHARGER ⚡", "rgba(14, 165, 233, 0.88)", "#bae6fd");
+      }
+      if (state.poolAutomationEnabled) {
+        drawBadge([1.3, 0.65, 8.0], "POOL 28°C 🏊", "rgba(6, 182, 212, 0.86)", "#cffafe");
+      }
+      if (state.gardenIrrigationEnabled) {
+        drawBadge([5.8, 0.95, 8.6], "IRRIGATION 🌱", "rgba(21, 128, 61, 0.88)", "#bbf7d0");
+      }
+    }
     for (let i = 0; i < state.camerasCount; i++) {
       const spot = CAMERA_SPOTS[i];
       if (spot && spot.activePos) {
         drawBadge([spot.activePos[0], spot.activePos[1] + 0.28, spot.activePos[2]],
-          `CAM0${i + 1}`, "rgba(14, 165, 233, 0.85)", "#bae6fd");
+          `CAM0${i + 1}`, state.securityArmed ? "rgba(220, 38, 38, 0.88)" : "rgba(14, 165, 233, 0.85)", "#bae6fd");
       }
     }
 
-    // 7. Top Status Banner Overlay on Canvas
-    const banner = state.serverOnline
-      ? tr("hudServerOn", "HOME SERVER: ONLINE • 12ms LOCAL LAN")
-      : tr("hudServerOff", "HOME SERVER: OFF • DEFITER MANUAL FAIL-SAFE ACTIVE");
+    // 9. Top Status Banner Overlay
+    let banner = tr("hudServerOn", "HOME SERVER: ONLINE • 12ms LOCAL LAN");
+    let bgCol = "rgba(12, 10, 9, 0.80)";
+    let borderCol = "rgba(251, 191, 36, 0.48)";
+    let txtCol = "#fde68a";
+
+    if (!state.serverOnline) {
+      banner = tr("hudServerOff", "HOME SERVER: OFF • DEFITER MANUAL FAIL-SAFE ACTIVE");
+      bgCol = "rgba(127, 29, 29, 0.90)";
+      borderCol = "rgba(248, 113, 113, 0.85)";
+      txtCol = "#fecaca";
+    } else if (state.safetyAlertActive) {
+      banner = tr("hudSafetyBanner", "KITCHEN SAFETY ALERT • SHUTOFF VALVES CLOSED");
+      bgCol = "rgba(153, 27, 27, 0.92)";
+      borderCol = "rgba(252, 165, 165, 0.9)";
+      txtCol = "#fee2e2";
+    } else if (state.securityArmed) {
+      banner = tr("hudArmedBanner", "SECURITY ARMED • SENSORS & CAMERAS MONITORING");
+      bgCol = "rgba(30, 41, 59, 0.90)";
+      borderCol = "rgba(248, 113, 113, 0.72)";
+      txtCol = "#fca5a5";
+    }
+
     ctx.font = `700 ${Math.round(10 * dpr)}px 'Cairo', 'Plus Jakarta Sans', sans-serif`;
     const bw = ctx.measureText(banner).width + 24 * dpr;
-    ctx.fillStyle = state.serverOnline ? "rgba(12, 10, 9, 0.78)" : "rgba(127, 29, 29, 0.88)";
-    ctx.strokeStyle = state.serverOnline ? "rgba(251, 191, 36, 0.45)" : "rgba(248, 113, 113, 0.8)";
+    ctx.fillStyle = bgCol;
+    ctx.strokeStyle = borderCol;
     ctx.lineWidth = 1.2 * dpr;
     ctx.beginPath();
     drawRoundRect(ctx, 12 * dpr, 12 * dpr, bw, 24 * dpr, 12 * dpr);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = state.serverOnline ? "#fde68a" : "#fecaca";
+    ctx.fillStyle = txtCol;
     ctx.textAlign = "left";
     ctx.fillText(banner, 24 * dpr, 24 * dpr);
   }
 
   /* ==========================================================================
-     6. HARDWARE SUMMARY (BOM) & QUOTE PRE-FILL INTEGRATION
+     7. STRUCTURED PROPOSAL / HARDWARE SUMMARY (BOM) & QUOTE PRE-FILL
      ========================================================================== */
   function buildSummaryText() {
-    const parts = [
-      `Rooms/Zones: ${state.roomsCount}`,
-      `Lighting Switches/Relays: ${state.switchesCount}`,
-      `2-Way Defiter Fail-Safe Wall Switches: ${state.defiterEnabled ? "Yes" : "No"}`,
-      `Amazon Alexa Voice: ${state.alexaEnabled ? "Yes" : "No"}`,
-      `Smart TV Dashboard Integration: ${state.smartTvEnabled ? "Yes" : "No"}`,
-      `Wall-Mounted Control Tablet: ${state.wallTabletEnabled ? "Yes" : "No"}`,
-      `CCTV Security Cameras: ${state.camerasCount}`,
-      `Smart AC / Climate Control: ${state.acEnabled ? "Yes" : "No"}`,
-      `Biometric Smart Door Lock: ${state.smartLockEnabled ? "Yes" : "No"}`,
-    ];
-    return `Custom U3 Smart 3D Configurator Setup:\n- ${parts.join("\n- ")}`;
+    const selected = [];
+    const addIf = (cond, label) => { if (cond) selected.push(label); };
+    addIf(state.defiterEnabled, "2-Way Defiter Fail-Safe Physical Wall Switches");
+    addIf(state.rgbLightingEnabled, "RGB / Circadian Tunable Ambient Lighting & Dimming");
+    addIf(state.motionSensorsEnabled, "Motion / Presence & Night-Path Lighting Sensors");
+    addIf(state.curtainsEnabled, "Motorized Smart Curtains & Sunlight/Scene Shading");
+    addIf(state.acEnabled, "Smart AC / HVAC Integration & Temp/Humidity/CO2 Monitoring");
+    addIf(state.audioEnabled, "Multi-Room Audio & Home Cinema Integration");
+    addIf(state.smartTvEnabled, "Smart TV Dashboard & Compatible Smart Appliances");
+    addIf(state.smartBathroomEnabled, "Smart Bathroom (Mirror, Humidity Exhaust & Heated Floor)");
+    addIf(state.smartLockEnabled, "Biometric Smart Door Lock & Video Doorbell");
+    addIf(state.contactSensorsEnabled, "Door/Window Contact & Perimeter Security Sensors");
+    addIf(state.gateGarageEnabled, "Automatic Main Gate & Smart Garage Access");
+    addIf(state.fireGasSafetyEnabled, "Fire, Smoke & Gas Leak Detection + Certified Shutoff Valve");
+    addIf(state.waterLeakEnabled, "Water-Leak Sensors & Automatic Main Water Shutoff Valve");
+    addIf(state.elderlyCareEnabled, "Elderly Care & Accessibility (SOS Call & Night-Path Routines)");
+    addIf(state.energyMeterEnabled, "Whole-Home Smart Energy Meter & Priority Load Management");
+    addIf(state.solarBatteryEnabled, "Solar Inverter & Battery Storage Monitoring");
+    addIf(state.evChargerEnabled, "EV Charger Load Coordination");
+    addIf(state.gardenIrrigationEnabled, "Smart Garden Irrigation, Soil Sensors & Outdoor Lighting");
+    addIf(state.poolAutomationEnabled, "Swimming Pool Temperature & Pump Automation");
+    addIf(state.wallTabletEnabled, "Flush Wall-Mounted Control Tablet & 3D Digital Twin");
+    addIf(state.alexaEnabled, "Voice Control (Amazon Alexa / AI Home Assistant)");
+
+    return [
+      "Custom U3 Smart 3D Configurator Proposal Request:",
+      `- Property Type: ${state.propertyType.toUpperCase()}`,
+      `- Architecture Preference: ${state.architecture.toUpperCase()}`,
+      `- Rooms / Zones: ${state.roomsCount}`,
+      `- Lighting Switches / Relays: ${state.switchesCount}`,
+      `- CCTV Security Cameras: ${state.camerasCount}`,
+      `- Selected Solutions (${selected.length}):`,
+      ...selected.map((s) => `  * ${s}`),
+      "(Subject to on-site technical survey, wiring check, and equipment compatibility confirmation.)",
+    ].join("\n");
   }
 
   function renderBOM() {
     const grid = document.getElementById("plannerBomGrid");
     if (!grid) return;
 
-    const acCount = state.acEnabled ? Math.max(1, Math.min(3, Math.ceil(state.roomsCount / 2))) : 0;
-    const estDays = Math.max(1, Math.ceil((state.roomsCount * 0.45) + (state.switchesCount * 0.04) + (state.camerasCount * 0.25)));
+    const tagReady = { cls: "ready", text: tr("tagReady", "Ready to Install") };
+    const tagInteg = { cls: "integration", text: tr("tagIntegration", "Integration") };
+    const tagSurvey = { cls: "survey", text: tr("tagSurvey", "Site Survey") };
+
+    const acCount = state.acEnabled ? Math.max(1, Math.min(4, Math.ceil(state.roomsCount / 2))) : 0;
+    const curtainCount = state.curtainsEnabled ? Math.min(3, activeRooms.filter((r) => ["living", "dining", "bedroom1"].includes(r.id)).length) : 0;
 
     const items = [
-      { qty: "1×", label: tr("bomServer", "Local Home Assistant Server (100% Cloud-Free)") },
-      { qty: `${state.roomsCount}×`, label: tr("bomEspNodes", "ESP32-C3 Mini + Solid-State Relay (SSR) Room Boxes") },
-      { qty: `${state.switchesCount}`, label: tr("bomChannels", "Independent 220V Smart Lighting Channels") },
+      { qty: "1×", label: tr("bomServer", "Local Home Assistant Server (100% Cloud-Free)"), tag: tagReady },
       {
-        qty: state.defiterEnabled ? `${state.roomsCount}×` : "—",
-        label: state.defiterEnabled
-          ? tr("bomDefiter", "2-Way Defiter (SPDT) Fail-Safe Physical Wall Switches")
-          : tr("bomSmartOnly", "Smart Relay Control (App / Panel / Voice)"),
+        qty: `${state.roomsCount}×`,
+        label: state.architecture === "wired"
+          ? tr("bomWiredNodes", "Wired KNX / DALI / RS485 Room Actuator Channels")
+          : tr("bomEspNodes", "ESP32-C3 Mini + Solid-State Relay (SSR) Room Boxes"),
+        tag: state.architecture === "wired" ? tagSurvey : tagReady,
       },
+      { qty: `${state.switchesCount}`, label: tr("bomChannels", "Independent 220V Smart Lighting Channels"), tag: tagReady },
     ];
 
-    if (state.smartTvEnabled) items.push({ qty: "1×", label: tr("bomTv", "Smart TV Dashboard & Live Camera Bridge") });
-    if (state.wallTabletEnabled) items.push({ qty: "1×", label: tr("bomTablet", "Flush Wall-Mounted Home Control Tablet") });
-    if (state.alexaEnabled) items.push({ qty: "1×", label: tr("bomAlexa", "Amazon Alexa Voice Control Hub") });
-    if (state.camerasCount > 0) items.push({ qty: `${state.camerasCount}×`, label: tr("bomCameras", "HD Local Security Cameras (NVR + TV Live View)") });
-    if (state.acEnabled) items.push({ qty: `${acCount}×`, label: tr("bomAc", "Smart IR/HVAC Climate Controller Modules") });
-    if (state.smartLockEnabled) items.push({ qty: "1×", label: tr("bomLock", "Biometric Encrypted Smart Door Mortise Lock") });
-
-    items.push({
-      qty: `${estDays}d`,
-      label: `${tr("bomInstall", "Estimated Installation Window")}: ${estDays} ${estDays === 1 ? tr("bomDay", "Day") : tr("bomDays", "Days")}`,
-    });
+    if (state.defiterEnabled) items.push({ qty: `${state.roomsCount}×`, label: tr("bomDefiter", "2-Way Defiter (SPDT) Fail-Safe Physical Wall Switches"), tag: tagReady });
+    if (state.rgbLightingEnabled) items.push({ qty: `${Math.min(4, state.roomsCount)}×`, label: tr("bomRgb", "RGB / Circadian Tunable Cove Lighting & Dimming Zones"), tag: tagReady });
+    if (state.motionSensorsEnabled) items.push({ qty: `${state.roomsCount}×`, label: tr("bomMotion", "Motion / Presence & Night-Path Lighting Sensors"), tag: tagReady });
+    if (state.curtainsEnabled && curtainCount > 0) items.push({ qty: `${curtainCount}×`, label: tr("bomCurtains", "Motorized Smart Curtain & Blind Track Controllers"), tag: tagReady });
+    if (state.acEnabled) items.push({ qty: `${acCount}×`, label: tr("bomAc", "Smart AC / HVAC Controllers + Temp/Humidity/CO2 Sensors"), tag: tagInteg });
+    if (state.audioEnabled) items.push({ qty: `${Math.min(4, state.roomsCount)}×`, label: tr("bomAudio", "Multi-Room Ceiling Audio & Home Cinema Zones"), tag: tagInteg });
+    if (state.smartTvEnabled) items.push({ qty: "1×", label: tr("bomTv", "Smart TV Dashboard & Compatible Smart Appliances Bridge"), tag: tagInteg });
+    if (state.smartBathroomEnabled) items.push({ qty: "1×", label: tr("bomBathroom", "Smart Bathroom Package (Mirror, Humidity Exhaust & Floor Heat)"), tag: tagSurvey });
+    if (state.smartLockEnabled) items.push({ qty: "1×", label: tr("bomLock", "Biometric Smart Door Lock & Video Doorbell"), tag: tagReady });
+    if (state.camerasCount > 0) items.push({ qty: `${state.camerasCount}×`, label: tr("bomCameras", "HD Local Security Cameras (NVR + TV Live View)"), tag: tagReady });
+    if (state.contactSensorsEnabled) items.push({ qty: `${Math.max(3, state.roomsCount)}×`, label: tr("bomContacts", "Door/Window Contact & Perimeter Security Sensors"), tag: tagReady });
+    if (state.gateGarageEnabled) items.push({ qty: "1×", label: tr("bomGate", "Automatic Main Gate & Smart Garage Access Controller"), tag: tagSurvey });
+    if (state.fireGasSafetyEnabled) items.push({ qty: "1×", label: tr("bomFireGas", "Certified Smoke/Gas Leak Detectors + Shutoff Valve Integration"), tag: tagSurvey });
+    if (state.waterLeakEnabled) items.push({ qty: "2×", label: tr("bomWaterLeak", "Water-Leak Sensors + Automatic Main Water Shutoff Valve"), tag: tagReady });
+    if (state.elderlyCareEnabled) items.push({ qty: "1×", label: tr("bomElderly", "Elderly Care Accessibility Kit (SOS Call & Night-Path Routines)"), tag: tagReady });
+    if (state.energyMeterEnabled) items.push({ qty: "1×", label: tr("bomEnergy", "Whole-Home Smart Energy Meter & Priority Load Management"), tag: tagSurvey });
+    if (state.solarBatteryEnabled) items.push({ qty: "1×", label: tr("bomSolar", "Solar Inverter & Battery Storage Monitoring Integration"), tag: tagInteg });
+    if (state.evChargerEnabled) items.push({ qty: "1×", label: tr("bomEv", "EV Charger Load Coordination Integration"), tag: tagInteg });
+    if (state.gardenIrrigationEnabled) items.push({ qty: "1×", label: tr("bomGarden", "Smart Garden Irrigation, Soil Sensors & Outdoor Lighting"), tag: tagSurvey });
+    if (state.poolAutomationEnabled) items.push({ qty: "1×", label: tr("bomPool", "Swimming Pool Temperature & Pump Automation"), tag: tagSurvey });
+    if (state.wallTabletEnabled) items.push({ qty: "1×", label: tr("bomTablet", "Flush Wall-Mounted Home Control Tablet & Digital Twin"), tag: tagReady });
+    if (state.alexaEnabled) items.push({ qty: "1×", label: tr("bomAlexa", "Voice Control & AI Home Assistant Node (Alexa / Local)"), tag: tagInteg });
 
     const esc = window.esc || ((s) => String(s ?? ""));
     grid.innerHTML = items.map((it) => `
       <div class="bom-item">
         <div class="bom-qty">${esc(it.qty)}</div>
-        <div class="bom-label">${esc(it.label)}</div>
+        <div class="bom-label">
+          ${esc(it.label)}
+          <span class="planner-badge-tag ${esc(it.tag.cls)}">${esc(it.tag.text)}</span>
+        </div>
       </div>
     `).join("");
 
-    // Update Quote & Booking links with pre-filled plan query string
     const encodedPlan = encodeURIComponent(buildSummaryText());
     const quoteBtn = document.getElementById("plannerQuoteBtn");
     const bookBtn = document.getElementById("plannerBookBtn");
@@ -1299,71 +1936,137 @@
   }
 
   /* ==========================================================================
-     7. BIND FORM INPUTS & TOOLBAR CONTROLS
+     8. BIND TABS, PRESETS, PROPERTY TYPES, SLIDERS, TOGGLES & SCENES
      ========================================================================== */
-  function bindControls() {
-    const roomsInput = document.getElementById("cfgRooms");
-    const switchesInput = document.getElementById("cfgSwitches");
-    const camerasInput = document.getElementById("cfgCameras");
+  function syncAllInputsFromState() {
+    const setSlider = (id, valId, v) => {
+      const inp = document.getElementById(id);
+      const disp = document.getElementById(valId);
+      if (inp) inp.value = v;
+      if (disp) disp.textContent = v;
+    };
+    setSlider("cfgRooms", "cfgRoomsVal", state.roomsCount);
+    setSlider("cfgSwitches", "cfgSwitchesVal", state.switchesCount);
+    setSlider("cfgCameras", "cfgCamerasVal", state.camerasCount);
 
-    const roomsVal = document.getElementById("cfgRoomsVal");
-    const switchesVal = document.getElementById("cfgSwitchesVal");
-    const camerasVal = document.getElementById("cfgCamerasVal");
-
-    if (roomsInput) {
-      roomsInput.addEventListener("input", () => {
-        state.roomsCount = parseInt(roomsInput.value, 10) || 1;
-        if (roomsVal) roomsVal.textContent = state.roomsCount;
-        // Adjust ideal orbit distance for smaller/larger residences
-        camTarget.dist = state.roomsCount <= 1 ? 13.5 : state.roomsCount <= 2 ? 16.5 : 19.5;
-        // Keep switches >= roomsCount
-        if (state.switchesCount < state.roomsCount) {
-          state.switchesCount = state.roomsCount;
-          if (switchesInput) switchesInput.value = state.switchesCount;
-          if (switchesVal) switchesVal.textContent = state.switchesCount;
-        }
-        rebuildScene();
-      });
-    }
-
-    if (switchesInput) {
-      switchesInput.addEventListener("input", () => {
-        state.switchesCount = Math.max(state.roomsCount, parseInt(switchesInput.value, 10) || 4);
-        if (switchesVal) switchesVal.textContent = state.switchesCount;
-        rebuildScene();
-      });
-    }
-
-    if (camerasInput) {
-      camerasInput.addEventListener("input", () => {
-        state.camerasCount = parseInt(camerasInput.value, 10) || 0;
-        if (camerasVal) camerasVal.textContent = state.camerasCount;
-        rebuildScene();
-      });
-    }
-
-    const toggles = [
-      ["cfgDefiter", "defiterEnabled"],
-      ["cfgAlexa", "alexaEnabled"],
-      ["cfgTv", "smartTvEnabled"],
-      ["cfgTablet", "wallTabletEnabled"],
-      ["cfgAc", "acEnabled"],
-      ["cfgLock", "smartLockEnabled"],
-    ];
-
-    toggles.forEach(([id, prop]) => {
+    TOGGLE_MAP.forEach(([id, prop]) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const syncCard = () => el.closest(".planner-toggle-card")?.classList.toggle("active", el.checked);
-      syncCard();
-      el.addEventListener("change", () => {
-        state[prop] = el.checked;
-        syncCard();
+      el.checked = !!state[prop];
+      el.closest(".planner-toggle-card")?.classList.toggle("active", el.checked);
+    });
+
+    document.querySelectorAll("[data-property-type]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.propertyType === state.propertyType);
+    });
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.preset === state.preset);
+    });
+    document.querySelectorAll("[data-arch]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.arch === state.architecture);
+    });
+  }
+
+  function bindControls() {
+    // Category Tabs
+    document.querySelectorAll(".planner-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".planner-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".planner-tab-panel").forEach((p) => {
+          p.classList.toggle("active", p.dataset.panel === target);
+        });
+      });
+    });
+
+    // Property Type Pills
+    document.querySelectorAll("[data-property-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.propertyType = btn.dataset.propertyType;
+        state.preset = "custom";
+        if (state.propertyType === "villa") {
+          state.gateGarageEnabled = true;
+          state.gardenIrrigationEnabled = true;
+        }
+        syncAllInputsFromState();
+        updateIdealZoom();
         rebuildScene();
       });
     });
 
-    // Toolbar buttons
+    // Commercial Package Presets (Configurable Starting Points)
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pKey = btn.dataset.preset;
+        state.preset = pKey;
+        if (PRESETS[pKey]) {
+          Object.assign(state, PRESETS[pKey]);
+        }
+        syncAllInputsFromState();
+        updateIdealZoom();
+        rebuildScene();
+      });
+    });
+
+    // Architecture Preference Pills
+    document.querySelectorAll("[data-arch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.architecture = btn.dataset.arch;
+        syncAllInputsFromState();
+        rebuildScene();
+      });
+    });
+
+    // Sliders
+    const roomsInput = document.getElementById("cfgRooms");
+    const switchesInput = document.getElementById("cfgSwitches");
+    const camerasInput = document.getElementById("cfgCameras");
+
+    roomsInput?.addEventListener("input", () => {
+      state.roomsCount = parseInt(roomsInput.value, 10) || 1;
+      state.preset = "custom";
+      if (state.switchesCount < state.roomsCount) state.switchesCount = state.roomsCount;
+      syncAllInputsFromState();
+      updateIdealZoom();
+      rebuildScene();
+    });
+
+    switchesInput?.addEventListener("input", () => {
+      state.switchesCount = Math.max(state.roomsCount, parseInt(switchesInput.value, 10) || 4);
+      state.preset = "custom";
+      syncAllInputsFromState();
+      rebuildScene();
+    });
+
+    camerasInput?.addEventListener("input", () => {
+      state.camerasCount = parseInt(camerasInput.value, 10) || 0;
+      state.preset = "custom";
+      syncAllInputsFromState();
+      rebuildScene();
+    });
+
+    // All 21 Solution Toggles
+    TOGGLE_MAP.forEach(([id, prop]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", () => {
+        const hadYard = hasOutdoorYard();
+        state[prop] = el.checked;
+        state.preset = "custom";
+        syncAllInputsFromState();
+        if (hadYard !== hasOutdoorYard()) updateIdealZoom();
+        rebuildScene();
+      });
+    });
+
+    // Live Integrated Scene Buttons
+    document.querySelectorAll(".planner-scene-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyScene(btn.dataset.scene, false);
+      });
+    });
+
+    // Toolbar Buttons
     document.getElementById("plannerServerBtn")?.addEventListener("click", () => {
       state.serverOnline = !state.serverOnline;
       rebuildScene();
@@ -1374,7 +2077,7 @@
       const anyOff = activeRooms.some((r) => !roomLightsOn[r.id]);
       if (!state.serverOnline) {
         if (typeof window.showToast === "function") {
-          window.showToast(tr("hudSmartOffWarn", "Server is OFF — click the glowing SW switches on the 3D walls!"), "warning");
+          window.showToast(tr("hudSmartOffWarn", "Server is OFF — click the glowing SW wall switches to test 2-Way Defiter fail-safe!"), "warning");
         }
         return;
       }
@@ -1397,8 +2100,8 @@
 
     document.getElementById("plannerResetBtn")?.addEventListener("click", () => {
       camTarget.yaw = 0.42;
-      camTarget.pitch = 0.76;
-      camTarget.dist = 19.5;
+      camTarget.pitch = 0.74;
+      updateIdealZoom();
     });
 
     window.addEventListener("u3-lang-changed", () => {
@@ -1423,6 +2126,8 @@
   }
 
   bindControls();
+  syncAllInputsFromState();
+  updateIdealZoom();
   rebuildScene();
   syncToolbarState();
   requestAnimationFrame(frame);

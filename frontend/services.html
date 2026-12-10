@@ -80,93 +80,287 @@
   </section>
 
   <!-- Interactive 3D Smart Home Requirements Configurator -->
-  <section id="planner-3d" class="section" style="padding-top: 2.75rem; padding-bottom: 2.5rem;">
-    <div class="section-header text-center" style="max-width: 820px; margin: 0 auto 2.25rem;">
+  <section id="planner-3d" class="section" style="padding-top: 2.5rem; padding-bottom: 2.5rem;">
+    <div class="section-header text-center" style="max-width: 860px; margin: 0 auto 2rem;">
       <span class="section-kicker" data-i18n="plannerKicker">Interactive 3D System Configurator</span>
       <h2 style="font-size: clamp(1.85rem, 3.2vw, 2.5rem); font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;" data-i18n="plannerTitle">Design Your Smart Home &amp; Preview It Live in 3D</h2>
-      <p style="color: var(--text-muted); font-size: 1.02rem; line-height: 1.65;" data-i18n="plannerSub">Select your exact requirements below — rooms, lighting switches, fail-safe 2-Way Defiter wiring, Alexa, Smart TV, Wall Tablet, CCTV cameras, AC, and Smart Lock — and watch your custom U3 Smart architecture materialize live in 3D.</p>
+      <p style="color: var(--text-muted); font-size: 1.02rem; line-height: 1.65;" data-i18n="plannerSub">Choose your property type, package preset, or customize individual smart living, security, safety, energy, outdoor, and AI modules — then test real home scenes and fail-safe controls live in 3D.</p>
     </div>
 
     <div class="planner-3d-shell">
       <div class="planner-grid">
-        <!-- Left Panel: Client Requirements Form -->
+        <!-- Left Panel: Categorized Client Requirements -->
         <div class="planner-controls" aria-label="Smart home requirements configurator">
-          <div class="planner-slider-box">
-            <div class="planner-slider-head">
-              <label for="cfgRooms" data-i18n="plannerRooms">Rooms / Zones</label>
-              <span class="planner-slider-val" id="cfgRoomsVal">5</span>
-            </div>
-            <input type="range" id="cfgRooms" class="planner-range" min="1" max="8" step="1" value="5">
+          <div class="planner-tabs" role="tablist" aria-label="Smart home solution categories">
+            <button type="button" class="planner-tab-btn active" data-tab="setup" role="tab" aria-selected="true">
+              <span class="planner-tab-icon">&#127968;</span>
+              <span data-i18n="tabSetup">Setup</span>
+            </button>
+            <button type="button" class="planner-tab-btn" data-tab="living" role="tab">
+              <span class="planner-tab-icon">&#10024;</span>
+              <span data-i18n="tabLiving">Living</span>
+            </button>
+            <button type="button" class="planner-tab-btn" data-tab="safety" role="tab">
+              <span class="planner-tab-icon">&#128737;&#65039;</span>
+              <span data-i18n="tabSafety">Safety</span>
+            </button>
+            <button type="button" class="planner-tab-btn" data-tab="energy" role="tab">
+              <span class="planner-tab-icon">&#9889;</span>
+              <span data-i18n="tabEnergy">Energy</span>
+            </button>
+            <button type="button" class="planner-tab-btn" data-tab="control" role="tab">
+              <span class="planner-tab-icon">&#129302;</span>
+              <span data-i18n="tabControl">Control</span>
+            </button>
           </div>
 
-          <div class="planner-slider-box">
-            <div class="planner-slider-head">
-              <label for="cfgSwitches" data-i18n="plannerSwitches">Lighting Switches / Relays</label>
-              <span class="planner-slider-val" id="cfgSwitchesVal">20</span>
+          <!-- TAB 1: Property Setup, Presets, Architecture & Core Sliders -->
+          <div class="planner-tab-panel active" data-panel="setup">
+            <div class="planner-slider-box">
+              <div class="planner-group-label" data-i18n="lblPropertyType">Property Type</div>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill active" data-property-type="apartment" data-i18n="propApartment">Apartment</button>
+                <button type="button" class="planner-pill" data-property-type="villa" data-i18n="propVilla">Villa / Luxury</button>
+                <button type="button" class="planner-pill" data-property-type="office" data-i18n="propOffice">Office</button>
+                <button type="button" class="planner-pill" data-property-type="hotel" data-i18n="propHotel">Hotel Suite</button>
+              </div>
             </div>
-            <input type="range" id="cfgSwitches" class="planner-range" min="4" max="48" step="1" value="20">
+
+            <div class="planner-slider-box">
+              <div class="planner-group-label" data-i18n="lblPresets">Quick Package Starting Points</div>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill" data-preset="starter" data-i18n="presetStarter">Smart Starter</button>
+                <button type="button" class="planner-pill" data-preset="comfort" data-i18n="presetComfort">Smart Comfort</button>
+                <button type="button" class="planner-pill" data-preset="security" data-i18n="presetSecurity">Smart Security</button>
+                <button type="button" class="planner-pill" data-preset="energy" data-i18n="presetEnergy">Smart Energy</button>
+                <button type="button" class="planner-pill" data-preset="premium" data-i18n="presetPremium">Premium Full</button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-group-label" data-i18n="lblArchitecture">System Architecture</div>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill active" data-arch="hybrid" data-i18n="archHybrid">Hybrid (Recommended)</button>
+                <button type="button" class="planner-pill" data-arch="wireless" data-i18n="archWireless">Wireless Mesh</button>
+                <button type="button" class="planner-pill" data-arch="wired" data-i18n="archWired">Wired KNX / DALI</button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head">
+                <label for="cfgRooms" data-i18n="plannerRooms">Rooms / Zones</label>
+                <span class="planner-slider-val" id="cfgRoomsVal">5</span>
+              </div>
+              <input type="range" id="cfgRooms" class="planner-range" min="1" max="8" step="1" value="5">
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head">
+                <label for="cfgSwitches" data-i18n="plannerSwitches">Lighting Switches / Relays</label>
+                <span class="planner-slider-val" id="cfgSwitchesVal">20</span>
+              </div>
+              <input type="range" id="cfgSwitches" class="planner-range" min="4" max="48" step="1" value="20">
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head">
+                <label for="cfgCameras" data-i18n="plannerCameras">CCTV Security Cameras</label>
+                <span class="planner-slider-val" id="cfgCamerasVal">2</span>
+              </div>
+              <input type="range" id="cfgCameras" class="planner-range" min="0" max="4" step="1" value="2">
+            </div>
           </div>
 
-          <div class="planner-slider-box">
-            <div class="planner-slider-head">
-              <label for="cfgCameras" data-i18n="plannerCameras">CCTV Security Cameras</label>
-              <span class="planner-slider-val" id="cfgCamerasVal">2</span>
+          <!-- TAB 2: Smart Living (Lighting, Curtains, HVAC, Audio, Appliances, Bathroom) -->
+          <div class="planner-tab-panel" data-panel="living">
+            <div class="planner-toggle-list">
+              <label class="planner-toggle-card active" for="cfgDefiter">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerDefiter">2-Way Defiter Wall Switches</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerDefiterSub">100% fail-safe physical wall switches (works even if server/Wi-Fi is OFF)</span>
+                </span>
+                <input type="checkbox" id="cfgDefiter" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgRgb">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optRgb">RGB, Dimming &amp; Circadian Lighting</span>
+                  <span class="planner-toggle-sub" data-i18n="optRgbSub">Tunable warm-to-cool white, dimming, cove strips &amp; Party/Movie ambiance</span>
+                </span>
+                <input type="checkbox" id="cfgRgb" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgMotion">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optMotion">Motion, Presence &amp; Night-Path Lighting</span>
+                  <span class="planner-toggle-sub" data-i18n="optMotionSub">Automatic corridor night-path, step lighting &amp; occupancy triggers</span>
+                </span>
+                <input type="checkbox" id="cfgMotion" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgCurtains">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optCurtains">Motorized Smart Curtains &amp; Blinds</span>
+                  <span class="planner-toggle-sub" data-i18n="optCurtainsSub">Sunlight/sunrise schedules, Movie privacy &amp; manual override (animated in 3D)</span>
+                </span>
+                <input type="checkbox" id="cfgCurtains" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgAc">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerAc">Smart AC / HVAC &amp; Air Quality</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerAcSub">Smart thermostat/IR AC control, temp, humidity &amp; CO2 monitoring</span>
+                </span>
+                <input type="checkbox" id="cfgAc" checked>
+              </label>
+
+              <label class="planner-toggle-card" for="cfgAudio">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optAudio">Multi-Room Audio &amp; Home Cinema</span>
+                  <span class="planner-toggle-sub" data-i18n="optAudioSub">Independent ceiling audio zones, background music &amp; announcements</span>
+                </span>
+                <input type="checkbox" id="cfgAudio">
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgTv">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerTv">Smart TV &amp; Compatible Appliances</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerTvSub">Live TV dashboard/cameras, smart water heater, coffee &amp; washer alerts</span>
+                </span>
+                <input type="checkbox" id="cfgTv" checked>
+              </label>
+
+              <label class="planner-toggle-card" for="cfgBathroom">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optBathroom">Smart Bathroom Automation</span>
+                  <span class="planner-toggle-sub" data-i18n="optBathroomSub">Backlit smart mirror, humidity exhaust fan &amp; heated-floor control</span>
+                </span>
+                <input type="checkbox" id="cfgBathroom">
+              </label>
             </div>
-            <input type="range" id="cfgCameras" class="planner-range" min="0" max="4" step="1" value="2">
           </div>
 
-          <div class="planner-toggle-list">
-            <label class="planner-toggle-card active" for="cfgDefiter">
-              <span>
-                <span class="planner-toggle-title" data-i18n="plannerDefiter">2-Way Defiter Wall Switches</span>
-                <span class="planner-toggle-sub" data-i18n="plannerDefiterSub">100% fail-safe physical wall switches (works even if server/Wi-Fi is OFF)</span>
-              </span>
-              <input type="checkbox" id="cfgDefiter" checked>
-            </label>
+          <!-- TAB 3: Smart Protection (Security, Access, Gates, Fire/Gas, Water-Leak, Elderly Care) -->
+          <div class="planner-tab-panel" data-panel="safety">
+            <div class="planner-toggle-list">
+              <label class="planner-toggle-card active" for="cfgLock">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerLock">Biometric Smart Lock &amp; Video Doorbell</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerLockSub">Fingerprint, PIN/RFID, temporary guest access &amp; video doorbell intercom</span>
+                </span>
+                <input type="checkbox" id="cfgLock" checked>
+              </label>
 
-            <label class="planner-toggle-card active" for="cfgAlexa">
-              <span>
-                <span class="planner-toggle-title" data-i18n="plannerAlexa">Amazon Alexa Voice Control</span>
-                <span class="planner-toggle-sub" data-i18n="plannerAlexaSub">Hands-free room &amp; scene voice commands via Echo node</span>
-              </span>
-              <input type="checkbox" id="cfgAlexa" checked>
-            </label>
+              <label class="planner-toggle-card" for="cfgContacts">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optContacts">Door/Window Contact &amp; Perimeter Sensors</span>
+                  <span class="planner-toggle-sub" data-i18n="optContactsSub">Instant open-door/window alerts, glass-break &amp; Away Mode arming</span>
+                </span>
+                <input type="checkbox" id="cfgContacts">
+              </label>
 
-            <label class="planner-toggle-card active" for="cfgTv">
-              <span>
-                <span class="planner-toggle-title" data-i18n="plannerTv">Smart TV Dashboard &amp; CCTV</span>
-                <span class="planner-toggle-sub" data-i18n="plannerTvSub">Live Home Assistant &amp; camera feeds on Living Room TV</span>
-              </span>
-              <input type="checkbox" id="cfgTv" checked>
-            </label>
+              <label class="planner-toggle-card" for="cfgGate">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optGate">Automatic Main Gate &amp; Smart Garage</span>
+                  <span class="planner-toggle-sub" data-i18n="optGateSub">Remote sliding gate, garage bay &amp; gate-left-open alerts (animated in 3D)</span>
+                </span>
+                <input type="checkbox" id="cfgGate">
+              </label>
 
-            <label class="planner-toggle-card active" for="cfgTablet">
-              <span>
-                <span class="planner-toggle-title" data-i18n="plannerTablet">Wall-Mounted Control Tablet</span>
-                <span class="planner-toggle-sub" data-i18n="plannerTabletSub">Dedicated architectural flush wall panel for whole-home control</span>
-              </span>
-              <input type="checkbox" id="cfgTablet" checked>
-            </label>
+              <label class="planner-toggle-card active" for="cfgFireGas">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optFireGas">Fire, Smoke &amp; Gas Safety (+ Shutoff Valve)</span>
+                  <span class="planner-toggle-sub" data-i18n="optFireGasSub">Certified smoke/CO/gas leak alerts &amp; approved automatic gas shutoff valve</span>
+                </span>
+                <input type="checkbox" id="cfgFireGas" checked>
+              </label>
 
-            <label class="planner-toggle-card active" for="cfgAc">
-              <span>
-                <span class="planner-toggle-title" data-i18n="plannerAc">Smart AC / Climate Control</span>
-                <span class="planner-toggle-sub" data-i18n="plannerAcSub">Room climate schedules &amp; energy-saving automation</span>
-              </span>
-              <input type="checkbox" id="cfgAc" checked>
-            </label>
+              <label class="planner-toggle-card active" for="cfgWaterLeak">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optWaterLeak">Water-Leak Sensors &amp; Auto Water Shutoff</span>
+                  <span class="planner-toggle-sub" data-i18n="optWaterLeakSub">Kitchen/bathroom flood pucks + motorized main valve shutoff protection</span>
+                </span>
+                <input type="checkbox" id="cfgWaterLeak" checked>
+              </label>
 
-            <label class="planner-toggle-card active" for="cfgLock">
-              <span>
-                <span class="planner-toggle-title" data-i18n="plannerLock">Biometric Smart Door Lock</span>
-                <span class="planner-toggle-sub" data-i18n="plannerLockSub">Encrypted keyless foyer entry with guest passcodes</span>
-              </span>
-              <input type="checkbox" id="cfgLock" checked>
-            </label>
+              <label class="planner-toggle-card" for="cfgElderly">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optElderly">Elderly Care &amp; Accessibility Kit</span>
+                  <span class="planner-toggle-sub" data-i18n="optElderlySub">Bedside SOS emergency call button, night-path lights &amp; family alerts</span>
+                </span>
+                <input type="checkbox" id="cfgElderly">
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 4: Smart Energy & Outdoor (Meter, Solar, EV, Garden, Pool) -->
+          <div class="planner-tab-panel" data-panel="energy">
+            <div class="planner-toggle-list">
+              <label class="planner-toggle-card" for="cfgEnergy">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optEnergy">Whole-Home Energy Meter &amp; Load Shedding</span>
+                  <span class="planner-toggle-sub" data-i18n="optEnergySub">Circuit-level kW monitoring, standby detection &amp; priority peak-load control</span>
+                </span>
+                <input type="checkbox" id="cfgEnergy">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgSolar">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optSolar">Solar Inverter &amp; Battery Monitoring</span>
+                  <span class="planner-toggle-sub" data-i18n="optSolarSub">Live solar/grid/battery/generator telemetry (spawns 3D solar array)</span>
+                </span>
+                <input type="checkbox" id="cfgSolar">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgEv">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optEv">EV Charger Load Coordination</span>
+                  <span class="planner-toggle-sub" data-i18n="optEvSub">Smart garage wallbox balanced against total home electrical load</span>
+                </span>
+                <input type="checkbox" id="cfgEv">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgGarden">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optGarden">Smart Garden Irrigation &amp; Outdoor Lights</span>
+                  <span class="planner-toggle-sub" data-i18n="optGardenSub">Soil-moisture &amp; weather-aware sprinklers + garden path bollards in 3D</span>
+                </span>
+                <input type="checkbox" id="cfgGarden">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgPool">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optPool">Swimming Pool Automation</span>
+                  <span class="planner-toggle-sub" data-i18n="optPoolSub">Pool temperature, pump schedule, water level &amp; LED underwater scenes</span>
+                </span>
+                <input type="checkbox" id="cfgPool">
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 5: Smart Intelligence & Interfaces -->
+          <div class="planner-tab-panel" data-panel="control">
+            <div class="planner-toggle-list">
+              <label class="planner-toggle-card active" for="cfgTablet">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerTablet">Wall-Mounted Tablet &amp; 3D Digital Twin</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerTabletSub">Dedicated flush architectural touchscreen + interactive floor-plan dashboard</span>
+                </span>
+                <input type="checkbox" id="cfgTablet" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgAlexa">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerAlexa">Voice Control &amp; AI Home Assistant</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerAlexaSub">Natural-language scenes, Alexa/Echo integration &amp; smart energy/camera insights</span>
+                </span>
+                <input type="checkbox" id="cfgAlexa" checked>
+              </label>
+            </div>
           </div>
         </div>
 
-        <!-- Right Panel: Live 3D WebGL Stage + Hardware Summary (BOM) -->
+        <!-- Right Panel: Live 3D WebGL Stage + Scene Simulator + Proposal Summary -->
         <div class="planner-stage">
           <div class="planner-canvas-card">
             <div class="planner-toolbar">
@@ -181,25 +375,70 @@
               </div>
             </div>
 
+            <!-- Live Integrated Home Scenes Bar -->
+            <div class="planner-scenes-bar">
+              <span class="planner-scenes-label" data-i18n="lblLiveScenes">Live Scenes:</span>
+              <button type="button" class="planner-scene-btn active" data-scene="welcome" data-i18n="sceneWelcome">&#127969; Welcome Home</button>
+              <button type="button" class="planner-scene-btn" data-scene="movie" data-i18n="sceneMovie">&#127916; Movie Mode</button>
+              <button type="button" class="planner-scene-btn" data-scene="goodnight" data-i18n="sceneNight">&#127769; Good Night</button>
+              <button type="button" class="planner-scene-btn" data-scene="party" data-i18n="sceneParty">&#127881; Party RGB</button>
+              <button type="button" class="planner-scene-btn" data-scene="away" data-i18n="sceneAway">&#128274; Away Mode</button>
+              <button type="button" class="planner-scene-btn safety-btn" data-scene="safety" data-i18n="sceneSafety">&#9888;&#65039; Kitchen Safety Test</button>
+            </div>
+
             <div class="planner-canvas-wrap">
               <canvas id="plannerGlCanvas" aria-label="Interactive 3D Smart Home Visualization"></canvas>
               <canvas id="plannerHudCanvas" aria-hidden="true"></canvas>
             </div>
 
             <div class="planner-canvas-tip">
-              <span data-i18n="plannerTip">Drag to orbit 3D &bull; Scroll/Pinch to zoom &bull; Click glowing SW buttons on walls to flip 2-Way Defiter switches live</span>
+              <span data-i18n="plannerTip">Drag to orbit 3D &bull; Scroll/Pinch to zoom &bull; Click glowing SW switches, room labels, Curtains, Gate, Alexa, Lock, or SOS directly in 3D</span>
             </div>
           </div>
 
           <div class="planner-bom-card">
             <h3 style="font-size: 1.15rem; font-weight: 800; color: #fde68a; margin-bottom: 0.25rem;" data-i18n="plannerBomTitle">Your Custom U3 Smart Architecture Summary</h3>
             <div id="plannerBomGrid" class="planner-bom-grid" data-no-i18n></div>
+            <div class="planner-note-box" data-i18n="plannerDisclaimer">
+              Technical Scope Note: Final hardware selection, wiring/neutral availability, protocol compatibility, and quotation are confirmed following an on-site engineering survey. Life-safety and accessibility features complement — and never replace — certified independent alarm systems.
+            </div>
             <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center;">
               <a href="./contact.html?service=smart-home-implementation" id="plannerQuoteBtn" class="btn-primary" data-i18n="plannerQuoteBtn">Request Quote for This Exact Setup</a>
               <a href="./appointments.html?service=Smart%20Home%20Implementation" id="plannerBookBtn" class="btn-outline" data-i18n="plannerBookBtn">Book Consultation With This Plan</a>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Core Value Pillars -->
+  <section class="section" style="padding-top: 1.5rem; padding-bottom: 2.5rem;">
+    <div class="section-header text-center" style="max-width: 740px; margin: 0 auto 2.25rem;">
+      <span class="section-kicker" data-i18n="pillarsKicker">Complete Connected Experiences</span>
+      <h2 style="font-size: 2.1rem; font-weight: 800; color: var(--primary); margin-bottom: 0.65rem;" data-i18n="pillarsTitle">Four Pillars of Every U3 Smart Residence</h2>
+      <p style="color: var(--text-muted);" data-i18n="pillarsSub">We engineer outcomes and daily comfort — not disconnected gadgets.</p>
+    </div>
+    <div class="pillar-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#10024;</div>
+        <h3 data-i18n="pillarLivingTitle">Smart Living</h3>
+        <p data-i18n="pillarLivingDesc">Lighting scenes, motorized shading, adaptive climate, multi-room audio, and connected appliances working in harmony.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128737;&#65039;</div>
+        <h3 data-i18n="pillarProtectTitle">Smart Protection</h3>
+        <p data-i18n="pillarProtectDesc">CCTV, biometric access, automatic gates, perimeter sensors, plus certified fire, gas, and water-leak shutoff protection.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9889;</div>
+        <h3 data-i18n="pillarEnergyTitle">Smart Efficiency</h3>
+        <p data-i18n="pillarEnergyDesc">Whole-home energy meters, priority load shedding, HVAC optimization, solar &amp; battery monitoring, and EV charging balance.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#129302;</div>
+        <h3 data-i18n="pillarIntelTitle">Smart Intelligence</h3>
+        <p data-i18n="pillarIntelDesc">Local-first Home Assistant control, 3D digital twin dashboards, voice &amp; AI routines, and proactive system health alerts.</p>
       </div>
     </div>
   </section>
@@ -217,43 +456,44 @@
     </div>
   </section>
 
-  <!-- Service Process -->
+  <!-- Complete Project Lifecycle Services -->
   <section class="section" style="background: #fff;">
-    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+    <div class="section-header text-center" style="max-width: 760px; margin: 0 auto 2.5rem;">
+      <span class="section-kicker" data-i18n="lifecycleKicker">End-to-End Engineering Lifecycle</span>
       <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Our Process</h2>
-      <p style="color: var(--text-muted);">From first conversation to ongoing support, we're with you every step.</p>
+      <p style="color: var(--text-muted);" data-i18n="lifecycleSub">From technical site survey and electrical drawings to commissioning, documentation backups, and long-term care.</p>
     </div>
 
-    <div style="max-width: 900px; margin: 0 auto;">
-      <div class="process-steps" style="display: flex; flex-direction: column; gap: 1.5rem;">
-        <div style="display: flex; gap: 1rem; align-items: flex-start;">
-          <div style="flex-shrink: 0; width: 40px; height: 40px; background: var(--accent); color: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">1</div>
-          <div>
-            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Discovery &amp; Consultation</h3>
-            <p style="color: var(--text-muted); font-size: 0.95rem;">We assess your needs, evaluate your space, and define the right IoT solution for your goals.</p>
-          </div>
-        </div>
-        <div style="display: flex; gap: 1rem; align-items: flex-start;">
-          <div style="flex-shrink: 0; width: 40px; height: 40px; background: var(--accent); color: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">2</div>
-          <div>
-            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Design &amp; Planning</h3>
-            <p style="color: var(--text-muted); font-size: 0.95rem;">We create a custom architecture, select hardware, and plan the implementation timeline.</p>
-          </div>
-        </div>
-        <div style="display: flex; gap: 1rem; align-items: flex-start;">
-          <div style="flex-shrink: 0; width: 40px; height: 40px; background: var(--accent); color: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">3</div>
-          <div>
-            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Installation &amp; Integration</h3>
-            <p style="color: var(--text-muted); font-size: 0.95rem;">Our certified technicians install and integrate all devices into a unified system.</p>
-          </div>
-        </div>
-        <div style="display: flex; gap: 1rem; align-items: flex-start;">
-          <div style="flex-shrink: 0; width: 40px; height: 40px; background: var(--accent); color: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem;">4</div>
-          <div>
-            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Training &amp; Support</h3>
-            <p style="color: var(--text-muted); font-size: 0.95rem;">We train your team and provide ongoing monitoring, updates, and support.</p>
-          </div>
-        </div>
+    <div class="lifecycle-grid">
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">01</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc1Title">Consultation &amp; Site Survey</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc1Desc">Inspect floor plan, distribution board, neutral wiring, AC/curtain equipment, and network coverage.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">02</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc2Title">Design &amp; Electrical Drawings</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc2Desc">Define Hybrid, Wireless, or Wired KNX/DALI architecture, bill of quantities, and clear wiring drawings.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">03</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc3Title">Supply &amp; Installation</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc3Desc">Supply verified hardware or custom controllers and execute clean installation with fail-safe manual overrides.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">04</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc4Title">Network &amp; Automation Programming</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc4Desc">Configure local Home Assistant, segmented Wi-Fi/VLANs, integrated scenes, and multi-device dashboards.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">05</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc5Title">Commissioning &amp; User Training</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc5Desc">Test every circuit and offline fail-safe path, train your family/team, and hand over full configuration backups.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">06</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc6Title">Warranty, Support &amp; Expansion</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc6Desc">Preventive maintenance, remote troubleshooting, recovery backups, and modular room-by-room expansion.</p>
       </div>
     </div>
   </section>
