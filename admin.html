@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin Panel | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="./" class="logo">
+        <img src="./assets/images/logo.svg" alt="U3 Smart Logo" class="logo-mark">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./dashboard.html" class="nav-link">Dashboard</a>
+        <a href="./devices.html" class="nav-link">Devices</a>
+        <a href="./admin.html" class="nav-link active">Admin</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" onclick="logout()">Logout</button>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <span id="wsStatusIndicator" class="ws-status ws-offline">&#9679; Offline</span>
+      </div>
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+    </div>
+  </nav>
+  <!-- Mobile Menu Overlay -->
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;"><img src="./assets/images/logo.svg" alt="U3 Smart" style="width:30px; height:30px; border-radius:8px;"><h3>U3 Smart</h3></div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html">Services</a></li>
+        <li><a href="./case-studies.html">Case Studies</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a></li>
+        <li><a href="./team.html">Team</a></li>
+        <li><a href="./company.html">Company</a></li>        <li><a href="./contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><img src="./assets/images/logo.svg" alt="U3" style="width:28px;height:28px;border-radius:8px;"> U3 Smart Admin</div>
+      <nav>
+        <ul>
+          <li><a href="./dashboard.html">&#128200; Overview</a></li>
+          <li><a href="./devices.html">&#128187; Devices</a></li>
+          <li><a href="./admin.html" class="active">&#128396; Admin</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="font-weight:600; margin-bottom:0.25rem;" id="sidebarUser"></div>
+        <div style="font-size:0.75rem; opacity:0.8;" id="sidebarRole"></div>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="dashboard-header">
+        <h1>Administration</h1>
+        <p class="text-muted text-sm">Manage users, roles, and permissions.</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('users', this)">Users</button>
+        <button class="tab-btn" onclick="openTab('roles', this)">Roles &amp; Permissions</button>
+        <button class="tab-btn" onclick="openTab('team', this)">Team &amp; Contacts</button>
+        <button class="tab-btn" onclick="openTab('logs', this)">Activity Logs</button>
+        <button class="tab-btn" onclick="openTab('appointments', this)">Appointments</button>
+      </div>
+
+      <!-- Users Tab -->
+      <div id="tab-users" class="tab-panel active">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+          <h2 style="font-size:1.25rem; font-weight:700; color:var(--primary);">User Management</h2>
+          <button class="btn-primary-sm" onclick="openUserModal()">+ Add User</button>
+        </div>
+        <div id="usersMsg" class="alert alert-success hidden" style="margin-bottom:1rem;"></div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Full Name</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Roles Tab -->
+      <div id="tab-roles" class="tab-panel">
+        <h2 style="font-size:1.25rem; font-weight:700; color:var(--primary); margin-bottom:1.5rem;">Roles &amp; Permissions</h2>
+        <div id="rolesMsg" class="alert alert-success hidden" style="margin-bottom:1rem;"></div>
+        <div class="table-container" style="margin-bottom:2rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Role</th>
+                <th>Description</th>
+                <th>Permissions</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rolesBody"></tbody>
+          </table>
+        </div>
+        <div id="permEditor" class="hidden" style="margin-top:2rem;">
+          <h3 style="font-size:1.1rem; font-weight:600; color:var(--primary); margin-bottom:1rem;">Edit Permissions for <span id="permRoleName"></span></h3>
+          <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:1rem; margin-bottom:1.5rem;" id="permCheckboxes"></div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-primary-sm" onclick="saveRolePermissions()">Save Permissions</button>
+            <button class="btn-outline-sm" onclick="closePermEditor()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team & Founders Contacts Tab -->
+      <div id="tab-team" class="tab-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.5rem;">
+          <div>
+            <h2 style="font-size:1.25rem; font-weight:700; color:var(--primary);">Team &amp; Founders Contacts</h2>
+            <p class="text-muted text-sm">Changes saved here update the public Team, Contact, and Appointments pages immediately.</p>
+          </div>
+          <button class="btn-primary-sm" onclick="openTeamModal()">+ Add Team Member</button>
+        </div>
+        <div id="teamMsg" class="alert alert-success hidden" style="margin-bottom:1rem;"></div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Email</th>
+                <th>Phone / WhatsApp</th>
+                <th>Secondary Phone / WhatsApp</th>
+                <th>Visible</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="teamBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Logs Tab -->
+      <div id="tab-logs" class="tab-panel">
+        <h2 style="font-size:1.25rem; font-weight:700; color:var(--primary); margin-bottom:1.5rem;">Activity Logs</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Device</th>
+                <th>Action</th>
+                <th>Details</th>
+                <th>User</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Appointments Tab -->
+      <div id="tab-appointments" class="tab-panel">
+        <h2 style="font-size:1.25rem; font-weight:700; color:var(--primary); margin-bottom:1.5rem;">Appointment Management</h2>
+        <div id="apptsMsg" class="alert alert-success hidden" style="margin-bottom:1rem;"></div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appointmentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit User Modal -->
+  <div id="userModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; display:flex; align-items:center; justify-content:center;">
+    <div class="bg-white p-6 rounded-12 shadow-2xl w-full max-w-md border border-gray-200">
+      <h3 class="text-lg font-bold text-gray-900 mb-4" id="userModalTitle">Add User</h3>
+      <form id="userForm">
+        <input type="hidden" name="id">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Leave blank to keep current" minlength="8" autocomplete="new-password">
+          <p class="form-text">Only required for new users.</p>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select name="role_id" class="form-control" id="userRoleSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="is_active" class="form-control">
+            <option value="1">Active</option>
+            <option value="0">Disabled</option>
+          </select>
+        </div>
+        <div class="form-group flex gap-2" style="margin-top:1rem;">
+          <button type="button" class="btn-outline-sm flex-1" onclick="closeUserModal()">Cancel</button>
+          <button type="submit" class="btn-primary-sm flex-1">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Team Member Modal -->
+  <div id="teamModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:110; display:flex; align-items:center; justify-content:center; padding:1rem; overflow-y:auto;">
+    <div class="bg-white p-6 rounded-12 shadow-2xl w-full max-w-md border border-gray-200">
+      <h3 class="text-lg font-bold text-gray-900 mb-4" id="teamModalTitle">Edit Team Member</h3>
+      <form id="teamForm">
+        <input type="hidden" name="id">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" class="form-control" required placeholder="e.g. Mohamed Yousry Ragab">
+        </div>
+        <div class="form-group">
+          <label>Role / Title</label>
+          <input type="text" name="role" class="form-control" required placeholder="e.g. System Engineer, Co-Founder">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" class="form-control" placeholder="Optional">
+        </div>
+        <div class="form-group">
+          <label>Primary Phone &amp; WhatsApp</label>
+          <input type="tel" name="phone" class="form-control" placeholder="e.g. +201010148714">
+        </div>
+        <div class="form-group">
+          <label>Secondary Phone &amp; WhatsApp (Optional)</label>
+          <input type="tel" name="phone_secondary" class="form-control" placeholder="e.g. +33631444048">
+        </div>
+        <div class="form-group">
+          <label>Short Bio</label>
+          <textarea name="bio" class="form-control" rows="3" placeholder="Brief role &amp; expertise summary..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Show on Website (Team &amp; Contact Pages)</label>
+          <select name="is_featured" class="form-control">
+            <option value="1">Visible</option>
+            <option value="0">Hidden</option>
+          </select>
+        </div>
+        <div class="form-group flex gap-2" style="margin-top:1rem;">
+          <button type="button" class="btn-outline-sm flex-1" onclick="closeTeamModal()">Cancel</button>
+          <button type="submit" class="btn-primary-sm flex-1">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./assets/js/app.js"></script>
+  <script>
+    window.logout = function() {
+      removeToken();
+      window.location.href = "./login.html";
+    };
+
+    const token = getToken();
+    if (!token) { window.location.href = "./login.html"; }
+
+    let cachedRoles = [];
+
+    async function loadUserInfo() {
+      try {
+        const data = await api.get("/auth/me");
+        const u = data.user;
+        const roleName = u.role_name || esc(u.role) || "user";
+        if (roleName !== "admin" && roleName !== "manager") {
+          window.location.href = "./dashboard.html";
+          return;
+        }
+        document.getElementById("sidebarUser").textContent = u.full_name || u.username;
+        document.getElementById("sidebarRole").textContent = roleName;
+        document.getElementById("userDisplay").textContent = u.full_name || u.username;
+        document.getElementById("userDisplay").classList.remove("hidden");
+        window.currentUser = u;
+      } catch (e) { logout(); }
+    }
+
+    window.openTab = function(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      btn.classList.add("active");
+      if (tabId === "users") loadUsers();
+      if (tabId === "roles") loadRoles();
+      if (tabId === "team") loadTeamMembers();
+      if (tabId === "logs") loadLogs();
+      if (tabId === "appointments") loadAppointments();
+    };
+
+    // ---------- Users ----------
+    async function loadUsers() {
+      try {
+        const data = await api.get("/users");
+        const body = document.getElementById("usersBody");
+        body.innerHTML = data.users.map(u => `
+          <tr>
+            <td>${esc(u.username)}</td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(u.full_name) || '—'}</td>
+            <td><span class="badge badge-${esc(u.role_name) || esc(u.role)}">${esc(u.role_name)}</span></td>
+            <td><span class="badge ${u.is_active?'badge-user':'badge-viewer'}">${u.is_active?'Active':'Disabled'}</span></td>
+            <td>${new Date(u.created_at).toLocaleDateString()}</td>
+            <td>
+              <div style="display:flex; gap:0.3rem;">
+                <button class="btn-outline-sm" onclick="editUser(${esc(u.id)})">&#9998;</button>
+                ${u.role_name === 'admin' ? '<span style="color:var(--text-muted); padding:0.4rem;">&#10006;</span>' : `<button class="btn-danger-sm" onclick="deleteUser(${esc(u.id)})">&#10006;</button>`}
+              </div>
+            </td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        document.getElementById("usersBody").innerHTML = `<tr><td colspan="7">Failed to load users.</td></tr>`;
+      }
+    }
+
+    async function loadRolesForSelect(selectedRoleId = null) {
+      try {
+        const data = await api.get("/roles");
+        cachedRoles = data.roles;
+        const sel = document.getElementById("userRoleSelect");
+        sel.innerHTML = data.roles.map(r => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.description)})</option>`).join("");
+        if (selectedRoleId != null) {
+          sel.value = String(selectedRoleId);
+        }
+      } catch (e) {}
+    }
+
+    window.openUserModal = async function() {
+      document.getElementById("userModalTitle").textContent = "Add User";
+      const form = document.getElementById("userForm");
+      form.reset();
+      form.elements.id.value = "";
+      form.elements.password.value = "";
+      await loadRolesForSelect();
+      document.getElementById("userModal").classList.remove("hidden");
+    };
+
+    window.editUser = async function editUser(id) {
+      try {
+        const data = await api.get("/users");
+        const u = data.users.find(x => x.id === id);
+        if (!u) return;
+        const form = document.getElementById("userForm");
+        await loadRolesForSelect(u.role_id);
+        form.elements.id.value = u.id;
+        form.elements.username.value = u.username;
+        form.elements.email.value = u.email;
+        form.elements.full_name.value = u.full_name || "";
+        form.elements.password.value = "";
+        form.elements.role_id.value = String(u.role_id);
+        form.elements.is_active.value = String(u.is_active);
+        document.getElementById("userModalTitle").textContent = "Edit User";
+        document.getElementById("userModal").classList.remove("hidden");
+      } catch (e) { showToast("Failed to load user", "error"); }
+    };
+
+    window.deleteUser = async function deleteUser(id) {
+      if (!confirm("Delete this user?")) return;
+      try {
+        await api.delete(`/users/${id}`);
+        loadUsers();
+        showMsg("usersMsg", "User deleted.", "success");
+      } catch (err) { showToast(err.message || "Delete failed", "error"); }
+    };
+
+    window.closeUserModal = function closeUserModal() {
+      document.getElementById("userModal").classList.add("hidden");
+    };
+
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const id = form.elements.id.value;
+      const payload = {
+        username: form.elements.username.value,
+        email: form.elements.email.value,
+        full_name: form.elements.full_name.value,
+        role_id: parseInt(form.elements.role_id.value),
+        is_active: parseInt(form.elements.is_active.value),
+      };
+      if (form.elements.password.value) payload.password = form.elements.password.value;
+      try {
+        if (id) await api.put(`/users/${id}`, payload);
+        else await api.post("/users", payload);
+        closeUserModal();
+        loadUsers();
+        showMsg("usersMsg", id ? "User updated." : "User created.", "success");
+      } catch (err) { showToast(err.message || "Save failed", "error"); }
+    });
+
+    // ---------- Roles & Permissions ----------
+    async function loadRoles() {
+      try {
+        const rolesData = await api.get("/roles");
+        cachedRoles = rolesData.roles;
+        const body = document.getElementById("rolesBody");
+        body.innerHTML = cachedRoles.map(r => {
+          const permCount = (r.permissions || []).length;
+          return `
+            <tr>
+              <td><strong>${esc(r.name)}</strong></td>
+              <td>${esc(r.description)}</td>
+              <td><span class="badge badge-${esc(r.name)}">${permCount} permissions</span></td>
+              <td><button class="btn-primary-sm" data-role-name="${esc(r.name)}" onclick="editRolePermissions(${Number(r.id)}, this.dataset.roleName)">Edit</button></td>
+            </tr>
+          `;
+        }).join("");
+      } catch (e) {
+        document.getElementById("rolesBody").innerHTML = `<tr><td colspan="4">Failed to load roles.</td></tr>`;
+      }
+    }
+
+    window.editRolePermissions = async function(roleId, roleName) {
+      try {
+        const [rolesData, permsData] = await Promise.all([api.get("/roles"), api.get("/permissions")]);
+        cachedRoles = rolesData.roles;
+        const roleObj = cachedRoles.find(r => r.id === roleId);
+        const activePerms = new Set((roleObj && roleObj.permissions) || []);
+        const allPerms = permsData.permissions;
+        const container = document.getElementById("permCheckboxes");
+        container.innerHTML = allPerms.map(p => `
+          <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.9rem; cursor:pointer;">
+            <input type="checkbox" name="permissions" value="${esc(p.name)}" ${activePerms.has(p.name) ? 'checked' : ''}>
+            ${esc(p.name)} <span style="color:var(--text-muted); font-size:0.8rem;">(${esc(p.module)}:${esc(p.action)})</span>
+          </label>
+        `).join("");
+        document.getElementById("permRoleName").textContent = roleName;
+        window.editingRoleId = roleId;
+        document.getElementById("permEditor").classList.remove("hidden");
+      } catch (e) { showToast("Failed to load permissions", "error"); }
+    };
+
+    window.closePermEditor = function() {
+      document.getElementById("permEditor").classList.add("hidden");
+    };
+
+    window.saveRolePermissions = async function() {
+      const checked = Array.from(document.querySelectorAll('input[name="permissions"]:checked')).map(i => i.value);
+      try {
+        await api.put(`/roles/${window.editingRoleId}/permissions`, { permissions: checked });
+        closePermEditor();
+        loadRoles();
+        showMsg("rolesMsg", "Role permissions updated.", "success");
+      } catch (err) { showToast(err.message || "Failed to save", "error"); }
+    };
+
+    // ---------- Team & Founders Contacts ----------
+    let cachedTeam = [];
+
+    async function loadTeamMembers() {
+      try {
+        const data = await api.get("/team/all");
+        cachedTeam = data.team || [];
+        const body = document.getElementById("teamBody");
+        if (!cachedTeam.length) {
+          body.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No team members yet. Click "+ Add Team Member" to add one.</td></tr>`;
+          return;
+        }
+        body.innerHTML = cachedTeam.map(m => `
+          <tr>
+            <td><strong>${esc(m.name)}</strong></td>
+            <td>${esc(m.role)}</td>
+            <td>${esc(m.email) || '—'}</td>
+            <td><span dir="ltr">${esc(m.phone) || '—'}</span></td>
+            <td><span dir="ltr">${esc(m.phone_secondary) || '—'}</span></td>
+            <td><span class="badge ${m.is_featured ? 'badge-user' : 'badge-viewer'}">${m.is_featured ? 'Visible' : 'Hidden'}</span></td>
+            <td>
+              <div style="display:flex; gap:0.35rem;">
+                <button class="btn-outline-sm" onclick="editTeamMember(${Number(m.id)})" title="Edit">&#9998;</button>
+                <button class="btn-danger-sm" onclick="deleteTeamMember(${Number(m.id)})" title="Delete">&#10006;</button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        document.getElementById("teamBody").innerHTML = `<tr><td colspan="7">Failed to load team members.</td></tr>`;
+      }
+    }
+
+    window.openTeamModal = function() {
+      document.getElementById("teamModalTitle").textContent = "Add Team Member";
+      const form = document.getElementById("teamForm");
+      form.reset();
+      form.elements.id.value = "";
+      form.elements.is_featured.value = "1";
+      document.getElementById("teamModal").classList.remove("hidden");
+    };
+
+    window.editTeamMember = function(id) {
+      const m = cachedTeam.find(x => Number(x.id) === Number(id));
+      if (!m) return;
+      const form = document.getElementById("teamForm");
+      form.elements.id.value = m.id;
+      form.elements.name.value = m.name || "";
+      form.elements.role.value = m.role || "";
+      form.elements.email.value = m.email || "";
+      form.elements.phone.value = m.phone || "";
+      form.elements.phone_secondary.value = m.phone_secondary || "";
+      form.elements.bio.value = m.bio || "";
+      form.elements.is_featured.value = m.is_featured ? "1" : "0";
+      document.getElementById("teamModalTitle").textContent = "Edit Team Member";
+      document.getElementById("teamModal").classList.remove("hidden");
+    };
+
+    window.closeTeamModal = function() {
+      document.getElementById("teamModal").classList.add("hidden");
+    };
+
+    window.deleteTeamMember = async function(id) {
+      if (!confirm("Delete this team member?")) return;
+      try {
+        await api.delete(`/team/${id}`);
+        loadTeamMembers();
+        showMsg("teamMsg", "Team member deleted.", "success");
+      } catch (err) {
+        showToast(err.message || "Delete failed", "error");
+      }
+    };
+
+    document.getElementById("teamForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const id = f.elements.id.value;
+      const payload = {
+        name: f.elements.name.value.trim(),
+        role: f.elements.role.value.trim(),
+        email: f.elements.email.value.trim(),
+        phone: f.elements.phone.value.trim(),
+        phone_secondary: f.elements.phone_secondary.value.trim(),
+        whatsapp: f.elements.phone.value.trim(),
+        bio: f.elements.bio.value.trim(),
+        is_featured: parseInt(f.elements.is_featured.value, 10),
+      };
+      try {
+        if (id) await api.put(`/team/${id}`, payload);
+        else await api.post("/team", payload);
+        closeTeamModal();
+        loadTeamMembers();
+        showMsg("teamMsg", id ? "Team member updated!" : "Team member added!", "success");
+      } catch (err) {
+        showToast(err.message || "Save failed", "error");
+      }
+    });
+
+    document.getElementById("teamModal").addEventListener("click", (e) => {
+      if (e.target.id === "teamModal") closeTeamModal();
+    });
+
+    // ---------- Logs ----------
+    async function loadLogs() {
+      try {
+        const data = await api.get("/logs");
+        const body = document.getElementById("logsBody");
+        if (!data.logs || data.logs.length === 0) {
+          body.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No activity logs yet.</td></tr>`;
+          return;
+        }
+        body.innerHTML = data.logs.map(l => `
+          <tr>
+            <td>${new Date(l.created_at).toLocaleString()}</td>
+            <td>${esc(l.device_name)}</td>
+            <td>${esc(l.action)}</td>
+            <td>${esc(l.details) || '—'}</td>
+            <td>${esc(l.user_name) || 'system'}</td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        document.getElementById("logsBody").innerHTML = `<tr><td colspan="5">Failed to load logs.</td></tr>`;
+      }
+    }
+
+    // ---------- Appointments ----------
+    async function loadAppointments() {
+      try {
+        const data = await api.get("/appointments");
+        const body = document.getElementById("appointmentsBody");
+        if (!data.appointments || data.appointments.length === 0) {
+          body.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No appointments booked yet.</td></tr>`;
+          return;
+        }
+        body.innerHTML = data.appointments.map(a => `
+          <tr>
+            <td>${esc(a.customer_name)}</td>
+            <td>${esc(a.customer_email)}</td>
+            <td>${esc(a.service_type)}</td>
+            <td>${esc(a.appointment_date)}</td>
+            <td>${esc(a.appointment_time)}</td>
+            <td>
+              <select onchange="updateAppointmentStatus(${esc(a.id)}, this.value)" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">
+                <option value="pending" ${a.status === 'pending' ? 'selected' : ''}>Pending</option>
+                <option value="confirmed" ${a.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option value="completed" ${a.status === 'completed' ? 'selected' : ''}>Completed</option>
+                <option value="cancelled" ${a.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+            </td>
+            <td>
+              <button class="btn-danger-sm" onclick="deleteAppointment(${esc(a.id)})">&#10006;</button>
+            </td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        document.getElementById("appointmentsBody").innerHTML = `<tr><td colspan="7">Failed to load appointments.</td></tr>`;
+      }
+    }
+
+    window.updateAppointmentStatus = async function(id, status) {
+      try {
+        await api.put(`/appointments/${id}`, { status });
+        showMsg("apptsMsg", "Appointment status updated to " + status, "success");
+        loadAppointments();
+      } catch (err) {
+        showToast(err.message || "Failed to update appointment", "error");
+        loadAppointments();
+      }
+    };
+
+    window.deleteAppointment = async function(id) {
+      if (!confirm("Delete this appointment?")) return;
+      try {
+        await api.delete(`/appointments/${id}`);
+        showMsg("apptsMsg", "Appointment deleted.", "success");
+        loadAppointments();
+      } catch (err) {
+        showToast(err.message || "Delete failed", "error");
+      }
+    };
+
+    function showMsg(id, text, type) {
+      const m = document.getElementById(id);
+      m.textContent = text;
+      m.className = `alert alert-${type}`;
+      m.classList.remove("hidden");
+      setTimeout(() => m.classList.add("hidden"), 3000);
+    }
+
+    document.getElementById("userModal").addEventListener("click", (e) => {
+      if (e.target.id === "userModal") closeUserModal();
+    });
+
+    loadUserInfo().then(() => {
+      loadUsers();
+      loadTeamMembers();
+      loadAppointments();
+    });
+  </script>
+</body>
+</html>

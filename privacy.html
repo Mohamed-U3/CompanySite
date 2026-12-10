@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy for U3 Smart - How we collect, use, and protect your personal information.">
+  <title>Privacy Policy | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <nav class="navbar" aria-label="Main">
+    <div class="navbar-inner">
+      <a href="./" class="logo" aria-label="U3 Smart home">
+        <img src="./assets/images/logo.svg" alt="" class="logo-mark" width="40" height="40">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./" class="nav-link">Home</a>
+        <a href="./services.html" class="nav-link">Services</a>
+        <a href="./case-studies.html" class="nav-link">Portfolio</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a>
+        <a href="./team.html" class="nav-link">Studio</a>
+        <a href="./company.html" class="nav-link">About</a>
+        <a href="./contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+
+  
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <img src="./assets/images/logo.svg" alt="" style="width:32px; height:32px; border-radius:8px;">
+        <h3>U3 Smart</h3>
+      </div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav aria-label="Mobile">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html">Services</a></li>
+        <li><a href="./case-studies.html">Portfolio</a></li>
+        <li><a href="./team.html">Studio</a></li>
+        <li><a href="./company.html">About</a></li>        <li><a href="./contact.html">Contact</a></li>
+        <li><a href="./appointments.html">Book Consultation</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Client Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <section class="section">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 2rem;">Privacy Policy</h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7;">Last updated: December 2026</p>
+
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 2rem; margin-bottom: 1rem;">1. Information We Collect</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem;">
+        We collect information you provide directly to us, such as your name, email address, phone number, and company name when you fill out our contact or inquiry forms.
+      </p>
+
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 2rem; margin-bottom: 1rem;">2. How We Use Your Information</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem;">
+        We use your information to respond to your inquiries, provide services, send updates, and improve our website and offerings.
+      </p>
+
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 2rem; margin-bottom: 1rem;">3. Information Sharing</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem;">
+        We do not sell or rent your personal information to third parties. We may share information with service providers who help us operate our business.
+      </p>
+
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 2rem; margin-bottom: 1rem;">4. Data Security</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem;">
+        We implement appropriate security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction.
+      </p>
+
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 2rem; margin-bottom: 1rem;">5. Contact Us</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem;">
+        If you have questions about this Privacy Policy, contact us at concierge@u3smart.com.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <img src="./assets/images/logo.svg" alt="" style="width:38px; height:38px; border-radius:10px;">
+          <h4 style="margin-bottom:0;">U3 Smart</h4>
+        </div>
+        <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Capabilities</h4>
+        <ul>
+          <li><a href="./services.html">Smart Residence Implementation</a></li>
+          <li><a href="./services.html">Architectural IoT Consulting</a></li>
+          <li><a href="./products.html">Device Collection</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color:#fde68a; font-weight:700;">3D Smart Home Live Demo &#8599;</a></li>
+          <li><a href="./company.html">About U3 Smart</a></li>
+          <li><a href="./team.html">Leadership &amp; Engineers</a></li>
+          <li><a href="./case-studies.html">Case Studies</a></li>        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Client Care</h4>
+        <ul>
+          <li><a href="./appointments.html">Book Consultation</a></li>
+          <li><a href="./support.html">Support Center</a></li>
+          <li><a href="./contact.html">Contact Studio</a></li>
+          <li><a href="./login.html">Client Portal Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
+  </footer>
+
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>

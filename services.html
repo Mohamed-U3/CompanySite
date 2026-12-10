@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="U3 Smart services: smart residence design and installation, IoT consulting, bespoke firmware and cloud, and 24/7 care.">
+  <title>Services | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar" aria-label="Main">
+    <div class="navbar-inner">
+      <a href="./" class="logo" aria-label="U3 Smart home">
+        <img src="./assets/images/logo.svg" alt="" class="logo-mark" width="40" height="40">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./" class="nav-link">Home</a>
+        <a href="./services.html" class="nav-link active" aria-current="page">Services</a>
+        <a href="./case-studies.html" class="nav-link">Portfolio</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a>
+        <a href="./team.html" class="nav-link">Studio</a>
+        <a href="./company.html" class="nav-link">About</a>
+        <a href="./contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+  <!-- Mobile Menu Overlay -->
+  
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <img src="./assets/images/logo.svg" alt="" style="width:32px; height:32px; border-radius:8px;">
+        <h3>U3 Smart</h3>
+      </div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav aria-label="Mobile">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html" aria-current="page" class="active">Services</a></li>
+        <li><a href="./case-studies.html">Portfolio</a></li>
+        <li><a href="./team.html">Studio</a></li>
+        <li><a href="./company.html">About</a></li>        <li><a href="./contact.html">Contact</a></li>
+        <li><a href="./appointments.html">Book Consultation</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Client Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2.25rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Our Services</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Professional IoT implementation, consulting, and development for homes and businesses.</p>
+  </section>
+
+  <!-- Interactive 3D Smart Home Requirements Configurator -->
+  <section id="planner-3d" class="section" style="padding-top: 2.5rem; padding-bottom: 2.5rem;">
+    <div class="section-header text-center" style="max-width: 860px; margin: 0 auto 2rem;">
+      <span class="section-kicker" data-i18n="plannerKicker">Interactive 3D System Configurator</span>
+      <h2 style="font-size: clamp(1.85rem, 3.2vw, 2.5rem); font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;" data-i18n="plannerTitle">Design Your Smart Home &amp; Preview It Live in 3D</h2>
+      <p style="color: var(--text-muted); font-size: 1.02rem; line-height: 1.65;" data-i18n="plannerSub">Choose multiple floors (including Underground B1), up to 28 rooms, up to 120 lighting circuits, security cameras &amp; sirens, or add any custom smart feature — then test your exact setup live in 3D (or explore our Default 3D Demo anytime).</p>
+    </div>
+
+    <div class="planner-3d-shell">
+      <div class="planner-grid">
+        <!-- Left Panel: Categorized Client Requirements -->
+        <div class="planner-controls" aria-label="Smart home requirements configurator">
+          <div class="planner-tabs" role="tablist" aria-label="Smart home solution categories">
+            <button type="button" class="planner-tab-btn active" data-tab="setup" role="tab" aria-selected="true">
+              <span class="planner-tab-icon">&#127968;</span>
+              <span data-i18n="tabSetup">Setup</span>
+            </button>
+            <button type="button" class="planner-tab-btn" data-tab="living" role="tab">
+              <span class="planner-tab-icon">&#10024;</span>
+              <span data-i18n="tabLiving">Living</span>
+            </button>
+            <button type="button" class="planner-tab-btn" data-tab="safety" role="tab">
+              <span class="planner-tab-icon">&#128737;&#65039;</span>
+              <span data-i18n="tabSafety">Safety</span>
+            </button>
+            <button type="button" class="planner-tab-btn" data-tab="energy" role="tab">
+              <span class="planner-tab-icon">&#9889;</span>
+              <span data-i18n="tabEnergy">Energy</span>
+            </button>
+            <button type="button" class="planner-tab-btn" data-tab="control" role="tab">
+              <span class="planner-tab-icon">&#129302;</span>
+              <span data-i18n="tabControl">Control</span>
+            </button>
+          </div>
+
+          <!-- TAB 1: Property Setup, Presets, Architecture & Core Sliders -->
+          <div class="planner-tab-panel active" data-panel="setup">
+            <div class="planner-slider-box">
+              <div class="planner-group-label" data-i18n="lblPropertyType">Property Type</div>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill active" data-property-type="apartment" data-i18n="propApartment">Apartment</button>
+                <button type="button" class="planner-pill" data-property-type="villa" data-i18n="propVilla">Villa / Luxury</button>
+                <button type="button" class="planner-pill" data-property-type="office" data-i18n="propOffice">Office</button>
+                <button type="button" class="planner-pill" data-property-type="hotel" data-i18n="propHotel">Hotel Suite</button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-group-label" data-i18n="lblPresets">Quick Package Starting Points</div>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill" data-preset="starter" data-i18n="presetStarter">Smart Starter</button>
+                <button type="button" class="planner-pill" data-preset="comfort" data-i18n="presetComfort">Smart Comfort</button>
+                <button type="button" class="planner-pill" data-preset="security" data-i18n="presetSecurity">Smart Security</button>
+                <button type="button" class="planner-pill" data-preset="energy" data-i18n="presetEnergy">Smart Energy</button>
+                <button type="button" class="planner-pill" data-preset="premium" data-i18n="presetPremium">Premium Full</button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-group-label" data-i18n="lblArchitecture">System Architecture</div>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill active" data-arch="hybrid" data-i18n="archHybrid">Hybrid (Recommended)</button>
+                <button type="button" class="planner-pill" data-arch="wireless" data-i18n="archWireless">Wireless Mesh</button>
+                <button type="button" class="planner-pill" data-arch="wired" data-i18n="archWired">Wired KNX / DALI</button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head" style="margin-bottom: 0.5rem;">
+                <span class="planner-group-label" style="margin-bottom: 0;" data-i18n="lblSelectFloors">Select Floors (Including Underground)</span>
+                <span class="planner-slider-val" id="cfgFloorsVal">1</span>
+              </div>
+              <div class="planner-zone-grid" id="plannerFloorToggleGrid">
+                <button type="button" class="planner-zone-chip" data-floor-toggle="B1" aria-pressed="false">
+                  <span data-i18n="flB1">&#11015;&#65039; Underground (B1)</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip active" data-floor-toggle="GF" aria-pressed="true">
+                  <span data-i18n="flGF">&#127968; Ground Floor (GF)</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip" data-floor-toggle="1F" aria-pressed="false">
+                  <span data-i18n="fl1F">&#127970; First Floor (1F)</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip" data-floor-toggle="2F" aria-pressed="false">
+                  <span data-i18n="fl2F">&#9728;&#65039; Second / Roof (2F)</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head" style="margin-bottom: 0.5rem;">
+                <span class="planner-group-label" style="margin-bottom: 0;" data-i18n="lblSelectRooms">Select Indoor Rooms (Up to 28 Rooms)</span>
+                <span class="planner-slider-val" id="cfgRoomsVal">5</span>
+              </div>
+              <div id="plannerRoomGrid" data-no-i18n></div>
+              <div style="margin-top: 0.7rem;">
+                <div class="planner-group-label" style="margin-bottom: 0.35rem;" data-i18n="lblAddRoom">Add Extra Custom Room</div>
+                <div class="planner-custom-row">
+                  <input type="text" id="customRoomInput" class="planner-custom-input" placeholder="e.g. Library, Wine Cellar, Spa..." data-i18n-placeholder="phCustomRoom" maxlength="36">
+                  <select id="customRoomFloor" class="planner-custom-select" aria-label="Floor for custom room">
+                    <option value="B1">B1</option>
+                    <option value="GF" selected>GF</option>
+                    <option value="1F">1F</option>
+                    <option value="2F">2F</option>
+                  </select>
+                  <button type="button" id="addCustomRoomBtn" class="planner-mini-btn active" data-i18n="btnAddRoom">+ Add</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head" style="margin-bottom: 0.5rem;">
+                <span class="planner-group-label" style="margin-bottom: 0;" data-i18n="lblSelectOutdoor">Select Outdoor Zones (Optional)</span>
+                <span class="planner-slider-val" id="cfgOutdoorVal">0</span>
+              </div>
+              <div class="planner-zone-grid" id="plannerOutdoorGrid">
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="gardenIrrigationEnabled" aria-pressed="false">
+                  <span data-i18n="zoneGarden">&#127793; Garden &amp; Irrigation</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="poolAutomationEnabled" aria-pressed="false">
+                  <span data-i18n="zonePool">&#127946; Swimming Pool</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="gateGarageEnabled" aria-pressed="false">
+                  <span data-i18n="zoneGate">&#128663; Main Gate &amp; Garage</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="solarBatteryEnabled" aria-pressed="false">
+                  <span data-i18n="zoneSolar">&#9728;&#65039; Solar &amp; Battery</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+                <button type="button" class="planner-zone-chip outdoor-chip" data-outdoor-prop="evChargerEnabled" aria-pressed="false">
+                  <span data-i18n="zoneEv">&#9889; EV Charger</span>
+                  <span class="zone-check">&#10003;</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head">
+                <label for="cfgSwitches" data-i18n="plannerSwitches">Lighting Switches / Relays (Up to 120)</label>
+                <span class="planner-slider-val" id="cfgSwitchesVal">20</span>
+              </div>
+              <input type="range" id="cfgSwitches" class="planner-range" min="4" max="120" step="1" value="20">
+            </div>
+
+            <div class="planner-slider-box">
+              <div class="planner-slider-head">
+                <label for="cfgCameras" data-i18n="plannerCameras">CCTV Security Cameras (Up to 12)</label>
+                <span class="planner-slider-val" id="cfgCamerasVal">2</span>
+              </div>
+              <input type="range" id="cfgCameras" class="planner-range" min="0" max="12" step="1" value="2">
+            </div>
+          </div>
+
+          <!-- TAB 2: Smart Living (Lighting, Curtains, HVAC, Audio, Appliances, Bathroom) -->
+          <div class="planner-tab-panel" data-panel="living">
+            <div class="planner-toggle-list">
+              <label class="planner-toggle-card active" for="cfgDefiter">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerDefiter">2-Way Defiter Wall Switches</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerDefiterSub">100% fail-safe physical wall switches (works even if server/Wi-Fi is OFF)</span>
+                </span>
+                <input type="checkbox" id="cfgDefiter" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgRgb">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optRgb">RGB, Dimming &amp; Circadian Lighting</span>
+                  <span class="planner-toggle-sub" data-i18n="optRgbSub">Tunable warm-to-cool white, dimming, cove strips &amp; Party/Movie ambiance</span>
+                </span>
+                <input type="checkbox" id="cfgRgb" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgMotion">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optMotion">Motion, Presence &amp; Night-Path Lighting</span>
+                  <span class="planner-toggle-sub" data-i18n="optMotionSub">Automatic corridor night-path, step lighting &amp; occupancy triggers</span>
+                </span>
+                <input type="checkbox" id="cfgMotion" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgCurtains">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optCurtains">Motorized Smart Curtains &amp; Blinds</span>
+                  <span class="planner-toggle-sub" data-i18n="optCurtainsSub">Sunlight/sunrise schedules, Movie privacy &amp; manual override (animated in 3D)</span>
+                </span>
+                <input type="checkbox" id="cfgCurtains" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgAc">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerAc">Smart AC / HVAC &amp; Air Quality</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerAcSub">Smart thermostat/IR AC control, temp, humidity &amp; CO2 monitoring</span>
+                </span>
+                <input type="checkbox" id="cfgAc" checked>
+              </label>
+
+              <label class="planner-toggle-card" for="cfgAudio">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optAudio">Multi-Room Audio &amp; Home Cinema</span>
+                  <span class="planner-toggle-sub" data-i18n="optAudioSub">Independent ceiling audio zones, background music &amp; announcements</span>
+                </span>
+                <input type="checkbox" id="cfgAudio">
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgTv">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerTv">Smart TV &amp; Compatible Appliances</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerTvSub">Live TV dashboard/cameras, smart water heater, coffee &amp; washer alerts</span>
+                </span>
+                <input type="checkbox" id="cfgTv" checked>
+              </label>
+
+              <label class="planner-toggle-card" for="cfgBathroom">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optBathroom">Smart Bathroom Automation</span>
+                  <span class="planner-toggle-sub" data-i18n="optBathroomSub">Backlit smart mirror, humidity exhaust fan &amp; heated-floor control</span>
+                </span>
+                <input type="checkbox" id="cfgBathroom">
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 3: Smart Protection (Security, Access, Gates, Fire/Gas, Water-Leak, Elderly Care) -->
+          <div class="planner-tab-panel" data-panel="safety">
+            <div class="planner-toggle-list">
+              <label class="planner-toggle-card active" for="cfgLock">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerLock">Biometric Smart Lock &amp; Video Doorbell</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerLockSub">Fingerprint, PIN/RFID, temporary guest access &amp; video doorbell intercom</span>
+                </span>
+                <input type="checkbox" id="cfgLock" checked>
+              </label>
+
+              <label class="planner-toggle-card" for="cfgContacts">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optContacts">Door/Window Contact &amp; Perimeter Sensors</span>
+                  <span class="planner-toggle-sub" data-i18n="optContactsSub">Instant open-door/window alerts, glass-break &amp; Away Mode arming</span>
+                </span>
+                <input type="checkbox" id="cfgContacts">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgSirens">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optSirens">Indoor/Outdoor Sirens &amp; Perimeter Beams</span>
+                  <span class="planner-toggle-sub" data-i18n="optSirensSub">High-decibel intrusion sirens, strobe beacons &amp; infrared garden fence beams</span>
+                </span>
+                <input type="checkbox" id="cfgSirens">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgBasementSafety">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optBasementSafety">Underground Sump Pump, Flood &amp; CO Protection</span>
+                  <span class="planner-toggle-sub" data-i18n="optBasementSafetySub">Dedicated B1 basement water-level sump pump automation, flood &amp; exhaust CO sensors</span>
+                </span>
+                <input type="checkbox" id="cfgBasementSafety">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgGate">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optGate">Automatic Main Gate &amp; Smart Garage</span>
+                  <span class="planner-toggle-sub" data-i18n="optGateSub">Remote sliding gate, garage bay &amp; gate-left-open alerts (animated in 3D)</span>
+                </span>
+                <input type="checkbox" id="cfgGate">
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgFireGas">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optFireGas">Fire, Smoke &amp; Gas Safety (+ Shutoff Valve)</span>
+                  <span class="planner-toggle-sub" data-i18n="optFireGasSub">Certified smoke/CO/gas leak alerts &amp; approved automatic gas shutoff valve</span>
+                </span>
+                <input type="checkbox" id="cfgFireGas" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgWaterLeak">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optWaterLeak">Water-Leak Sensors &amp; Auto Water Shutoff</span>
+                  <span class="planner-toggle-sub" data-i18n="optWaterLeakSub">Kitchen/bathroom flood pucks + motorized main valve shutoff protection</span>
+                </span>
+                <input type="checkbox" id="cfgWaterLeak" checked>
+              </label>
+
+              <label class="planner-toggle-card" for="cfgElderly">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optElderly">Elderly Care &amp; Accessibility Kit</span>
+                  <span class="planner-toggle-sub" data-i18n="optElderlySub">Bedside SOS emergency call button, night-path lights &amp; family alerts</span>
+                </span>
+                <input type="checkbox" id="cfgElderly">
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 4: Smart Energy & Outdoor (Meter, Solar, EV, Garden, Pool) -->
+          <div class="planner-tab-panel" data-panel="energy">
+            <div class="planner-toggle-list">
+              <label class="planner-toggle-card" for="cfgEnergy">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optEnergy">Whole-Home Energy Meter &amp; Load Shedding</span>
+                  <span class="planner-toggle-sub" data-i18n="optEnergySub">Circuit-level kW monitoring, standby detection &amp; priority peak-load control</span>
+                </span>
+                <input type="checkbox" id="cfgEnergy">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgSolar">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optSolar">Solar Inverter &amp; Battery Monitoring</span>
+                  <span class="planner-toggle-sub" data-i18n="optSolarSub">Live solar/grid/battery/generator telemetry (spawns 3D solar array)</span>
+                </span>
+                <input type="checkbox" id="cfgSolar">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgEv">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optEv">EV Charger Load Coordination</span>
+                  <span class="planner-toggle-sub" data-i18n="optEvSub">Smart garage wallbox balanced against total home electrical load</span>
+                </span>
+                <input type="checkbox" id="cfgEv">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgGarden">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optGarden">Smart Garden Irrigation &amp; Outdoor Lights</span>
+                  <span class="planner-toggle-sub" data-i18n="optGardenSub">Soil-moisture &amp; weather-aware sprinklers + garden path bollards in 3D</span>
+                </span>
+                <input type="checkbox" id="cfgGarden">
+              </label>
+
+              <label class="planner-toggle-card" for="cfgPool">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="optPool">Swimming Pool Automation</span>
+                  <span class="planner-toggle-sub" data-i18n="optPoolSub">Pool temperature, pump schedule, water level &amp; LED underwater scenes</span>
+                </span>
+                <input type="checkbox" id="cfgPool">
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 5: Smart Intelligence & Interfaces -->
+          <div class="planner-tab-panel" data-panel="control">
+            <div class="planner-toggle-list">
+              <label class="planner-toggle-card active" for="cfgTablet">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerTablet">Wall-Mounted Tablet &amp; 3D Digital Twin</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerTabletSub">Dedicated flush architectural touchscreen + interactive floor-plan dashboard</span>
+                </span>
+                <input type="checkbox" id="cfgTablet" checked>
+              </label>
+
+              <label class="planner-toggle-card active" for="cfgAlexa">
+                <span>
+                  <span class="planner-toggle-title" data-i18n="plannerAlexa">Voice Control &amp; AI Home Assistant</span>
+                  <span class="planner-toggle-sub" data-i18n="plannerAlexaSub">Natural-language scenes, Alexa/Echo integration &amp; smart energy/camera insights</span>
+                </span>
+                <input type="checkbox" id="cfgAlexa" checked>
+              </label>
+            </div>
+
+            <div class="planner-slider-box" style="margin-top: 0.75rem;">
+              <div class="planner-group-label" data-i18n="lblCustomFeatures">Add Any Custom Smart Feature</div>
+              <p style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.5rem; line-height: 1.45;" data-i18n="lblCustomFeaturesSub">Want a custom automation not listed above? Type it below or tap a quick suggestion to spawn it live in 3D &amp; include it in your proposal.</p>
+              <div class="planner-custom-row">
+                <input type="text" id="customFeatureInput" class="planner-custom-input" placeholder="e.g. Smart Elevator, Sauna, Pergola..." data-i18n-placeholder="phCustomFeature" maxlength="44">
+                <button type="button" id="addCustomFeatureBtn" class="planner-mini-btn active" data-i18n="btnAddFeature">+ Add Feature</button>
+              </div>
+              <div class="planner-pill-row" style="margin-top: 0.55rem;">
+                <button type="button" class="planner-pill" data-quick-feature="Smart Elevator" data-i18n="qfElevator">+ Smart Elevator</button>
+                <button type="button" class="planner-pill" data-quick-feature="Motorized Pergola" data-i18n="qfPergola">+ Motorized Pergola</button>
+                <button type="button" class="planner-pill" data-quick-feature="Sauna &amp; Spa Control" data-i18n="qfSauna">+ Sauna &amp; Spa</button>
+                <button type="button" class="planner-pill" data-quick-feature="Smart Water Tank &amp; Pump" data-i18n="qfTank">+ Water Tank &amp; Pump</button>
+                <button type="button" class="planner-pill" data-quick-feature="Smart Pet Care" data-i18n="qfPet">+ Smart Pet Care</button>
+                <button type="button" class="planner-pill" data-quick-feature="Home Cinema Projector" data-i18n="qfCinema">+ Cinema Projector</button>
+              </div>
+              <div id="customFeatureList" class="planner-custom-chips" data-no-i18n></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Live 3D WebGL Stage + Scene Simulator + Proposal Summary -->
+        <div class="planner-stage">
+          <div class="planner-canvas-card">
+            <div class="planner-toolbar">
+              <div class="planner-toolbar-group">
+                <button type="button" class="planner-mini-btn" id="plannerServerBtn" data-no-i18n>Home Server: ON (~12ms LAN)</button>
+                <button type="button" class="planner-mini-btn" id="plannerLightsBtn" data-i18n="plannerLightsAll">Toggle All Lights</button>
+              </div>
+              <div class="planner-toolbar-group">
+                <button type="button" class="planner-mini-btn active" id="plannerOrbitBtn" data-i18n="plannerAutoOrbit">Auto-Orbit</button>
+                <button type="button" class="planner-mini-btn" id="plannerDayBtn" data-i18n="plannerDayNight">Day / Evening</button>
+                <button type="button" class="planner-mini-btn" id="plannerResetBtn" data-i18n="plannerResetCam">Reset 3D View</button>
+              </div>
+            </div>
+
+            <!-- Floor View Switcher + Default Demo vs. Live Custom Test Bar -->
+            <div class="planner-floor-bar">
+              <span id="plannerModePill" class="planner-mode-pill" data-no-i18n>Default 3D Demo Showcase</span>
+              <div id="plannerFloorBtns" class="planner-toolbar-group" data-no-i18n></div>
+              <div class="planner-toolbar-group" style="margin-inline-start: auto;">
+                <button type="button" class="planner-mini-btn active" id="plannerTestDemoBtn" data-i18n="btnTestIn3D">&#9654; Test Setup in 3D</button>
+                <button type="button" class="planner-mini-btn" id="plannerResetDefaultBtn" data-i18n="btnResetDefault">&#8634; Default 3D Demo</button>
+              </div>
+            </div>
+
+            <!-- Live Integrated Home Scenes Bar -->
+            <div class="planner-scenes-bar">
+              <span class="planner-scenes-label" data-i18n="lblLiveScenes">Live Scenes:</span>
+              <button type="button" class="planner-scene-btn active" data-scene="welcome" data-i18n="sceneWelcome">&#127969; Welcome Home</button>
+              <button type="button" class="planner-scene-btn" data-scene="movie" data-i18n="sceneMovie">&#127916; Movie Mode</button>
+              <button type="button" class="planner-scene-btn" data-scene="goodnight" data-i18n="sceneNight">&#127769; Good Night</button>
+              <button type="button" class="planner-scene-btn" data-scene="party" data-i18n="sceneParty">&#127881; Party RGB</button>
+              <button type="button" class="planner-scene-btn" data-scene="away" data-i18n="sceneAway">&#128274; Away Mode</button>
+              <button type="button" class="planner-scene-btn safety-btn" data-scene="safety" data-i18n="sceneSafety">&#9888;&#65039; Kitchen Safety Test</button>
+            </div>
+
+            <div class="planner-canvas-wrap">
+              <canvas id="plannerGlCanvas" aria-label="Interactive 3D Smart Home Visualization"></canvas>
+              <canvas id="plannerHudCanvas" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="planner-canvas-tip">
+              <span data-i18n="plannerTip">Drag to orbit 3D &bull; Scroll/Pinch to zoom &bull; Click glowing SW switches, room labels, Curtains, Gate, Alexa, Lock, or SOS directly in 3D</span>
+            </div>
+          </div>
+
+          <div class="planner-bom-card">
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: #fde68a; margin-bottom: 0.25rem;" data-i18n="plannerBomTitle">Your Custom U3 Smart Architecture Summary</h3>
+            <div id="plannerBomGrid" class="planner-bom-grid" data-no-i18n></div>
+            <div class="planner-note-box" data-i18n="plannerDisclaimer">
+              Technical Scope Note: Final hardware selection, wiring/neutral availability, protocol compatibility, and quotation are confirmed following an on-site engineering survey. Life-safety and accessibility features complement — and never replace — certified independent alarm systems.
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; position: relative; z-index: 3;">
+              <a href="./contact.html?service=smart-home-implementation&amp;from=planner" id="plannerQuoteBtn" class="btn-primary" data-no-magnetic data-i18n="plannerQuoteBtn">Request Quote for This Exact Setup</a>
+              <a href="./appointments.html?service=Smart%20Home%20Implementation&amp;from=planner" id="plannerBookBtn" class="btn-outline" data-no-magnetic data-i18n="plannerBookBtn">Book Consultation With This Plan</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Core Value Pillars -->
+  <section class="section" style="padding-top: 1.5rem; padding-bottom: 2.5rem;">
+    <div class="section-header text-center" style="max-width: 740px; margin: 0 auto 2.25rem;">
+      <span class="section-kicker" data-i18n="pillarsKicker">Complete Connected Experiences</span>
+      <h2 style="font-size: 2.1rem; font-weight: 800; color: var(--primary); margin-bottom: 0.65rem;" data-i18n="pillarsTitle">Four Pillars of Every U3 Smart Residence</h2>
+      <p style="color: var(--text-muted);" data-i18n="pillarsSub">We engineer outcomes and daily comfort — not disconnected gadgets.</p>
+    </div>
+    <div class="pillar-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#10024;</div>
+        <h3 data-i18n="pillarLivingTitle">Smart Living</h3>
+        <p data-i18n="pillarLivingDesc">Lighting scenes, motorized shading, adaptive climate, multi-room audio, and connected appliances working in harmony.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128737;&#65039;</div>
+        <h3 data-i18n="pillarProtectTitle">Smart Protection</h3>
+        <p data-i18n="pillarProtectDesc">CCTV, biometric access, automatic gates, perimeter sensors, plus certified fire, gas, and water-leak shutoff protection.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9889;</div>
+        <h3 data-i18n="pillarEnergyTitle">Smart Efficiency</h3>
+        <p data-i18n="pillarEnergyDesc">Whole-home energy meters, priority load shedding, HVAC optimization, solar &amp; battery monitoring, and EV charging balance.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#129302;</div>
+        <h3 data-i18n="pillarIntelTitle">Smart Intelligence</h3>
+        <p data-i18n="pillarIntelDesc">Local-first Home Assistant control, 3D digital twin dashboards, voice &amp; AI routines, and proactive system health alerts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Grid -->
+  <section class="section" style="padding-top: 2rem;">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">What We Offer</h2>
+      <p style="color: var(--text-muted);">End-to-end IoT solutions from strategy to deployment and support.</p>
+    </div>
+
+    <div class="services-grid" id="servicesGrid">
+      <!-- Services injected by JS -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading services...</div>
+    </div>
+  </section>
+
+  <!-- Complete Project Lifecycle Services -->
+  <section class="section" style="background: #fff;">
+    <div class="section-header text-center" style="max-width: 760px; margin: 0 auto 2.5rem;">
+      <span class="section-kicker" data-i18n="lifecycleKicker">End-to-End Engineering Lifecycle</span>
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Our Process</h2>
+      <p style="color: var(--text-muted);" data-i18n="lifecycleSub">From technical site survey and electrical drawings to commissioning, documentation backups, and long-term care.</p>
+    </div>
+
+    <div class="lifecycle-grid">
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">01</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc1Title">Consultation &amp; Site Survey</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc1Desc">Inspect floor plan, distribution board, neutral wiring, AC/curtain equipment, and network coverage.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">02</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc2Title">Design &amp; Electrical Drawings</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc2Desc">Define Hybrid, Wireless, or Wired KNX/DALI architecture, bill of quantities, and clear wiring drawings.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">03</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc3Title">Supply &amp; Installation</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc3Desc">Supply verified hardware or custom controllers and execute clean installation with fail-safe manual overrides.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">04</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc4Title">Network &amp; Automation Programming</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc4Desc">Configure local Home Assistant, segmented Wi-Fi/VLANs, integrated scenes, and multi-device dashboards.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">05</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc5Title">Commissioning &amp; User Training</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc5Desc">Test every circuit and offline fail-safe path, train your family/team, and hand over full configuration backups.</p>
+      </div>
+      <div class="lifecycle-card">
+        <div class="lifecycle-num">06</div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem;" data-i18n="lc6Title">Warranty, Support &amp; Expansion</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem;" data-i18n="lc6Desc">Preventive maintenance, remote troubleshooting, recovery backups, and modular room-by-room expansion.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live 3D Engineering Proof Banner -->
+  <section class="section" style="padding-top: 0;">
+    <div class="flagship-3d-showcase" style="padding: 2.35rem 2.25rem;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.75rem;">
+        <div style="max-width: 680px;">
+          <span class="section-kicker" style="color:#fbbf24; margin-bottom:0.4rem;">See Our Engineering in Action</span>
+          <h3 style="font-size: 1.65rem; font-weight: 800; color: #fafaf9; margin-bottom: 0.55rem;">
+            Experience Our Real 8-Zone ESP32-C3 + 2-Way Defiter System in 3D
+          </h3>
+          <p style="color: #d6d3d1; font-size: 0.96rem;">
+            Test how our local Home Assistant server, per-room Solid-State Relays, and fail-safe manual wall switches work together across Phone, Tablet, Smart TV, and Alexa — right in your browser.
+          </p>
+        </div>
+        <div>
+          <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            &#127968; Launch 3D Residence Demo &#8599;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Ready to build your smart solution?</h2>
+    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Schedule a free consultation with our IoT experts.</p>
+    <a href="./contact.html" class="btn-primary">Request a Quote</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <img src="./assets/images/logo.svg" alt="" style="width:38px; height:38px; border-radius:10px;">
+          <h4 style="margin-bottom:0;">U3 Smart</h4>
+        </div>
+        <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Capabilities</h4>
+        <ul>
+          <li><a href="./services.html">Smart Residence Implementation</a></li>
+          <li><a href="./services.html">Architectural IoT Consulting</a></li>
+          <li><a href="./products.html">Device Collection</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color:#fde68a; font-weight:700;">3D Smart Home Live Demo &#8599;</a></li>
+          <li><a href="./company.html">About U3 Smart</a></li>
+          <li><a href="./team.html">Leadership &amp; Engineers</a></li>
+          <li><a href="./case-studies.html">Case Studies</a></li>        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Client Care</h4>
+        <ul>
+          <li><a href="./appointments.html">Book Consultation</a></li>
+          <li><a href="./support.html">Support Center</a></li>
+          <li><a href="./contact.html">Contact Studio</a></li>
+          <li><a href="./login.html">Client Portal Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
+  </footer>
+
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/i18n.js"></script>
+  <script src="./assets/js/services-3d-planner.js"></script>
+  <script>
+    // Load services
+    async function loadServices() {
+      try {
+        const data = await api.get("/services");
+        const grid = document.getElementById("servicesGrid");
+        grid.innerHTML = data.services.map(s => {
+          let features = [];
+          try { features = s.features ? JSON.parse(s.features) : []; } catch (_) { features = []; }
+          return `
+            <div class="feature-card service-card">
+              <div class="feature-icon" style="font-size: 2rem;">${esc(s.icon) || '🔧'}</div>
+              <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${esc(s.title)}</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">${esc(s.subtitle) || ''}</p>
+              <div style="margin-bottom: 1rem;">
+                ${features.map(f => `<div style="display:flex; align-items:start; gap:0.5rem; font-size:0.85rem; color:var(--text-muted); margin-bottom:0.25rem;"><span style="color:var(--accent);">&#10003;</span> ${esc(f)}</div>`).join('')}
+              </div>
+              <div style="font-size:0.85rem; color:var(--text-muted); text-transform:uppercase; font-weight:600;">${esc(s.category)}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        document.getElementById("servicesGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load services.</div>';
+      }
+    }
+    loadServices();
+  </script>
+</body>
+</html>

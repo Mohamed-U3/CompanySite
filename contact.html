@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact the U3 Smart studio to plan lighting, climate, security and automation for your home or building.">
+  <title>Contact | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar" aria-label="Main">
+    <div class="navbar-inner">
+      <a href="./" class="logo" aria-label="U3 Smart home">
+        <img src="./assets/images/logo.svg" alt="" class="logo-mark" width="40" height="40">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./" class="nav-link">Home</a>
+        <a href="./services.html" class="nav-link">Services</a>
+        <a href="./case-studies.html" class="nav-link">Portfolio</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a>
+        <a href="./team.html" class="nav-link">Studio</a>
+        <a href="./company.html" class="nav-link">About</a>
+        <a href="./contact.html" class="nav-link active" aria-current="page">Contact</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+  <!-- Mobile Menu Overlay -->
+  
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <img src="./assets/images/logo.svg" alt="" style="width:32px; height:32px; border-radius:8px;">
+        <h3>U3 Smart</h3>
+      </div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav aria-label="Mobile">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html">Services</a></li>
+        <li><a href="./case-studies.html">Portfolio</a></li>
+        <li><a href="./team.html">Studio</a></li>
+        <li><a href="./company.html">About</a></li>        <li><a href="./contact.html" aria-current="page" class="active">Contact</a></li>
+        <li><a href="./appointments.html">Book Consultation</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Client Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Contact Us</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Planning a new build, a renovation or a smarter workplace? Tell us about your space and a U3 Smart systems architect will get back to you.</p>
+  </section>
+
+  <!-- Contact Content -->
+  <section class="section">
+    <div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem;">
+      
+      <!-- Contact Form -->
+      <div class="auth-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 1.25rem;">Send us a message</h2>
+        
+        <div id="attachedPlanBox" class="attached-plan-box hidden"></div>
+        <div id="contactMsg" class="alert alert-success hidden" style="margin-bottom: 1rem;"></div>
+        <div id="contactErr" class="alert alert-error hidden" style="margin-bottom: 1rem;"></div>
+
+        <form id="contactForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" name="phone" class="form-control" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label>Company</label>
+            <input type="text" name="company" class="form-control" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label>Service Interest</label>
+            <select name="service_interest" class="form-control">
+              <option value="">Select a service</option>
+              <option value="smart-home-implementation">Smart Home Implementation</option>
+              <option value="iot-consulting">IoT Consulting</option>
+              <option value="custom-development">Custom IoT Development</option>
+              <option value="maintenance-support">Maintenance &amp; Support</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Comments &amp; Special Requests</label>
+            <textarea name="message" class="form-control" rows="4" required placeholder="Tell us about your project or special requests..."></textarea>
+          </div>
+          <button type="submit" class="btn-block w-full mt-4" id="submitBtn">Send Message</button>
+        </form>
+      </div>
+
+      <!-- Contact Info (Dynamic Founders & Team from Backend / Admin Dashboard) -->
+      <div class="feature-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 0.45rem;">Get in Touch</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Reach our Co-Founders directly by phone, WhatsApp, or email.</p>
+        
+        <div id="foundersContactList" style="display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.75rem;">
+          <div style="color: var(--text-muted); font-size: 0.9rem;">Loading contacts...</div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 1.25rem;">
+          <div style="font-weight: 700; color: var(--primary); margin-bottom: 0.35rem;">&#128337; Office Hours</div>
+          <div style="color: var(--text-muted); font-size: 0.88rem;">Saturday – Thursday: 9:00 AM – 8:00 PM (EET / CET)</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <img src="./assets/images/logo.svg" alt="" style="width:38px; height:38px; border-radius:10px;">
+          <h4 style="margin-bottom:0;">U3 Smart</h4>
+        </div>
+        <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Capabilities</h4>
+        <ul>
+          <li><a href="./services.html">Smart Residence Implementation</a></li>
+          <li><a href="./services.html">Architectural IoT Consulting</a></li>
+          <li><a href="./products.html">Device Collection</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color:#fde68a; font-weight:700;">3D Smart Home Live Demo &#8599;</a></li>
+          <li><a href="./company.html">About U3 Smart</a></li>
+          <li><a href="./team.html">Leadership &amp; Engineers</a></li>
+          <li><a href="./case-studies.html">Case Studies</a></li>        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Client Care</h4>
+        <ul>
+          <li><a href="./appointments.html">Book Consultation</a></li>
+          <li><a href="./support.html">Support Center</a></li>
+          <li><a href="./contact.html">Contact Studio</a></li>
+          <li><a href="./login.html">Client Portal Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
+  </footer>
+
+  <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/plan-attachment.js"></script>
+  <script>
+    const contactForm = document.getElementById("contactForm");
+    if (typeof window.initAttachedPlanCard === "function" && contactForm) {
+      window.initAttachedPlanCard({
+        boxId: "attachedPlanBox",
+        serviceSelect: contactForm.service_interest,
+        optionalTextarea: contactForm.message,
+        scrollTarget: contactForm.closest(".auth-card"),
+      });
+    }
+
+    function cleanWaNumber(num) {
+      return String(num || "").replace(/[^\d]/g, "");
+    }
+
+    async function loadFoundersContacts() {
+      const mount = document.getElementById("foundersContactList");
+      if (!mount) return;
+      try {
+        const data = await api.get("/team");
+        const list = (data && data.team) || [];
+        if (!list.length) {
+          mount.innerHTML = '<div style="color: var(--text-muted); font-size: 0.9rem;">No direct contacts listed yet.</div>';
+          return;
+        }
+        mount.innerHTML = list.map((m) => {
+          const phones = [m.phone, m.phone_secondary].filter(Boolean);
+          const pills = [];
+          phones.forEach((p) => {
+            const digits = cleanWaNumber(p);
+            pills.push(`<a href="tel:${esc(p)}" class="contact-pill">&#9742; <span dir="ltr">${esc(p)}</span></a>`);
+            if (digits) {
+              pills.push(`<a href="https://wa.me/${esc(digits)}" target="_blank" rel="noopener noreferrer" class="contact-pill wa-pill">&#128172; WhatsApp <span dir="ltr">${esc(p)}</span></a>`);
+            }
+          });
+          if (m.email) {
+            pills.push(`<a href="mailto:${esc(m.email)}" class="contact-pill">&#9993; ${esc(m.email)}</a>`);
+          }
+          return `
+            <div style="padding: 1rem; border-radius: 14px; border: 1px solid var(--border); background: rgba(245, 158, 11, 0.04);">
+              <div style="font-weight: 800; font-size: 1.02rem; color: var(--primary);">${esc(m.name)}</div>
+              <div style="font-size: 0.84rem; font-weight: 700; color: var(--accent); margin-bottom: 0.45rem;">${esc(m.role)}</div>
+              <div class="contact-channel-list">${pills.join("")}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {
+        mount.innerHTML = '<div style="color: var(--text-muted); font-size: 0.9rem;">Unable to load contacts right now.</div>';
+      }
+    }
+    loadFoundersContacts();
+
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("contactMsg");
+      const err = document.getElementById("contactErr");
+      const btn = document.getElementById("submitBtn");
+      msg.classList.add("hidden");
+      err.classList.add("hidden");
+
+      const clientComment = e.target.message.value.trim();
+      const attachedSummary = typeof window.getAttachedPlanSummary === "function" ? window.getAttachedPlanSummary() : "";
+      const combinedMessage = [
+        clientComment ? `Client Comments / Special Requests:\n${clientComment}` : "",
+        attachedSummary,
+      ].filter(Boolean).join("\n\n---\n\n");
+
+      if (!combinedMessage) {
+        err.textContent = "Please write a message or attach a 3D Smart Home plan.";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      const formData = {
+        name: e.target.name.value.trim(),
+        email: e.target.email.value.trim(),
+        phone: e.target.phone.value.trim(),
+        company: e.target.company.value.trim(),
+        service_interest: e.target.service_interest.value,
+        message: combinedMessage,
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      try {
+        await api.post("/inquiries", formData);
+        msg.textContent = "Thank you! Your quote request & selected options have been sent. Our founders will reach out shortly.";
+        msg.classList.remove("hidden");
+        e.target.reset();
+        if (typeof window.clearAttachedPlan === "function") window.clearAttachedPlan();
+        showToast("Inquiry submitted!", "success");
+      } catch (errObj) {
+        err.textContent = errObj.message || "Failed to send message. Please try again.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Message";
+      }
+    });
+  </script>
+</body>
+</html>

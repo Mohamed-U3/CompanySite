@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create a U3 Smart client portal account.">
+  <meta name="robots" content="noindex">
+  <title>Register | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased auth-page">
+
+  <div class="auth-card" style="position: relative;">
+    <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic" style="position: absolute; top: 1rem; inset-inline-end: 1rem;">عربي</button>
+    <div class="text-center mb-6">
+      <a href="./" style="display:inline-flex; flex-direction:column; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+        <img src="./assets/images/logo.svg" alt="U3 Smart Logo" style="width:54px; height:54px; border-radius:14px; box-shadow:0 8px 24px rgba(245,158,11,0.32);">
+      </a>
+      <h2>Create Account</h2>
+      <p class="text-sm text-muted mt-2">Join our smart home community</p>
+    </div>
+
+    <div id="authAlert" class="alert alert-error hidden"></div>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="full_name" class="form-control" placeholder="John Doe" required>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" class="form-control" placeholder="johndoe" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="btn-block w-full mt-4">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="./login.html">Sign in</a>
+    </div>
+    <div class="text-center mt-3">
+      <a href="./" class="text-sm text-muted">&#8592; Back to Home</a>
+    </div>
+  </div>
+
+  <script src="./assets/js/app.js"></script>
+  <script>
+    const form = document.getElementById("registerForm");
+    const alertEl = document.getElementById("authAlert");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertEl.classList.add("hidden");
+
+      try {
+        await api.post("/auth/register", {
+          full_name: form.elements.full_name.value.trim(),
+          username: form.elements.username.value.trim(),
+          email: form.elements.email.value.trim(),
+          password: form.elements.password.value,
+        });
+        alertEl.textContent = "Account created successfully! Please log in.";
+        alertEl.className = "alert alert-success";
+        alertEl.classList.remove("hidden");
+        setTimeout(() => { window.location.href = "./login.html"; }, 1200);
+      } catch (err) {
+        alertEl.className = "alert alert-error";
+        alertEl.textContent = err.message || "Registration failed.";
+        alertEl.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Dashboard | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="./" class="logo">
+        <img src="./assets/images/logo.svg" alt="U3 Smart Logo" class="logo-mark">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./dashboard.html" class="nav-link active">Dashboard</a>
+        <a href="./devices.html" class="nav-link">My Devices</a>
+        <a href="./products.html" class="nav-link">Store</a>
+        <a href="./admin.html" class="nav-link" id="navAdminLink" style="display:none;">Admin</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" onclick="logout()">Logout</button>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <span id="wsStatusIndicator" class="ws-status ws-offline">&#9679; Offline</span>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+    </div>
+  </nav>
+  <!-- Mobile Menu Overlay -->
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;"><img src="./assets/images/logo.svg" alt="U3 Smart" style="width:30px; height:30px; border-radius:8px;"><h3>U3 Smart</h3></div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html">Services</a></li>
+        <li><a href="./case-studies.html">Case Studies</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a></li>
+        <li><a href="./team.html">Team</a></li>
+        <li><a href="./company.html">Company</a></li>        <li><a href="./contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand"><img src="./assets/images/logo.svg" alt="U3" style="width:28px;height:28px;border-radius:8px;"> U3 Smart Portal</div>
+      <nav>
+        <ul>
+          <li><a href="./dashboard.html" class="active">&#128200; Overview</a></li>
+          <li><a href="./devices.html">&#128187; My Devices</a></li>
+          <li><a href="./products.html">&#128722; Store</a></li>
+          <li id="sidebarAdminItem" style="display:none;"><a href="./admin.html">&#128396; Admin Panel</a></li>
+          <li><a href="#" onclick="event.preventDefault(); showToast('Signed in as ' + (document.getElementById('headerUserName').textContent || 'User'), 'info', 'Profile')">&#128100; Profile</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="font-weight:600; margin-bottom:0.25rem;" id="sidebarUser"></div>
+        <div style="font-size:0.75rem; opacity:0.8;" id="sidebarRole"></div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="dashboard-main">
+      <div class="dashboard-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="text-muted text-sm">Welcome back to your smart home control center.</p>
+        </div>
+        <div class="user-badge">
+          <div class="user-avatar" id="avatarLetter">U</div>
+          <div>
+            <div style="font-weight:600;" id="headerUserName">User</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);" id="headerUserRole">user</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Devices</div>
+          <div class="stat-value" id="statTotalDevices">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Online</div>
+          <div class="stat-value" id="statOnlineDevices">-</div>
+          <div class="stat-trend trend-up">&#9650; all operational</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Offline</div>
+          <div class="stat-value" id="statOfflineDevices">-</div>
+          <div class="stat-trend trend-down">&#9660; needs attention</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Role</div>
+          <div class="stat-value" id="statUserRole">-</div>
+        </div>
+      </div>
+
+      <!-- Quick Controls -->
+      <div style="margin-bottom:2rem;">
+        <h2 style="font-size:1.25rem; font-weight:700; color:var(--primary); margin-bottom:1rem;">Quick Controls</h2>
+        <div class="controls-grid" id="quickControls">
+          <!-- devices injected here -->
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Device</th>
+              <th>Action</th>
+              <th>By</th>
+            </tr>
+          </thead>
+          <tbody id="recentLogsBody">
+            <!-- logs injected here -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="./assets/js/app.js"></script>
+  <script>
+    window.logout = function() {
+      removeToken();
+      window.location.href = "./login.html";
+    };
+
+    const token = getToken();
+    if (!token) { window.location.href = "./login.html"; }
+
+    async function loadUserInfo() {
+      try {
+        const data = await api.get("/auth/me");
+        const u = data.user;
+        const roleName = u.role_name || esc(u.role) || "user";
+        document.getElementById("sidebarUser").textContent = u.full_name || u.username;
+        document.getElementById("sidebarRole").textContent = roleName;
+        document.getElementById("headerUserName").textContent = u.full_name || u.username;
+        document.getElementById("headerUserRole").textContent = roleName;
+        document.getElementById("avatarLetter").textContent = (u.full_name || u.username).charAt(0).toUpperCase();
+        document.getElementById("statUserRole").textContent = roleName;
+        document.getElementById("userDisplay").textContent = u.full_name || u.username;
+        document.getElementById("userDisplay").classList.remove("hidden");
+        if (roleName === "admin" || roleName === "manager") {
+          document.getElementById("navAdminLink").style.display = "";
+          document.getElementById("sidebarAdminItem").style.display = "";
+        }
+      } catch (e) {
+        logout();
+      }
+    }
+
+    window.loadStats = async function loadStats() {
+      try {
+        const data = await api.get("/dashboard/stats");
+        document.getElementById("statTotalDevices").textContent = data.total_devices;
+        document.getElementById("statOnlineDevices").textContent = data.online_devices;
+        document.getElementById("statOfflineDevices").textContent = data.offline_devices;
+        renderQuickControls();
+        renderLogs(data.recent_logs);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    function renderQuickControls() {
+      api.get("/devices").then(data => {
+        const container = document.getElementById("quickControls");
+        if (!data.devices || data.devices.length === 0) {
+          container.innerHTML = `<div style="color:var(--text-muted);">No devices assigned yet.</div>`;
+          return;
+        }
+        container.innerHTML = data.devices.map(d => `
+          <div class="stat-card" data-device-id="${esc(d.id)}" style="flex-direction:row; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+            <div>
+              <div style="font-weight:600; color:var(--primary);">${esc(d.name)}</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">${esc(d.category)} &#8226; ${esc(d.location) || '—'}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span class="badge ${d.status==='online'?'status-online':'status-offline'}">${esc(d.status)}</span>
+              <button class="btn-primary-sm" data-status="${esc(d.status)}" onclick="toggleDevice(${Number(d.id)}, this.dataset.status)">
+                ${d.status==='online'?'Turn Off':'Turn On'}
+              </button>
+            </div>
+          </div>
+        `).join("");
+      }).catch(()=>{});
+    }
+
+    function renderLogs(logs) {
+      const body = document.getElementById("recentLogsBody");
+      if (!logs || logs.length === 0) {
+        body.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted); text-align:center;">No recent activity.</td></tr>`;
+        return;
+      }
+      body.innerHTML = logs.map(l => {
+        const time = new Date(l.created_at).toLocaleString();
+        return `<tr>
+          <td>${time}</td>
+          <td>${esc(l.device_name)}</td>
+          <td>${esc(l.action)}</td>
+          <td>${esc(l.user_name) || 'system'}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.toggleDevice = async function(deviceId, currentStatus) {
+      const action = currentStatus === 'online' ? 'off' : 'on';
+      try {
+        await api.post(`/devices/${deviceId}/control`, { action, details: `Toggled via dashboard` });
+        window.loadStats();
+      } catch (err) {
+        showToast(err.message || "Failed to control device", "error");
+      }
+    };
+
+    loadUserInfo();
+    window.loadStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="U3 Smart client care: support center, FAQs and how to reach our monitoring team.">
+  <title>Support | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar" aria-label="Main">
+    <div class="navbar-inner">
+      <a href="./" class="logo" aria-label="U3 Smart home">
+        <img src="./assets/images/logo.svg" alt="" class="logo-mark" width="40" height="40">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./" class="nav-link">Home</a>
+        <a href="./services.html" class="nav-link">Services</a>
+        <a href="./case-studies.html" class="nav-link">Portfolio</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a>
+        <a href="./team.html" class="nav-link">Studio</a>
+        <a href="./company.html" class="nav-link">About</a>
+        <a href="./contact.html" class="nav-link active" aria-current="page">Contact</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+  <!-- Mobile Menu Overlay -->
+  
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <img src="./assets/images/logo.svg" alt="" style="width:32px; height:32px; border-radius:8px;">
+        <h3>U3 Smart</h3>
+      </div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav aria-label="Mobile">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html">Services</a></li>
+        <li><a href="./case-studies.html">Portfolio</a></li>
+        <li><a href="./team.html">Studio</a></li>
+        <li><a href="./company.html">About</a></li>        <li><a href="./contact.html" aria-current="page" class="active">Contact</a></li>
+        <li><a href="./appointments.html">Book Consultation</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Client Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Support Center</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">We're here to help you get the most from your IoT system.</p>
+  </section>
+
+  <!-- Support Options -->
+  <section class="section">
+    <div style="max-width: 900px; margin: 0 auto;">
+      <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+        <h2 style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">How Can We Help?</h2>
+      </div>
+
+      <div class="support-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+        <div class="feature-card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#9993;</div>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Email Support</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Have a question or need technical assistance? Email our support team and we'll respond within 24 hours.</p>
+          <div style="margin-top: 1rem;" id="supportEmailMount">
+            <a href="mailto:mmyrali1@gmail.com" style="color: var(--accent); font-weight: 600; text-decoration: none;">mmyrali1@gmail.com</a>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#9742;</div>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Phone &amp; WhatsApp Support</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Prefer to speak or message on WhatsApp directly? Reach our Co-Founders below.</p>
+          <div style="margin-top: 1rem;" id="supportPhonesMount">
+            <a href="tel:+201010148714" style="color: var(--accent); font-weight: 600; text-decoration: none;" dir="ltr">+201010148714</a>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#128200;</div>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Client Dashboard</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Log in to your client portal to monitor devices, view service history, and request support.</p>
+          <div style="margin-top: 1rem;">
+            <a href="./dashboard.html" style="color: var(--accent); font-weight: 600; text-decoration: none;">Go to Dashboard &#8594;</a>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#128214;</div>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Request Service</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Need maintenance, repair, or an upgrade? Submit a service request and we'll get back to you.</p>
+          <div style="margin-top: 1rem;">
+            <a href="./contact.html" style="color: var(--accent); font-weight: 600; text-decoration: none;">Submit Request &#8594;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Frequently Asked Questions</h2>
+    </div>
+    <div style="max-width: 700px; margin: 0 auto;">
+      <div class="faq-item" style="border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          How do I reset my smart device? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          Most devices can be reset by holding the reset button for 10 seconds. Refer to your device manual or contact us for specific instructions.
+        </div>
+      </div>
+      <div class="faq-item" style="border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          Do you offer installation services? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          Yes, we provide full installation and integration services for all our IoT solutions. Contact us to schedule an installation.
+        </div>
+      </div>
+      <div class="faq-item" style="border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden;">
+        <button class="faq-question" style="width: 100%; text-align: left; padding: 1rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 1rem;" onclick="toggleFaq(this)">
+          What areas do you serve? &#9660;
+        </button>
+        <div class="faq-answer" style="display: none; padding: 0 1rem 1rem; color: var(--text-muted); font-size: 0.95rem;">
+          We serve the greater metropolitan area and surrounding regions. Remote consulting is available nationwide.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <img src="./assets/images/logo.svg" alt="" style="width:38px; height:38px; border-radius:10px;">
+          <h4 style="margin-bottom:0;">U3 Smart</h4>
+        </div>
+        <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Capabilities</h4>
+        <ul>
+          <li><a href="./services.html">Smart Residence Implementation</a></li>
+          <li><a href="./services.html">Architectural IoT Consulting</a></li>
+          <li><a href="./products.html">Device Collection</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color:#fde68a; font-weight:700;">3D Smart Home Live Demo &#8599;</a></li>
+          <li><a href="./company.html">About U3 Smart</a></li>
+          <li><a href="./team.html">Leadership &amp; Engineers</a></li>
+          <li><a href="./case-studies.html">Case Studies</a></li>        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Client Care</h4>
+        <ul>
+          <li><a href="./appointments.html">Book Consultation</a></li>
+          <li><a href="./support.html">Support Center</a></li>
+          <li><a href="./contact.html">Contact Studio</a></li>
+          <li><a href="./login.html">Client Portal Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
+  </footer>
+
+  <script src="./assets/js/app.js"></script>
+  <script>
+    const loginBtn = document.getElementById("spLoginBtn");
+    if (loginBtn) {
+      if (getToken()) {
+        loginBtn.textContent = "Client Portal";
+        loginBtn.onclick = () => { window.location.href = "./dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "./login.html"; };
+      }
+    }
+
+    async function loadSupportContacts() {
+      try {
+        const data = await api.get("/team");
+        const list = (data && data.team) || [];
+        const emailEl = document.getElementById("supportEmailMount");
+        const phoneEl = document.getElementById("supportPhonesMount");
+        const emails = list.map((m) => m.email).filter(Boolean);
+        if (emailEl && emails.length) {
+          emailEl.innerHTML = emails.map((em) => `<div><a href="mailto:${esc(em)}" style="color: var(--accent); font-weight: 600; text-decoration: none;">${esc(em)}</a></div>`).join("");
+        }
+        const phones = list.flatMap((m) => [m.phone, m.phone_secondary].filter(Boolean));
+        if (phoneEl && phones.length) {
+          phoneEl.innerHTML = `<div class="contact-channel-list">${phones.map((p) => {
+            const d = String(p).replace(/[^\d]/g, "");
+            return `<a href="https://wa.me/${esc(d)}" target="_blank" rel="noopener noreferrer" class="contact-pill wa-pill" style="font-size:0.78rem;">&#128172; <span dir="ltr">${esc(p)}</span></a>`;
+          }).join("")}</div>`;
+        }
+      } catch (_) {}
+    }
+    loadSupportContacts();
+
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      if (!answer) return;
+      const isOpen = answer.style.display === 'block';
+      document.querySelectorAll('.faq-answer').forEach(a => a.style.display = 'none');
+      document.querySelectorAll('.faq-question').forEach(q => {
+        q.textContent = q.textContent.replace('\u25B2', '\u25BC');
+      });
+      if (!isOpen) {
+        answer.style.display = 'block';
+        btn.textContent = btn.textContent.replace('\u25BC', '\u25B2');
+      }
+    }
+  </script>
+</body>
+</html>

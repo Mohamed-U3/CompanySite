@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Devices | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="./" class="logo">
+        <img src="./assets/images/logo.svg" alt="U3 Smart Logo" class="logo-mark">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./dashboard.html" class="nav-link">Dashboard</a>
+        <a href="./devices.html" class="nav-link active">Devices</a>
+        <a href="./products.html" class="nav-link">Store</a>
+        <a href="./admin.html" class="nav-link" id="navAdminLink" style="display:none;">Admin</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="userDisplay" class="text-sm text-muted hidden md:inline"></span>
+        <button class="nav-btn" onclick="logout()">Logout</button>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <span id="wsStatusIndicator" class="ws-status ws-offline">&#9679; Offline</span>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+    </div>
+  </nav>
+  <!-- Mobile Menu Overlay -->
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;"><img src="./assets/images/logo.svg" alt="U3 Smart" style="width:30px; height:30px; border-radius:8px;"><h3>U3 Smart</h3></div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html">Services</a></li>
+        <li><a href="./case-studies.html">Case Studies</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a></li>
+        <li><a href="./team.html">Team</a></li>
+        <li><a href="./company.html">Company</a></li>        <li><a href="./contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><img src="./assets/images/logo.svg" alt="U3" style="width:28px;height:28px;border-radius:8px;"> U3 Smart Portal</div>
+      <nav>
+        <ul>
+          <li><a href="./dashboard.html">&#128200; Overview</a></li>
+          <li><a href="./devices.html" class="active">&#128187; My Devices</a></li>
+          <li><a href="./products.html">&#128722; Store</a></li>
+          <li id="sidebarAdminItem" style="display:none;"><a href="./admin.html">&#128396; Admin Panel</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="font-weight:600; margin-bottom:0.25rem;" id="sidebarUser"></div>
+        <div style="font-size:0.75rem; opacity:0.8;" id="sidebarRole"></div>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-header">
+        <div>
+          <h1>Devices</h1>
+          <p class="text-muted text-sm">Manage your smart home devices.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-primary-sm" id="addDeviceBtn" style="display:none;" onclick="openAddModal()">+ Add Device</button>
+        </div>
+      </div>
+
+      <div id="msg" class="alert alert-success hidden" style="margin-bottom:1rem;"></div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Brand / Model</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Owner</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="devicesBody">
+            <!-- injected -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Device Modal -->
+  <div id="deviceModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; display:flex; align-items:center; justify-content:center;">
+    <div class="bg-white p-6 rounded-12 shadow-2xl w-full max-w-md border border-gray-200">
+      <h3 class="text-lg font-bold text-gray-900 mb-4" id="modalTitle">Add Device</h3>
+      <form id="deviceForm">
+        <input type="hidden" name="id">
+        <div class="form-group">
+          <label>Device Name</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="form-control">
+            <option>lighting</option>
+            <option>climate</option>
+            <option>security</option>
+            <option>power</option>
+            <option>entertainment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Brand</label>
+          <input type="text" name="brand" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Model</label>
+          <input type="text" name="model" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" name="price" class="form-control" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" name="location" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status" class="form-control">
+            <option>online</option>
+            <option>offline</option>
+            <option>maintenance</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Owner User ID</label>
+          <input type="number" name="owner_id" class="form-control" placeholder="Leave empty for yourself">
+          <p class="form-text">Admin only: assign device to a specific user.</p>
+        </div>
+        <div class="form-group flex gap-2" style="margin-top:1rem;">
+          <button type="button" class="btn-outline-sm flex-1" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary-sm flex-1">Save Device</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./assets/js/app.js"></script>
+  <script>
+    window.logout = function() {
+      removeToken();
+      window.location.href = "./login.html";
+    };
+
+    const token = getToken();
+    if (!token) { window.location.href = "./login.html"; }
+
+    let canManageDevices = false;
+
+    async function loadUserInfo() {
+      try {
+        const data = await api.get("/auth/me");
+        const u = data.user;
+        const roleName = u.role_name || esc(u.role) || "user";
+        document.getElementById("sidebarUser").textContent = u.full_name || u.username;
+        document.getElementById("sidebarRole").textContent = roleName;
+        document.getElementById("userDisplay").textContent = u.full_name || u.username;
+        document.getElementById("userDisplay").classList.remove("hidden");
+        window.currentUser = u;
+        canManageDevices = (roleName === "admin" || roleName === "manager");
+        if (canManageDevices) {
+          document.getElementById("navAdminLink").style.display = "";
+          document.getElementById("sidebarAdminItem").style.display = "";
+          document.getElementById("addDeviceBtn").style.display = "";
+        }
+      } catch (e) { logout(); }
+    }
+
+    window.loadDevices = async function loadDevices() {
+      try {
+        const data = await api.get("/devices");
+        const body = document.getElementById("devicesBody");
+        body.innerHTML = data.devices.map(d => `
+          <tr data-device-id="${esc(d.id)}">
+            <td><strong>${esc(d.name)}</strong></td>
+            <td>${esc(d.category)}</td>
+            <td>${esc(d.brand) || '—'} / ${esc(d.model) || '—'}</td>
+            <td>${esc(d.location) || '—'}</td>
+            <td><span class="badge ${d.status==='online'?'status-online':'status-offline'}">${esc(d.status)}</span></td>
+            <td>${esc(d.owner_name) || 'Shared'}</td>
+            <td>
+              <div style="display:flex; gap:0.3rem;">
+                <button class="btn-primary-sm" data-status="${esc(d.status)}" onclick="toggleDevice(${Number(d.id)}, this.dataset.status)" title="Toggle Power">${d.status==='online'?'Off':'On'}</button>
+                ${canManageDevices ? `
+                  <button class="btn-outline-sm" onclick="editDevice(${esc(d.id)})" title="Edit">&#9998;</button>
+                  <button class="btn-danger-sm" onclick="deleteDevice(${esc(d.id)})" title="Delete">&#10006;</button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        document.getElementById("devicesBody").innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);">Failed to load devices.</td></tr>`;
+      }
+    };
+
+    window.toggleDevice = async function(id, currentStatus) {
+      const action = currentStatus === 'online' ? 'off' : 'on';
+      try {
+        await api.post(`/devices/${id}/control`, { action, details: 'Toggled via Devices page' });
+        window.loadDevices();
+        showMsg(`Device turned ${action}.`, "success");
+      } catch (err) {
+        showToast(err.message || "Failed to control device", "error");
+      }
+    };
+
+    async function deleteDevice(id) {
+      if (!confirm("Delete this device?")) return;
+      try {
+        await api.delete(`/devices/${id}`);
+        window.loadDevices();
+        showMsg("Device deleted.", "success");
+      } catch (err) {
+        showToast(err.message || "Delete failed", "error");
+      }
+    }
+
+    function openAddModal() {
+      document.getElementById("modalTitle").textContent = "Add Device";
+      const form = document.getElementById("deviceForm");
+      form.reset();
+      form.elements.id.value = "";
+      document.getElementById("deviceModal").classList.remove("hidden");
+    }
+
+    async function editDevice(id) {
+      try {
+        const d = await api.get(`/devices/${id}`);
+        const form = document.getElementById("deviceForm");
+        form.elements.id.value = d.id;
+        form.elements.name.value = d.name || "";
+        form.elements.category.value = d.category || "";
+        form.elements.brand.value = d.brand || "";
+        form.elements.model.value = d.model || "";
+        form.elements.description.value = d.description || "";
+        form.elements.price.value = d.price || "";
+        form.elements.location.value = d.location || "";
+        form.elements.status.value = d.status || "offline";
+        form.elements.owner_id.value = d.owner_id || "";
+        document.getElementById("modalTitle").textContent = "Edit Device";
+        document.getElementById("deviceModal").classList.remove("hidden");
+      } catch (err) {
+        showToast(err.message || "Failed to load device", "error");
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("deviceModal").classList.add("hidden");
+    }
+
+    document.getElementById("deviceModal").addEventListener("click", (e) => {
+      if (e.target.id === "deviceModal") closeModal();
+    });
+
+    document.getElementById("deviceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const id = form.elements.id.value;
+      const payload = {
+        name: form.elements.name.value,
+        category: form.elements.category.value,
+        brand: form.elements.brand.value,
+        model: form.elements.model.value,
+        description: form.elements.description.value,
+        price: parseFloat(form.elements.price.value) || 0,
+        location: form.elements.location.value,
+        status: form.elements.status.value,
+        owner_id: form.elements.owner_id.value ? parseInt(form.elements.owner_id.value) : null,
+      };
+      try {
+        if (id) {
+          await api.put(`/devices/${id}`, payload);
+          showMsg("Device updated.", "success");
+        } else {
+          await api.post("/devices", payload);
+          showMsg("Device created.", "success");
+        }
+        closeModal();
+        window.loadDevices();
+      } catch (err) {
+        showToast(err.message || "Save failed", "error");
+      }
+    });
+
+    function showMsg(text, type) {
+      const m = document.getElementById("msg");
+      m.textContent = text;
+      m.className = `alert alert-${type}`;
+      m.classList.remove("hidden");
+      setTimeout(() => m.classList.add("hidden"), 3000);
+    }
+
+    loadUserInfo().then(() => window.loadDevices());
+  </script>
+</body>
+</html>

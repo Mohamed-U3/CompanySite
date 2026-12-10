@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Selected U3 Smart commissions: architectural smart residences and commercial IoT projects with measured results.">
+  <title>Case Studies | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <!-- Navbar -->
+  <nav class="navbar" aria-label="Main">
+    <div class="navbar-inner">
+      <a href="./" class="logo" aria-label="U3 Smart home">
+        <img src="./assets/images/logo.svg" alt="" class="logo-mark" width="40" height="40">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./" class="nav-link">Home</a>
+        <a href="./services.html" class="nav-link">Services</a>
+        <a href="./case-studies.html" class="nav-link active" aria-current="page">Portfolio</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a>
+        <a href="./team.html" class="nav-link">Studio</a>
+        <a href="./company.html" class="nav-link">About</a>
+        <a href="./contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <a href="./appointments.html" class="nav-btn nav-cta">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+  <!-- Mobile Menu Overlay -->
+  
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <img src="./assets/images/logo.svg" alt="" style="width:32px; height:32px; border-radius:8px;">
+        <h3>U3 Smart</h3>
+      </div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav aria-label="Mobile">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html">Services</a></li>
+        <li><a href="./case-studies.html" aria-current="page" class="active">Portfolio</a></li>
+        <li><a href="./team.html">Studio</a></li>
+        <li><a href="./company.html">About</a></li>        <li><a href="./contact.html">Contact</a></li>
+        <li><a href="./appointments.html">Book Consultation</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Client Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: 4rem 2rem 2rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center;">
+    <h1 style="font-size: 2.75rem; font-weight: 700; margin-bottom: 0.75rem;">Case Studies</h1>
+    <p style="font-size: 1.25rem; color: #cbd5e1; max-width: 700px; margin: 0 auto;">Real-world IoT implementations that deliver measurable results.</p>
+  </section>
+
+  <!-- Flagship 3D Digital Twin Spotlight -->
+  <section class="section" style="padding-bottom: 1.5rem;">
+    <div class="flagship-3d-showcase">
+      <div class="flagship-3d-grid">
+        <div>
+          <div class="hero-eyebrow" style="margin-bottom: 0.9rem;">
+            <span class="hero-eyebrow-dot"></span>
+            Latest Flagship Commission &bull; Live 3D WebGL Simulation
+          </div>
+          <h2 style="font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 800; color: #fafaf9; margin-bottom: 0.85rem; line-height: 1.18;">
+            8-Room Local Home Assistant &amp; Fail-Safe Defiter Residence
+          </h2>
+          <p style="color: #d6d3d1; font-size: 0.98rem; line-height: 1.7;">
+            Step inside our real-world apartment deployment featuring <strong style="color:#fde68a;">41 independent lighting relays</strong>, <strong style="color:#fde68a;">8 per-room ESP32-C3 Mini + Solid-State Relay (SSR)</strong> controllers, and <strong style="color:#fde68a;">2-Way Defiter (ديفيتير)</strong> physical wall switches that remain 100% operational even if Wi-Fi or the server is turned off.
+          </p>
+          <div class="spec-chips">
+            <span class="spec-chip">&#127968; 8 Rooms &bull; 41 Relays &bull; 2 Cameras</span>
+            <span class="spec-chip">&#128268; Live 2-Way Defiter Circuit Lab</span>
+            <span class="spec-chip">&#128241; Phone &bull; Tablet &bull; Smart TV &bull; Alexa</span>
+            <span class="spec-chip">&#127760; Guided Demo (EN / عربي)</span>
+          </div>
+          <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+            <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="btn-primary">
+              Launch Fullscreen 3D Demo &#8599;
+            </a>
+            <button type="button" class="btn-outline" onclick="togglePortfolio3D()">
+              &#9654; Test Interactive 3D Inline
+            </button>
+          </div>
+        </div>
+        <div class="flagship-3d-stage">
+          <div class="flagship-stage-bar">
+            <span><span class="nav-3d-dot" style="display:inline-block; margin-right:6px;"></span><strong style="color:#fafaf9;">Interactive WebGL1 Showcase</strong></span>
+            <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color:#fbbf24; font-weight:700;">Open Site &#8599;</a>
+          </div>
+          <div class="flagship-stage-preview" style="min-height:260px;">
+            <div style="font-size:2.75rem;">&#127968;</div>
+            <div style="font-weight:800; font-size:1.1rem; color:#fafaf9;">Real Hardware &amp; Software Digital Twin</div>
+            <p style="font-size:0.86rem; color:#94a3b8; max-width:330px;">Orbit any room, click physical 3D wall switches, test Server-OFF fail-safe mode, or run the 7-step client walkthrough.</p>
+            <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="btn-primary-sm" style="padding:0.55rem 1.15rem;">Open 3D Demo &#8599;</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="portfolio3DEmbed" class="hidden" style="margin-top: 1.75rem;">
+        <div class="flagship-3d-stage">
+          <div class="flagship-stage-bar">
+            <strong style="color:#fafaf9;">Live 3D Smart Home Simulation</strong>
+            <div style="display:flex; gap:0.8rem; align-items:center;">
+              <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color:#fbbf24; font-weight:700;">Fullscreen &#8599;</a>
+              <button type="button" onclick="togglePortfolio3D(true)" style="background:rgba(255,255,255,0.1); border:none; color:#fafaf9; padding:0.25rem 0.65rem; border-radius:6px; cursor:pointer; font-size:0.78rem;">Close &#10006;</button>
+            </div>
+          </div>
+          <div class="flagship-iframe-wrap" id="portfolio3DMount"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Case Studies Grid -->
+  <section class="section">
+    <div class="section-header text-center" style="max-width: 700px; margin: 0 auto 3rem;">
+      <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Our Work</h2>
+      <p style="color: var(--text-muted);">See how we've helped homes and businesses transform with IoT.</p>
+    </div>
+
+    <div class="case-grid" id="caseGrid">
+      <!-- Case studies injected by JS -->
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading case studies...</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; text-align: center; padding: 4rem 2rem;">
+    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Want similar results?</h2>
+    <p style="color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem;">Let's discuss your IoT project and create a solution tailored to you.</p>
+    <a href="./contact.html" class="btn-primary">Start Your Project</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <img src="./assets/images/logo.svg" alt="" style="width:38px; height:38px; border-radius:10px;">
+          <h4 style="margin-bottom:0;">U3 Smart</h4>
+        </div>
+        <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Capabilities</h4>
+        <ul>
+          <li><a href="./services.html">Smart Residence Implementation</a></li>
+          <li><a href="./services.html">Architectural IoT Consulting</a></li>
+          <li><a href="./products.html">Device Collection</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color:#fde68a; font-weight:700;">3D Smart Home Live Demo &#8599;</a></li>
+          <li><a href="./company.html">About U3 Smart</a></li>
+          <li><a href="./team.html">Leadership &amp; Engineers</a></li>
+          <li><a href="./case-studies.html">Case Studies</a></li>        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Client Care</h4>
+        <ul>
+          <li><a href="./appointments.html">Book Consultation</a></li>
+          <li><a href="./support.html">Support Center</a></li>
+          <li><a href="./contact.html">Contact Studio</a></li>
+          <li><a href="./login.html">Client Portal Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
+  </footer>
+
+  <script src="./assets/js/api.js"></script>
+  <script>
+    const loginBtn = document.getElementById("csLoginBtn");
+    if (loginBtn) {
+      const token = localStorage.getItem("iot_auth_token");
+      if (token) {
+        loginBtn.textContent = "Client Portal";
+        loginBtn.onclick = () => { window.location.href = "./dashboard.html"; };
+      } else {
+        loginBtn.onclick = () => { window.location.href = "./login.html"; };
+      }
+    }
+
+    async function loadCaseStudies() {
+      try {
+        const data = await api.get("/case-studies");
+        const grid = document.getElementById("caseGrid");
+        grid.innerHTML = data.case_studies.map(c => {
+          let results = [];
+          try { results = c.results ? JSON.parse(c.results) : []; } catch (_) { results = []; }
+          return `
+            <div class="product-card case-card">
+              <div class="product-image" style="height: 200px; position: relative; overflow: hidden;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6)); display: flex; align-items: flex-end; padding: 1rem;">
+                  <span style="background: var(--accent); color: var(--primary-dark); padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">${esc(c.client_industry)}</span>
+                </div>
+              </div>
+              <div class="product-info" style="padding: 1.5rem;">
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">${esc(c.client_name)}</div>
+                <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">${esc(c.title)}</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">${esc(c.challenge)}</p>
+                <div style="margin-bottom: 1rem;">
+                  <strong style="color: var(--primary);">Solution:</strong> <p style="display:inline; color: var(--text-muted); font-size: 0.9rem; margin: 0;">${esc(c.solution)}</p>
+                </div>
+                <div>
+                  <strong style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 0.5rem;">Results</strong>
+                  <ul style="list-style: none; padding: 0; margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                    ${results.map(r => `<li style="margin-bottom: 0.25rem; padding-left: 1.25rem; position: relative;">&#10003; ${esc(r)}</li>`).join('')}
+                  </ul>
+                </div>
+                ${c.demo_url ? `
+                  <div style="margin-top: 1.35rem; padding-top: 1.1rem; border-top: 1px solid var(--border);">
+                    <a href="${esc(c.demo_url)}" target="_blank" rel="noopener noreferrer" class="btn-block" style="font-size: 0.9rem; padding: 0.72rem 1rem;">
+                      &#127968; Launch Interactive 3D Live Demo &#8599;
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        document.getElementById("caseGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load case studies.</div>';
+      }
+    }
+    window.togglePortfolio3D = function(forceClose = false) {
+      const wrap = document.getElementById("portfolio3DEmbed");
+      const mount = document.getElementById("portfolio3DMount");
+      if (forceClose || !wrap.classList.contains("hidden")) {
+        wrap.classList.add("hidden");
+        mount.innerHTML = "";
+        return;
+      }
+      const iframe = document.createElement("iframe");
+      iframe.src = "https://mohamedmostafa789.github.io/Smart-Home-3d-demo/";
+      iframe.title = "U3 Smart 3D Residence Live WebGL Simulation";
+      iframe.allow = "fullscreen";
+      mount.appendChild(iframe);
+      wrap.classList.remove("hidden");
+      wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    loadCaseStudies();
+  </script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>

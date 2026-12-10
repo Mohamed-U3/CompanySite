@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Book IoT smart home installation and consultation appointments with our experts.">
+  <meta property="og:title" content="Book Appointment | U3 Smart">
+  <meta property="og:type" content="website">
+  <title>Book Appointment | U3 Smart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg">
+</head>
+<body class="antialiased">
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <nav class="navbar" aria-label="Main">
+    <div class="navbar-inner">
+      <a href="./" class="logo" aria-label="U3 Smart home">
+        <img src="./assets/images/logo.svg" alt="" class="logo-mark" width="40" height="40">
+        <span class="logo-word">
+          <span class="logo-word-main"><em>U3</em> Smart</span>
+          <span class="logo-word-sub">Architectural Living</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="./" class="nav-link">Home</a>
+        <a href="./services.html" class="nav-link">Services</a>
+        <a href="./case-studies.html" class="nav-link">Portfolio</a>
+        <a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-3d"><span class="nav-3d-dot"></span> 3D Demo &#8599;</a>
+        <a href="./team.html" class="nav-link">Studio</a>
+        <a href="./company.html" class="nav-link">About</a>
+        <a href="./contact.html" class="nav-link">Contact</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-out">Client Login</button>
+        <button class="nav-btn secondary" data-login-btn data-auth-state="logged-in" style="display: none;">Client Portal</button>
+        <a href="./appointments.html" class="nav-btn nav-cta active">Book Consultation</a>
+        <button class="nav-btn secondary lang-btn" id="langToggle" onclick="toggleLanguage()" title="Switch to Arabic" aria-label="Switch language between English and Arabic">عربي</button>
+        <button class="nav-btn secondary icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle theme" aria-label="Toggle light or dark theme">&#127769;</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+
+  
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mobile-menu-close">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <img src="./assets/images/logo.svg" alt="" style="width:32px; height:32px; border-radius:8px;">
+        <h3>U3 Smart</h3>
+      </div>
+      <button id="mobileMenuClose" aria-label="Close menu">&#10006;</button>
+    </div>
+    <nav aria-label="Mobile">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-bright); font-weight: 800;">&#127968; Launch 3D Live Demo &#8599;</a></li>
+        <li><a href="./services.html">Services</a></li>
+        <li><a href="./case-studies.html">Portfolio</a></li>
+        <li><a href="./team.html">Studio</a></li>
+        <li><a href="./company.html">About</a></li>        <li><a href="./contact.html">Contact</a></li>
+        <li><a href="./appointments.html" aria-current="page" class="active">Book Consultation</a></li>
+      </ul>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn-outline secondary w-full" id="mobileLoginBtn">Client Login</button>
+      <button class="btn-block" id="mobileDashboardBtn">Client Portal</button>
+    </div>
+  </div>
+
+  <section class="section">
+    <div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem;">
+      
+      <!-- Booking Form -->
+      <div class="auth-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Book an Appointment</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem;">Schedule a consultation or installation with our IoT experts.</p>
+
+        <div id="attachedPlanBox" class="attached-plan-box hidden"></div>
+        <div id="apptMsg" class="alert alert-success hidden" style="margin-bottom: 1rem;"></div>
+        <div id="apptErr" class="alert alert-error hidden" style="margin-bottom: 1rem;"></div>
+
+        <form id="appointmentForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="customer_name" class="form-control" required placeholder="John Smith">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="customer_email" class="form-control" required placeholder="john@example.com">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" name="customer_phone" class="form-control" placeholder="+1 (555) 000-0000">
+          </div>
+          <div class="form-group">
+            <label>Service Type</label>
+            <select name="service_type" class="form-control" required>
+              <option value="Smart Home Implementation">Smart Home Implementation</option>
+              <option value="IoT Consulting">IoT Consulting</option>
+              <option value="Custom IoT Development">Custom IoT Development</option>
+              <option value="Maintenance & Support">Maintenance &amp; Support</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" name="appointment_date" id="appointmentDateInput" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Preferred Time</label>
+            <select name="appointment_time" class="form-control" required>
+              <option value="09:00">9:00 AM</option>
+              <option value="10:00">10:00 AM</option>
+              <option value="11:00">11:00 AM</option>
+              <option value="13:00">1:00 PM</option>
+              <option value="14:00">2:00 PM</option>
+              <option value="15:00">3:00 PM</option>
+              <option value="16:00">4:00 PM</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Comments &amp; Special Requests</label>
+            <textarea name="notes" class="form-control" rows="3" placeholder="Any personal comments, site notes, or special requests..."></textarea>
+          </div>
+          <button type="submit" class="btn-block w-full mt-4" id="submitApptBtn">Book Appointment</button>
+        </form>
+      </div>
+
+      <!-- Service Info -->
+      <div class="feature-card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">What to Expect</h2>
+        
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128200;</div>
+          <div style="font-weight: 600; color: var(--primary);">Free Consultation</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">We'll discuss your needs and recommend the right IoT solution.</div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128214;</div>
+          <div style="font-weight: 600; color: var(--primary);">Professional Installation</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">Our certified technicians install and configure everything.</div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128204;</div>
+          <div style="font-weight: 600; color: var(--primary);">Training &amp; Handoff</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">We'll show you how to use your new smart home system.</div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Direct Founders Contact</h3>
+          <div id="apptFoundersContacts" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.65rem;">Office Hours</h3>
+          <div style="color: var(--text-muted); font-size: 0.9rem;">
+            <p>Sat – Thu: 9:00 AM – 8:00 PM</p>
+            <p>Fri: By Appointment</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <img src="./assets/images/logo.svg" alt="" style="width:38px; height:38px; border-radius:10px;">
+          <h4 style="margin-bottom:0;">U3 Smart</h4>
+        </div>
+        <p style="color:#a8a29e; font-size:0.92rem; line-height:1.65;">Architectural Smart Living, Perfected. Bespoke residential &amp; commercial automation engineered for warmth, privacy, and longevity.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Capabilities</h4>
+        <ul>
+          <li><a href="./services.html">Smart Residence Implementation</a></li>
+          <li><a href="./services.html">Architectural IoT Consulting</a></li>
+          <li><a href="./products.html">Device Collection</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="https://mohamedmostafa789.github.io/Smart-Home-3d-demo/" target="_blank" rel="noopener noreferrer" style="color:#fde68a; font-weight:700;">3D Smart Home Live Demo &#8599;</a></li>
+          <li><a href="./company.html">About U3 Smart</a></li>
+          <li><a href="./team.html">Leadership &amp; Engineers</a></li>
+          <li><a href="./case-studies.html">Case Studies</a></li>        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Client Care</h4>
+        <ul>
+          <li><a href="./appointments.html">Book Consultation</a></li>
+          <li><a href="./support.html">Support Center</a></li>
+          <li><a href="./contact.html">Contact Studio</a></li>
+          <li><a href="./login.html">Client Portal Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> U3 Smart. All rights reserved. &bull; <a href="./privacy.html" style="color:#a8a29e;">Privacy</a> &bull; <a href="./terms.html" style="color:#a8a29e;">Terms</a></div>
+  </footer>
+
+  <script src="./assets/js/wow.js"></script>
+  <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/plan-attachment.js"></script>
+  <script>
+    const dateInput = document.getElementById("appointmentDateInput");
+    if (dateInput) {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      dateInput.min = tomorrow.toISOString().split("T")[0];
+    }
+
+    const apptForm = document.getElementById("appointmentForm");
+    if (typeof window.initAttachedPlanCard === "function" && apptForm) {
+      window.initAttachedPlanCard({
+        boxId: "attachedPlanBox",
+        serviceSelect: apptForm.service_type,
+        optionalTextarea: null,
+        scrollTarget: apptForm.closest(".auth-card"),
+      });
+    }
+
+    async function loadApptFounders() {
+      const mount = document.getElementById("apptFoundersContacts");
+      if (!mount) return;
+      try {
+        const data = await api.get("/team");
+        const list = (data && data.team) || [];
+        mount.innerHTML = list.map((m) => {
+          const phones = [m.phone, m.phone_secondary].filter(Boolean);
+          const links = phones.map((p) => {
+            const digits = String(p).replace(/[^\d]/g, "");
+            return `<a href="https://wa.me/${esc(digits)}" target="_blank" rel="noopener noreferrer" class="contact-pill wa-pill" style="font-size:0.75rem;">&#128172; <span dir="ltr">${esc(p)}</span></a>`;
+          });
+          if (m.email) {
+            links.push(`<a href="mailto:${esc(m.email)}" class="contact-pill" style="font-size:0.75rem;">&#9993; ${esc(m.email)}</a>`);
+          }
+          return `
+            <div style="font-size:0.86rem;">
+              <strong style="color:var(--primary);">${esc(m.name)}</strong>
+              <span style="color:var(--accent); font-weight:600;"> &bull; ${esc(m.role)}</span>
+              <div class="contact-channel-list">${links.join("")}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {}
+    }
+    loadApptFounders();
+
+    document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("apptMsg");
+      const err = document.getElementById("apptErr");
+      const btn = document.getElementById("submitApptBtn");
+      msg.classList.add("hidden");
+      err.classList.add("hidden");
+
+      const clientComment = e.target.notes.value.trim();
+      const attachedSummary = typeof window.getAttachedPlanSummary === "function" ? window.getAttachedPlanSummary() : "";
+      const combinedNotes = [
+        clientComment ? `Client Comments / Special Requests:\n${clientComment}` : "",
+        attachedSummary,
+      ].filter(Boolean).join("\n\n---\n\n");
+
+      const formData = {
+        customer_name: e.target.customer_name.value.trim(),
+        customer_email: e.target.customer_email.value.trim(),
+        customer_phone: e.target.customer_phone.value.trim(),
+        service_type: e.target.service_type.value,
+        appointment_date: e.target.appointment_date.value,
+        appointment_time: e.target.appointment_time.value,
+        notes: combinedNotes,
+      };
+
+      if (!formData.customer_name || !formData.customer_email || !formData.appointment_date || !formData.appointment_time) {
+        err.textContent = "Please fill in all required fields.";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      setButtonLoading(btn, true);
+
+      try {
+        const result = await api.post("/appointments", formData);
+        msg.textContent = result.message || "Appointment booked successfully! We'll confirm shortly.";
+        msg.classList.remove("hidden");
+        e.target.reset();
+        if (typeof window.clearAttachedPlan === "function") window.clearAttachedPlan();
+        showToast("Appointment booked!", "success");
+      } catch (errObj) {
+        err.textContent = errObj.message || "Failed to book appointment. Please try again.";
+        err.classList.remove("hidden");
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>
