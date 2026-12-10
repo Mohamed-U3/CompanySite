@@ -1282,7 +1282,7 @@ def serve_index():
 def serve_page(page):
     allowed = ["index", "login", "register", "dashboard", "admin", "devices", "products",
                "about", "contact", "services", "case-studies", "team", "company",
-               "support", "blog", "pricing", "privacy", "terms", "404", "appointments"]
+               "support", "pricing", "privacy", "terms", "404", "appointments"]
     if page not in allowed:
         return serve_404()
     return send_from_directory(FRONTEND_DIR, f"{page}.html")

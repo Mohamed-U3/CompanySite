@@ -366,8 +366,6 @@ if (!window.__u3I18nLoaded) {
     "About": "عن الشركة",
     "About Us": "من نحن",
     "Company": "عن الشركة",
-    "Journal": "المدونة",
-    "Blog": "المدونة",
     "Contact": "تواصل معنا",
     "Contact Us": "تواصل معنا",
     "Book": "احجز",
