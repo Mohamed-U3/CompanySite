@@ -46,15 +46,17 @@ if (!window.__u3WowModuleLoaded) {
     function initParticles() {
       particles = [];
       for (let i = 0; i < particleCount; i++) {
-        const warmTone = Math.random() > 0.35 ? "251, 191, 36" : "253, 230, 138";
+        // Dual Architectural Warmth (Gold) + Precision Tech (Cyan) mesh constellation
+        const pick = Math.random();
+        const tone = pick > 0.52 ? "56, 189, 248" : (pick > 0.2 ? "251, 191, 36" : "253, 230, 138");
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
           vx: (Math.random() - 0.5) * 0.42,
           vy: (Math.random() - 0.5) * 0.42,
           size: Math.random() * 2.3 + 0.8,
-          opacity: Math.random() * 0.55 + 0.15,
-          rgb: warmTone,
+          opacity: Math.random() * 0.55 + 0.18,
+          rgb: tone,
         });
       }
     }
@@ -88,8 +90,8 @@ if (!window.__u3WowModuleLoaded) {
 
           if (dist < 130) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(245, 158, 11, ${(1 - dist / 130) * 0.16})`;
-            ctx.lineWidth = 0.6;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 130) * 0.18})`;
+            ctx.lineWidth = 0.65;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
