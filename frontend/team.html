@@ -140,42 +140,44 @@
   </footer>
 
   <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/app.js"></script>
   <script>
-    const loginBtn = document.getElementById("tmLoginBtn");
-    if (loginBtn) {
-      const token = localStorage.getItem("iot_auth_token");
-      if (token) {
-        loginBtn.textContent = "Client Portal";
-        loginBtn.onclick = () => { window.location.href = "./dashboard.html"; };
-      } else {
-        loginBtn.onclick = () => { window.location.href = "./login.html"; };
-      }
-    }
-
     async function loadTeam() {
       try {
         const data = await api.get("/team");
         const grid = document.getElementById("teamGrid");
-        grid.innerHTML = data.team.map(t => `
-          <div class="feature-card team-card" style="text-align: center;">
-            <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #1c1917, #292524); border: 1.5px solid rgba(245, 158, 11, 0.45); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; color: #fde68a; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);">
-              ${esc((t.name || 'U3').split(' ').map(n => n[0]).join('').slice(0, 2))}
+        grid.innerHTML = data.team.map(t => {
+          const phones = [t.phone, t.phone_secondary].filter(Boolean);
+          const contactButtons = [];
+          phones.forEach((p) => {
+            const digits = String(p).replace(/[^\d]/g, "");
+            contactButtons.push(`<a href="tel:${esc(p)}" class="contact-pill">&#9742; <span dir="ltr">${esc(p)}</span></a>`);
+            if (digits) {
+              contactButtons.push(`<a href="https://wa.me/${esc(digits)}" target="_blank" rel="noopener noreferrer" class="contact-pill wa-pill">&#128172; WhatsApp <span dir="ltr">${esc(p)}</span></a>`);
+            }
+          });
+          if (t.email) {
+            contactButtons.push(`<a href="mailto:${esc(t.email)}" class="contact-pill">&#9993; ${esc(t.email)}</a>`);
+          }
+          return `
+            <div class="feature-card team-card" style="text-align: center;">
+              <div style="width: 82px; height: 82px; border-radius: 50%; background: linear-gradient(135deg, #1c1917, #292524); border: 1.5px solid rgba(245, 158, 11, 0.45); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; color: #fde68a; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);">
+                ${esc((t.name || 'U3').split(' ').map(n => n[0]).join('').slice(0, 2))}
+              </div>
+              <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">${esc(t.name)}</h3>
+              <div style="font-size: 0.92rem; color: var(--accent); font-weight: 700; margin-bottom: 0.65rem;">${esc(t.role)}</div>
+              <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.15rem; line-height: 1.6;">${esc(t.bio) || ''}</p>
+              <div class="contact-channel-list" style="justify-content: center;">
+                ${contactButtons.join("")}
+              </div>
             </div>
-            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">${esc(t.name)}</h3>
-            <div style="font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-bottom: 0.5rem;">${esc(t.role)}</div>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">${esc(t.bio) || ''}</p>
-            <div style="display: flex; gap: 0.75rem; justify-content: center; font-size: 0.85rem; color: var(--text-muted);">
-              ${t.email ? `<span>&#9993; ${esc(t.email)}</span>` : ''}
-              ${t.phone ? `<span>&#9742; ${esc(t.phone)}</span>` : ''}
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       } catch (e) {
         document.getElementById("teamGrid").innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Unable to load team.</div>';
       }
     }
     loadTeam();
   </script>
-  <script src="./assets/js/app.js"></script>
 </body>
 </html>

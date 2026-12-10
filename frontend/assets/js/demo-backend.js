@@ -6,7 +6,7 @@
 if (!window.__u3DemoBackendLoaded) {
   window.__u3DemoBackendLoaded = true;
 
-  const STORAGE_KEY = "u3_smart_demo_db_v2";
+  const STORAGE_KEY = "u3_smart_demo_db_v3";
   const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("u3_smart_live") : null;
 
   const ALL_PERMISSIONS = [
@@ -158,9 +158,28 @@ if (!window.__u3DemoBackendLoaded) {
         },
       ],
       team: [
-        { id: 1, name: "David Park", role: "Founder & Principal Architect", bio: "15+ years designing luxury smart residences and connected commercial spaces.", email: "david@u3smart.com", phone: "+1 (555) 010-1001", is_featured: 1 },
-        { id: 2, name: "Lisa Nakamura", role: "Chief Technology Officer", bio: "Specialist in embedded systems, Matter/Thread mesh architecture, and cloud platforms.", email: "lisa@u3smart.com", phone: "+1 (555) 010-1002", is_featured: 1 },
-        { id: 3, name: "Robert Kim", role: "Lead Systems Integrator", bio: "Certified automation engineer with 200+ bespoke residential and hospitality commissions.", email: "robert@u3smart.com", phone: "+1 (555) 010-1003", is_featured: 1 },
+        {
+          id: 1,
+          name: "Mohamed Yousry Ragab",
+          role: "System Engineer, Co-Founder",
+          bio: "Co-Founder & System Engineer leading U3 Smart's embedded hardware, ESP32-C3 + SSR control modules, local Home Assistant architecture, and complete smart-home engineering.",
+          email: "mmyrali1@gmail.com",
+          phone: "+201010148714",
+          phone_secondary: "",
+          whatsapp: "+201010148714",
+          is_featured: 1,
+        },
+        {
+          id: 2,
+          name: "Mohamed Mostafa",
+          role: "Co-Founder, Fund Raising",
+          bio: "Co-Founder driving U3 Smart's fundraising, strategic partnerships, client growth, and international expansion across Egypt and Europe.",
+          email: "",
+          phone: "+201092768930",
+          phone_secondary: "+33631444048",
+          whatsapp: "+201092768930",
+          is_featured: 1,
+        },
       ],
       case_studies: [
         {
@@ -578,6 +597,48 @@ if (!window.__u3DemoBackendLoaded) {
         saveDB(db);
         return { message: "Appointment deleted" };
       }
+    }
+
+    // --- Team / Founders CRUD (Admin Editable) ---
+    if (method === "GET" && path === "/team/all") {
+      return { team: db.team };
+    }
+    if (method === "POST" && path === "/team") {
+      if (!body.name || !body.role) throw httpError("Name and role are required", 400);
+      const newId = (db.team.reduce((m, t) => Math.max(m, t.id), 0) || 0) + 1;
+      db.team.push({
+        id: newId,
+        name: String(body.name).trim(),
+        role: String(body.role).trim(),
+        bio: String(body.bio || "").trim(),
+        email: String(body.email || "").trim(),
+        phone: String(body.phone || "").trim(),
+        phone_secondary: String(body.phone_secondary || "").trim(),
+        whatsapp: String(body.whatsapp || body.phone || "").trim(),
+        is_featured: body.is_featured === 0 ? 0 : 1,
+      });
+      saveDB(db);
+      return { message: "Team member added", member_id: newId };
+    }
+    const teamMatch = path.match(/^\/team\/(\d+)$/);
+    if (teamMatch) {
+      const tid = Number(teamMatch[1]);
+      const idx = db.team.findIndex((t) => t.id === tid);
+      if (idx === -1) throw httpError("Team member not found", 404);
+      if (method === "PUT") {
+        db.team[idx] = { ...db.team[idx], ...body, id: tid };
+        saveDB(db);
+        return { message: "Team member updated" };
+      }
+      if (method === "DELETE") {
+        db.team.splice(idx, 1);
+        saveDB(db);
+        return { message: "Team member deleted" };
+      }
+    }
+
+    if (method === "GET" && path === "/inquiries") {
+      return { inquiries: db.inquiries || [] };
     }
 
     throw httpError("Endpoint not found", 404);

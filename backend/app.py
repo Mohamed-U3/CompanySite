@@ -954,6 +954,89 @@ def list_all_team():
     return jsonify({"team": team})
 
 
+@app.route("/api/team", methods=["POST"])
+@require_permission("team:create")
+def create_team_member():
+    data = request.get_json() or {}
+    name = (data.get("name") or "").strip()
+    role = (data.get("role") or "").strip()
+    if not name or not role:
+        return jsonify({"error": "Name and role are required"}), 400
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO team_members (name, role, bio, image_url, email, phone, phone_secondary, whatsapp, linkedin_url, is_featured)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        name,
+        role,
+        (data.get("bio") or "").strip(),
+        (data.get("image_url") or "/static/images/logo.svg").strip(),
+        (data.get("email") or "").strip(),
+        (data.get("phone") or "").strip(),
+        (data.get("phone_secondary") or "").strip(),
+        (data.get("whatsapp") or data.get("phone") or "").strip(),
+        (data.get("linkedin_url") or "").strip(),
+        1 if data.get("is_featured", 1) else 0,
+    ))
+    new_id = cur.lastrowid
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Team member added", "member_id": new_id}), 201
+
+
+@app.route("/api/team/<int:member_id>", methods=["PUT"])
+@require_permission("team:update")
+def update_team_member(member_id):
+    data = request.get_json() or {}
+    conn = get_connection()
+    cur = conn.cursor()
+    existing = cur.execute("SELECT * FROM team_members WHERE id = ?", (member_id,)).fetchone()
+    if not existing:
+        conn.close()
+        return jsonify({"error": "Team member not found"}), 404
+
+    name = (data.get("name", existing["name"]) or "").strip()
+    role = (data.get("role", existing["role"]) or "").strip()
+    if not name or not role:
+        conn.close()
+        return jsonify({"error": "Name and role are required"}), 400
+
+    cur.execute("""
+        UPDATE team_members
+        SET name = ?, role = ?, bio = ?, email = ?, phone = ?, phone_secondary = ?, whatsapp = ?, linkedin_url = ?, is_featured = ?
+        WHERE id = ?
+    """, (
+        name,
+        role,
+        (data.get("bio", existing["bio"]) or "").strip(),
+        (data.get("email", existing["email"]) or "").strip(),
+        (data.get("phone", existing["phone"]) or "").strip(),
+        (data.get("phone_secondary", existing["phone_secondary"]) or "").strip(),
+        (data.get("whatsapp", existing["whatsapp"]) or "").strip(),
+        (data.get("linkedin_url", existing["linkedin_url"]) or "").strip(),
+        1 if data.get("is_featured", existing["is_featured"]) else 0,
+        member_id,
+    ))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Team member updated"})
+
+
+@app.route("/api/team/<int:member_id>", methods=["DELETE"])
+@require_permission("team:delete")
+def delete_team_member(member_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM team_members WHERE id = ?", (member_id,))
+    deleted = cur.rowcount
+    conn.commit()
+    conn.close()
+    if not deleted:
+        return jsonify({"error": "Team member not found"}), 404
+    return jsonify({"message": "Team member deleted"})
+
+
 # ===========================================================================
 # CASE STUDIES (Public read, Admin write)
 # ===========================================================================

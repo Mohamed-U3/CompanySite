@@ -371,11 +371,21 @@ def init_database():
             image_url TEXT,
             email TEXT,
             phone TEXT,
+            phone_secondary TEXT,
+            whatsapp TEXT,
             linkedin_url TEXT,
             is_featured INTEGER DEFAULT 0,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    for col_stmt in [
+        "ALTER TABLE team_members ADD COLUMN phone_secondary TEXT",
+        "ALTER TABLE team_members ADD COLUMN whatsapp TEXT",
+    ]:
+        try:
+            cur.execute(col_stmt)
+        except sqlite3.OperationalError:
+            pass
 
     # -------------------------------------------------
     # Case studies table
@@ -475,24 +485,50 @@ def init_database():
             """, t)
 
     # -------------------------------------------------
-    # Seed sample team members
+    # Seed Co-Founders / Team Members
     # -------------------------------------------------
     sample_team = [
-        ("David Park", "Founder & Principal Architect", "15+ years designing luxury smart residences and connected commercial spaces.",
-         "/static/images/logo.svg", "david@u3smart.com", "+1 (555) 010-1001", 1),
-        ("Lisa Nakamura", "Chief Technology Officer", "Specialist in embedded systems, Matter/Thread mesh architecture, and cloud platforms.",
-         "/static/images/logo.svg", "lisa@u3smart.com", "+1 (555) 010-1002", 1),
-        ("Robert Kim", "Lead Systems Integrator", "Certified automation engineer with 200+ bespoke residential and hospitality commissions.",
-         "/static/images/logo.svg", "robert@u3smart.com", "+1 (555) 010-1003", 1),
+        (
+            "Mohamed Yousry Ragab",
+            "System Engineer, Co-Founder",
+            "Co-Founder & System Engineer leading U3 Smart's embedded hardware, ESP32-C3 + SSR control modules, local Home Assistant architecture, and complete smart-home engineering.",
+            "/static/images/logo.svg",
+            "mmyrali1@gmail.com",
+            "+201010148714",
+            "",
+            "+201010148714",
+            1,
+        ),
+        (
+            "Mohamed Mostafa",
+            "Co-Founder, Fund Raising",
+            "Co-Founder driving U3 Smart's fundraising, strategic partnerships, client growth, and international expansion across Egypt and Europe.",
+            "/static/images/logo.svg",
+            "",
+            "+201092768930",
+            "+33631444048",
+            "+201092768930",
+            1,
+        ),
     ]
     cur.execute("SELECT COUNT(*) FROM team_members")
     count = cur.fetchone()[0]
     if count == 0:
         for tm in sample_team:
             cur.execute("""
-                INSERT INTO team_members (name, role, bio, image_url, email, phone, is_featured)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO team_members (name, role, bio, image_url, email, phone, phone_secondary, whatsapp, is_featured)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, tm)
+    else:
+        # Replace old placeholder team rows if still present in an existing local DB
+        existing_names = {r["name"] for r in cur.execute("SELECT name FROM team_members").fetchall()}
+        if existing_names.issubset({"David Park", "Lisa Nakamura", "Robert Kim"}):
+            cur.execute("DELETE FROM team_members")
+            for tm in sample_team:
+                cur.execute("""
+                    INSERT INTO team_members (name, role, bio, image_url, email, phone, phone_secondary, whatsapp, is_featured)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, tm)
 
     # -------------------------------------------------
     # Seed sample case studies

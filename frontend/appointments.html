@@ -81,9 +81,10 @@
       
       <!-- Booking Form -->
       <div class="auth-card" style="padding: 2rem;">
-        <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">Book an Appointment</h2>
-        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Schedule a consultation or installation with our IoT experts.</p>
+        <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Book an Appointment</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem;">Schedule a consultation or installation with our IoT experts.</p>
 
+        <div id="attachedPlanBox" class="attached-plan-box hidden"></div>
         <div id="apptMsg" class="alert alert-success hidden" style="margin-bottom: 1rem;"></div>
         <div id="apptErr" class="alert alert-error hidden" style="margin-bottom: 1rem;"></div>
 
@@ -126,8 +127,8 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Additional Notes</label>
-            <textarea name="notes" class="form-control" rows="3" placeholder="Any specific requirements or questions..."></textarea>
+            <label>Comments &amp; Special Requests</label>
+            <textarea name="notes" class="form-control" rows="3" placeholder="Any personal comments, site notes, or special requests..."></textarea>
           </div>
           <button type="submit" class="btn-block w-full mt-4" id="submitApptBtn">Book Appointment</button>
         </form>
@@ -155,12 +156,16 @@
           <div style="color: var(--text-muted); font-size: 0.9rem;">We'll show you how to use your new smart home system.</div>
         </div>
 
+        <div style="margin-bottom: 1.5rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Direct Founders Contact</h3>
+          <div id="apptFoundersContacts" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+        </div>
+
         <div>
-          <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 1rem;">Office Hours</h3>
+          <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.65rem;">Office Hours</h3>
           <div style="color: var(--text-muted); font-size: 0.9rem;">
-            <p>Mon - Fri: 9:00 AM - 6:00 PM</p>
-            <p>Sat: 10:00 AM - 4:00 PM</p>
-            <p>Sun: Closed</p>
+            <p>Sat – Thu: 9:00 AM – 8:00 PM</p>
+            <p>Fri: By Appointment</p>
           </div>
         </div>
       </div>
@@ -209,6 +214,7 @@
 
   <script src="./assets/js/wow.js"></script>
   <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/plan-attachment.js"></script>
   <script>
     const dateInput = document.getElementById("appointmentDateInput");
     if (dateInput) {
@@ -217,40 +223,42 @@
       dateInput.min = tomorrow.toISOString().split("T")[0];
     }
 
-    // Pre-fill service & custom 3D configurator plan from URL query parameters or saved planner draft
-    (function prefillAppointmentFromPlanner() {
-      const params = new URLSearchParams(window.location.search);
-      const service = params.get("service");
-      let plan = params.get("plan");
-      if (!plan && params.get("from") === "planner") {
-        try {
-          const raw = sessionStorage.getItem("u3_planner_plan") || localStorage.getItem("u3_planner_plan");
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.plan) plan = parsed.plan;
+    const apptForm = document.getElementById("appointmentForm");
+    if (typeof window.initAttachedPlanCard === "function" && apptForm) {
+      window.initAttachedPlanCard({
+        boxId: "attachedPlanBox",
+        serviceSelect: apptForm.service_type,
+        optionalTextarea: null,
+        scrollTarget: apptForm.closest(".auth-card"),
+      });
+    }
+
+    async function loadApptFounders() {
+      const mount = document.getElementById("apptFoundersContacts");
+      if (!mount) return;
+      try {
+        const data = await api.get("/team");
+        const list = (data && data.team) || [];
+        mount.innerHTML = list.map((m) => {
+          const phones = [m.phone, m.phone_secondary].filter(Boolean);
+          const links = phones.map((p) => {
+            const digits = String(p).replace(/[^\d]/g, "");
+            return `<a href="https://wa.me/${esc(digits)}" target="_blank" rel="noopener noreferrer" class="contact-pill wa-pill" style="font-size:0.75rem;">&#128172; <span dir="ltr">${esc(p)}</span></a>`;
+          });
+          if (m.email) {
+            links.push(`<a href="mailto:${esc(m.email)}" class="contact-pill" style="font-size:0.75rem;">&#9993; ${esc(m.email)}</a>`);
           }
-        } catch (_) {}
-      }
-      const form = document.getElementById("appointmentForm");
-      if (!form) return;
-      if (service && form.service_type) {
-        const hasOpt = Array.from(form.service_type.options).some((o) => o.value === service);
-        if (hasOpt) form.service_type.value = service;
-      }
-      if (plan && form.notes) {
-        form.notes.value = plan;
-        form.notes.rows = 10;
-        const msg = document.getElementById("apptMsg");
-        if (msg) {
-          const isAr = localStorage.getItem("u3_lang") === "ar";
-          msg.textContent = isAr
-            ? "تم إرفاق مواصفات تصميمك ثلاثي الأبعاد في خانة الملاحظات — اختر الموعد المناسب لك أدناه."
-            : "Your custom 3D Smart Home plan has been attached to Additional Notes — pick your preferred date and time below.";
-          msg.classList.remove("hidden");
-        }
-        form.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    })();
+          return `
+            <div style="font-size:0.86rem;">
+              <strong style="color:var(--primary);">${esc(m.name)}</strong>
+              <span style="color:var(--accent); font-weight:600;"> &bull; ${esc(m.role)}</span>
+              <div class="contact-channel-list">${links.join("")}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {}
+    }
+    loadApptFounders();
 
     document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -260,6 +268,13 @@
       msg.classList.add("hidden");
       err.classList.add("hidden");
 
+      const clientComment = e.target.notes.value.trim();
+      const attachedSummary = typeof window.getAttachedPlanSummary === "function" ? window.getAttachedPlanSummary() : "";
+      const combinedNotes = [
+        clientComment ? `Client Comments / Special Requests:\n${clientComment}` : "",
+        attachedSummary,
+      ].filter(Boolean).join("\n\n---\n\n");
+
       const formData = {
         customer_name: e.target.customer_name.value.trim(),
         customer_email: e.target.customer_email.value.trim(),
@@ -267,7 +282,7 @@
         service_type: e.target.service_type.value,
         appointment_date: e.target.appointment_date.value,
         appointment_time: e.target.appointment_time.value,
-        notes: e.target.notes.value.trim(),
+        notes: combinedNotes,
       };
 
       if (!formData.customer_name || !formData.customer_email || !formData.appointment_date || !formData.appointment_time) {
@@ -283,6 +298,7 @@
         msg.textContent = result.message || "Appointment booked successfully! We'll confirm shortly.";
         msg.classList.remove("hidden");
         e.target.reset();
+        if (typeof window.clearAttachedPlan === "function") window.clearAttachedPlan();
         showToast("Appointment booked!", "success");
       } catch (errObj) {
         err.textContent = errObj.message || "Failed to book appointment. Please try again.";

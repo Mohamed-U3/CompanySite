@@ -91,17 +91,17 @@
           <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#9993;</div>
           <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Email Support</h3>
           <p style="color: var(--text-muted); font-size: 0.95rem;">Have a question or need technical assistance? Email our support team and we'll respond within 24 hours.</p>
-          <div style="margin-top: 1rem;">
-            <a href="mailto:concierge@u3smart.com" style="color: var(--accent); font-weight: 600; text-decoration: none;">concierge@u3smart.com</a>
+          <div style="margin-top: 1rem;" id="supportEmailMount">
+            <a href="mailto:mmyrali1@gmail.com" style="color: var(--accent); font-weight: 600; text-decoration: none;">mmyrali1@gmail.com</a>
           </div>
         </div>
 
         <div class="feature-card">
           <div style="font-size: 2.5rem; margin-bottom: 1rem;">&#9742;</div>
-          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Phone Support</h3>
-          <p style="color: var(--text-muted); font-size: 0.95rem;">Prefer to speak with someone directly? Call our support line during business hours.</p>
-          <div style="margin-top: 1rem;">
-            <a href="tel:+15550102030" style="color: var(--accent); font-weight: 600; text-decoration: none;">+1 (555) 010-2030</a>
+          <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Phone &amp; WhatsApp Support</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Prefer to speak or message on WhatsApp directly? Reach our Co-Founders below.</p>
+          <div style="margin-top: 1rem;" id="supportPhonesMount">
+            <a href="tel:+201010148714" style="color: var(--accent); font-weight: 600; text-decoration: none;" dir="ltr">+201010148714</a>
           </div>
         </div>
 
@@ -210,6 +210,27 @@
         loginBtn.onclick = () => { window.location.href = "./login.html"; };
       }
     }
+
+    async function loadSupportContacts() {
+      try {
+        const data = await api.get("/team");
+        const list = (data && data.team) || [];
+        const emailEl = document.getElementById("supportEmailMount");
+        const phoneEl = document.getElementById("supportPhonesMount");
+        const emails = list.map((m) => m.email).filter(Boolean);
+        if (emailEl && emails.length) {
+          emailEl.innerHTML = emails.map((em) => `<div><a href="mailto:${esc(em)}" style="color: var(--accent); font-weight: 600; text-decoration: none;">${esc(em)}</a></div>`).join("");
+        }
+        const phones = list.flatMap((m) => [m.phone, m.phone_secondary].filter(Boolean));
+        if (phoneEl && phones.length) {
+          phoneEl.innerHTML = `<div class="contact-channel-list">${phones.map((p) => {
+            const d = String(p).replace(/[^\d]/g, "");
+            return `<a href="https://wa.me/${esc(d)}" target="_blank" rel="noopener noreferrer" class="contact-pill wa-pill" style="font-size:0.78rem;">&#128172; <span dir="ltr">${esc(p)}</span></a>`;
+          }).join("")}</div>`;
+        }
+      } catch (_) {}
+    }
+    loadSupportContacts();
 
     function toggleFaq(btn) {
       const answer = btn.nextElementSibling;

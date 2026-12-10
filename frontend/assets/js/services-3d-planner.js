@@ -1929,6 +1929,62 @@
     ].join("\n");
   }
 
+  function buildStructuredPlan() {
+    const outdoor = [];
+    const addOut = (cond, key, nameEn, nameAr) => { if (cond) outdoor.push({ key, nameEn, nameAr }); };
+    addOut(state.gardenIrrigationEnabled, "garden", "Garden & Irrigation", "الحديقة والري");
+    addOut(state.poolAutomationEnabled, "pool", "Swimming Pool", "حمام السباحة");
+    addOut(state.gateGarageEnabled, "gate", "Main Gate & Garage", "البوابة والجراج");
+    addOut(state.solarBatteryEnabled, "solar", "Solar & Battery", "الطاقة الشمسية والبطاريات");
+    addOut(state.evChargerEnabled, "ev", "EV Charger", "شاحن السيارة EV");
+
+    const modules = [];
+    const addMod = (cond, key, nameEn, nameAr) => { if (cond) modules.push({ key, nameEn, nameAr }); };
+    addMod(state.defiterEnabled, "defiter", "2-Way Defiter Wall Switches", "مفاتيح ديفيتير الآمنة (2-Way)");
+    addMod(state.rgbLightingEnabled, "rgb", "RGB / Circadian Ambient Lighting", "إضاءة RGB ومتكيفة (CCT)");
+    addMod(state.motionSensorsEnabled, "motion", "Motion & Night-Path Sensors", "حساسات الحركة والمسار الليلي");
+    addMod(state.curtainsEnabled, "curtains", "Motorized Smart Curtains & Blinds", "ستائر كهربائية ذكية");
+    addMod(state.acEnabled, "ac", "Smart AC / HVAC & Air Quality", "التكييف الذكي وجودة الهواء");
+    addMod(state.audioEnabled, "audio", "Multi-Room Audio & Home Cinema", "صوتيات موزعة والسينما المنزلية");
+    addMod(state.smartTvEnabled, "tv", "Smart TV & Compatible Appliances", "الشاشة الذكية والأجهزة المنزلية");
+    addMod(state.smartBathroomEnabled, "bathroom", "Smart Bathroom Automation", "أتمتة الحمام الذكي");
+    addMod(state.smartLockEnabled, "lock", "Biometric Smart Lock & Video Doorbell", "قفل البصمة وإنتركم الفيديو");
+    addMod(state.contactSensorsEnabled, "contacts", "Door/Window Contact & Perimeter Sensors", "حساسات الأبواب والنوافذ والمحيط");
+    addMod(state.fireGasSafetyEnabled, "firegas", "Fire, Smoke & Gas Safety (+ Shutoff Valve)", "حماية الحريق والغاز ومحبس الأمان");
+    addMod(state.waterLeakEnabled, "waterleak", "Water-Leak Sensors & Auto Water Shutoff", "حساسات تسرب ومحبس المياه");
+    addMod(state.elderlyCareEnabled, "elderly", "Elderly Care & Accessibility Kit", "رعاية كبار السن وزر SOS");
+    addMod(state.energyMeterEnabled, "energy", "Whole-Home Energy Meter & Load Management", "عداد الطاقة وإدارة الأحمال");
+    addMod(state.wallTabletEnabled, "tablet", "Wall-Mounted Control Tablet & 3D Twin", "تابلت تحكم جداري وتوأم رقمي");
+    addMod(state.alexaEnabled, "alexa", "Voice Control & AI Assistant (Alexa)", "التحكم الصوتي والمساعد الذكي");
+
+    return {
+      propertyType: state.propertyType,
+      architecture: state.architecture,
+      switchesCount: state.switchesCount,
+      camerasCount: state.camerasCount,
+      rooms: activeRooms.map((r) => ({
+        id: r.id,
+        nameEn: r.nameEn,
+        nameAr: r.nameAr,
+        relays: r.relayCount,
+      })),
+      outdoor,
+      modules,
+      plan: buildSummaryText(),
+      ts: Date.now(),
+    };
+  }
+
+  function persistStructuredPlan(serviceParam) {
+    try {
+      const payload = buildStructuredPlan();
+      if (serviceParam) payload.service = serviceParam;
+      const serialized = JSON.stringify(payload);
+      sessionStorage.setItem("u3_planner_plan", serialized);
+      localStorage.setItem("u3_planner_plan", serialized);
+    } catch (_) {}
+  }
+
   function renderBOM() {
     const grid = document.getElementById("plannerBomGrid");
     if (!grid) return;
@@ -1986,12 +2042,7 @@
       </div>
     `).join("");
 
-    const planText = buildSummaryText();
-    try {
-      const payload = JSON.stringify({ plan: planText, ts: Date.now() });
-      sessionStorage.setItem("u3_planner_plan", payload);
-      localStorage.setItem("u3_planner_plan", payload);
-    } catch (_) {}
+    persistStructuredPlan();
 
     const quoteBtn = document.getElementById("plannerQuoteBtn");
     const bookBtn = document.getElementById("plannerBookBtn");
@@ -2225,19 +2276,14 @@
       updateIdealZoom();
     });
 
-    // Reliable Quote & Consultation CTA navigation (saves latest 3D plan to storage + clean short URL)
+    // Reliable Quote & Consultation CTA navigation (saves structured 3D plan to storage + clean short URL)
     function bindPlannerCta(btnId, targetPage, serviceParam) {
       const btn = document.getElementById(btnId);
       if (!btn) return;
       const targetUrl = `./${targetPage}?service=${encodeURIComponent(serviceParam)}&from=planner`;
       btn.setAttribute("href", targetUrl);
       btn.addEventListener("click", (e) => {
-        const planText = buildSummaryText();
-        try {
-          const payload = JSON.stringify({ plan: planText, service: serviceParam, ts: Date.now() });
-          sessionStorage.setItem("u3_planner_plan", payload);
-          localStorage.setItem("u3_planner_plan", payload);
-        } catch (_) {}
+        persistStructuredPlan(serviceParam);
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
         window.location.href = targetUrl;

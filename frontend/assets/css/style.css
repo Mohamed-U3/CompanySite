@@ -2315,6 +2315,174 @@ html[dir="rtl"] .footer-col a:hover {
   margin-bottom: 0.6rem;
 }
 
+/* ===== Attached 3D Smart Home Plan Card (Contact & Appointments) ===== */
+.attached-plan-box {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.11), rgba(14, 165, 233, 0.06));
+  border: 1.5px solid rgba(245, 158, 11, 0.42);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.attached-plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.attached-plan-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.dark-theme .attached-plan-title {
+  color: #fde68a;
+}
+
+.attached-plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.attached-plan-link {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 0.28rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.1);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.attached-plan-link:hover {
+  background: rgba(245, 158, 11, 0.22);
+}
+
+.attached-plan-remove {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #ef4444;
+  padding: 0.28rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  cursor: pointer;
+}
+
+.attached-plan-section {
+  margin-top: 0.72rem;
+}
+
+.attached-plan-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.attached-plan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.attached-plan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: var(--primary);
+}
+
+.dark-theme .attached-plan-chip {
+  color: #fde68a;
+}
+
+.attached-plan-chip.room {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #065f46;
+}
+
+.dark-theme .attached-plan-chip.room {
+  color: #6ee7b7;
+}
+
+.attached-plan-chip.outdoor {
+  background: rgba(14, 165, 233, 0.13);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #075985;
+}
+
+.dark-theme .attached-plan-chip.outdoor {
+  color: #7dd3fc;
+}
+
+/* ===== Founder / Team Direct Call & WhatsApp Pills ===== */
+.contact-channel-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: rgba(245, 158, 11, 0.08);
+  color: var(--primary);
+  transition: var(--transition);
+}
+
+.dark-theme .contact-pill {
+  color: #fafaf9;
+}
+
+.contact-pill:hover {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.18);
+  transform: translateY(-1px);
+}
+
+.contact-pill.wa-pill {
+  background: rgba(34, 197, 94, 0.13);
+  border-color: rgba(34, 197, 94, 0.42);
+  color: #15803d;
+}
+
+.dark-theme .contact-pill.wa-pill {
+  color: #86efac;
+}
+
+.contact-pill.wa-pill:hover {
+  background: rgba(34, 197, 94, 0.24);
+}
+
 .planner-slider-box {
   background: rgba(12, 10, 9, 0.55);
   border: 1px solid rgba(253, 230, 138, 0.16);
