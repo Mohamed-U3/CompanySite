@@ -1,60 +1,71 @@
 /* ==========================================================================
-   U3 Smart — Warm Architectural Smart-Living Design System
-   Luxury Slate, Warm Ivory, Brushed Champagne Gold & Ambient Amber Lighting
+   U3 Smart — Theme Option 1: Architectural Warmth + Precision Cyan
+   Deep Midnight Slate (#0b1120), Warm Alabaster (#f8f7f4), Brushed Gold (#d97706)
+   & Electric Precision Cyan (#0ea5e9) for Smart-Home Engineering & IoT
    ========================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --primary: #1c1917;
-  --primary-dark: #0c0a09;
+  --primary: #0b1120;
+  --primary-dark: #070d1b;
   --accent: #d97706;
   --accent-bright: #f59e0b;
   --accent-soft: #fde68a;
   --accent-hover: #b45309;
-  --accent-glow: rgba(245, 158, 11, 0.34);
-  --bg: #faf8f5;
-  --bg-alt: #f3efe9;
-  --card: rgba(255, 255, 255, 0.88);
+  --accent-glow: rgba(245, 158, 11, 0.32);
+  --tech: #0ea5e9;
+  --tech-bright: #38bdf8;
+  --tech-soft: #bae6fd;
+  --tech-glow: rgba(14, 165, 233, 0.28);
+  --bg: #f8f7f4;
+  --bg-alt: #eef2f6;
+  --card: rgba(255, 255, 255, 0.9);
   --card-solid: #ffffff;
   --card-elevated: #ffffff;
-  --text: #1c1917;
-  --text-muted: #57534e;
-  --border: rgba(28, 25, 23, 0.1);
-  --border-gold: rgba(217, 119, 6, 0.32);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: rgba(15, 23, 42, 0.1);
+  --border-gold: rgba(217, 119, 6, 0.34);
+  --border-tech: rgba(14, 165, 233, 0.35);
   --success: #10b981;
   --warning: #f59e0b;
   --danger: #ef4444;
-  --shadow-sm: 0 2px 8px -2px rgba(28, 25, 23, 0.06);
-  --shadow: 0 10px 30px -8px rgba(28, 25, 23, 0.08), 0 4px 12px -4px rgba(28, 25, 23, 0.04);
-  --shadow-lg: 0 20px 45px -12px rgba(28, 25, 23, 0.14), 0 8px 18px -6px rgba(28, 25, 23, 0.06);
-  --shadow-xl: 0 28px 60px -15px rgba(28, 25, 23, 0.2), 0 0 35px -10px rgba(245, 158, 11, 0.18);
+  --shadow-sm: 0 2px 8px -2px rgba(11, 17, 32, 0.06);
+  --shadow: 0 10px 30px -8px rgba(11, 17, 32, 0.09), 0 4px 12px -4px rgba(11, 17, 32, 0.04);
+  --shadow-lg: 0 20px 45px -12px rgba(11, 17, 32, 0.14), 0 8px 18px -6px rgba(11, 17, 32, 0.06);
+  --shadow-xl: 0 28px 60px -15px rgba(11, 17, 32, 0.18), 0 0 36px -10px rgba(14, 165, 233, 0.18);
   --radius: 14px;
   --radius-lg: 22px;
   --transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Luxury Evening Showroom Theme (Dark Mode) */
+/* Midnight Architectural Showroom Theme (Dark Mode) */
 .dark-theme {
-  --primary: #fafaf9;
-  --primary-dark: #090807;
+  --primary: #f8fafc;
+  --primary-dark: #060b16;
   --accent: #f59e0b;
   --accent-bright: #fbbf24;
   --accent-soft: #fde68a;
   --accent-hover: #d97706;
   --accent-glow: rgba(245, 158, 11, 0.28);
-  --bg: #0c0a09;
-  --bg-alt: #141210;
-  --card: rgba(28, 25, 23, 0.78);
-  --card-solid: #1c1917;
-  --card-elevated: #24201d;
-  --text: #f5f5f4;
-  --text-muted: #a8a29e;
-  --border: rgba(255, 255, 255, 0.09);
-  --border-gold: rgba(245, 158, 11, 0.38);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
-  --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 22px 48px -12px rgba(0, 0, 0, 0.7);
-  --shadow-xl: 0 30px 65px -12px rgba(0, 0, 0, 0.8), 0 0 40px -8px rgba(245, 158, 11, 0.22);
+  --tech: #38bdf8;
+  --tech-bright: #7dd3fc;
+  --tech-soft: #bae6fd;
+  --tech-glow: rgba(56, 189, 248, 0.30);
+  --bg: #0b1120;
+  --bg-alt: #0f172a;
+  --card: rgba(17, 28, 50, 0.78);
+  --card-solid: #111c32;
+  --card-elevated: #172542;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-gold: rgba(245, 158, 11, 0.42);
+  --border-tech: rgba(56, 189, 248, 0.42);
+  --shadow-sm: 0 2px 10px rgba(2, 6, 23, 0.45);
+  --shadow: 0 12px 32px -8px rgba(2, 6, 23, 0.62);
+  --shadow-lg: 0 22px 48px -12px rgba(2, 6, 23, 0.76);
+  --shadow-xl: 0 30px 65px -12px rgba(2, 6, 23, 0.85), 0 0 42px -10px rgba(56, 189, 248, 0.24);
 }
 
 * {
@@ -71,8 +82,8 @@ body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(245, 158, 11, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 88% 15%, rgba(217, 119, 6, 0.06), transparent 55%);
+    radial-gradient(ellipse 75% 48% at 12% -8%, rgba(245, 158, 11, 0.08), transparent 58%),
+    radial-gradient(ellipse 68% 46% at 88% 12%, rgba(14, 165, 233, 0.09), transparent 56%);
   color: var(--text);
   line-height: 1.65;
   overflow-x: hidden;
@@ -99,8 +110,8 @@ ul { list-style: none; }
   height: 3px;
   width: 0%;
   z-index: 9999;
-  background: linear-gradient(90deg, #d97706, #fbbf24, #fde68a);
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.65);
+  background: linear-gradient(90deg, #d97706 0%, #fbbf24 48%, #38bdf8 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
   transition: width 0.08s linear;
 }
 
@@ -109,25 +120,25 @@ ul { list-style: none; }
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(250, 248, 245, 0.78);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: rgba(248, 247, 244, 0.82);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   border-bottom: 1px solid var(--border);
   transition: var(--transition);
 }
 
 .dark-theme .navbar {
-  background: rgba(12, 10, 9, 0.8);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: rgba(11, 17, 32, 0.82);
+  border-bottom-color: rgba(148, 163, 184, 0.14);
 }
 
 .navbar.scrolled {
-  background: rgba(250, 248, 245, 0.94);
+  background: rgba(248, 247, 244, 0.95);
   box-shadow: var(--shadow);
 }
 
 .dark-theme .navbar.scrolled {
-  background: rgba(12, 10, 9, 0.94);
+  background: rgba(11, 17, 32, 0.95);
 }
 
 .navbar-inner {
@@ -243,7 +254,7 @@ ul { list-style: none; }
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  background: linear-gradient(90deg, #f59e0b, #38bdf8);
   border-radius: 2px;
   transform: scaleX(0);
   transform-origin: center;
@@ -402,45 +413,45 @@ ul { list-style: none; }
   gap: 0.75rem;
 }
 
-/* ===== Architectural Hero ===== */
+/* ===== Architectural Hero (Midnight Slate + Warm Gold + Precision Cyan) ===== */
 .hero {
   position: relative;
   background:
-    radial-gradient(circle at 18% 22%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 82% 72%, rgba(217, 119, 6, 0.16) 0%, transparent 48%),
-    linear-gradient(145deg, #0c0a09 0%, #1c1917 52%, #14110f 100%) !important;
-  color: #fafaf9;
+    radial-gradient(circle at 16% 20%, rgba(245, 158, 11, 0.20) 0%, transparent 44%),
+    radial-gradient(circle at 84% 76%, rgba(14, 165, 233, 0.22) 0%, transparent 48%),
+    linear-gradient(145deg, #070d1b 0%, #0b1120 48%, #132038 100%) !important;
+  color: #f8fafc;
   padding: 6rem 2rem 5rem;
   text-align: center;
   overflow: hidden;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.18);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
 }
 
-/* Subtle architectural blueprint grid overlay */
+/* Precision engineering blueprint grid overlay */
 .hero::before {
   content: '';
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(253, 230, 138, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(253, 230, 138, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(56, 189, 248, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.065) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
   pointer-events: none;
 }
 
-/* Warm ambient ceiling-wash light beam */
+/* Dual ambient architectural ceiling-wash beam */
 .hero::after {
   content: '';
   position: absolute;
   top: -120px;
   left: 50%;
   transform: translateX(-50%);
-  width: 760px;
-  height: 320px;
-  background: radial-gradient(ellipse at center, rgba(251, 191, 36, 0.24) 0%, transparent 70%);
-  filter: blur(28px);
+  width: 820px;
+  height: 340px;
+  background: radial-gradient(ellipse at 42% center, rgba(251, 191, 36, 0.22) 0%, rgba(56, 189, 248, 0.16) 45%, transparent 72%);
+  filter: blur(30px);
   pointer-events: none;
 }
 
@@ -450,9 +461,9 @@ ul { list-style: none; }
   gap: 0.55rem;
   padding: 0.42rem 1rem;
   border-radius: 999px;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  color: #fde68a;
+  background: rgba(14, 165, 233, 0.13);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #e0f2fe;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -465,8 +476,8 @@ ul { list-style: none; }
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #fbbf24;
-  box-shadow: 0 0 10px #fbbf24;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
   animation: pulseGlow 2.2s infinite;
 }
 
@@ -533,9 +544,9 @@ ul { list-style: none; }
 }
 
 .btn-outline {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fafaf9;
-  border: 1.5px solid rgba(253, 230, 138, 0.38);
+  background: rgba(14, 165, 233, 0.07);
+  color: #f8fafc;
+  border: 1.5px solid rgba(56, 189, 248, 0.42);
   padding: 1rem 2.1rem;
   border-radius: 12px;
   font-weight: 600;
@@ -550,9 +561,9 @@ ul { list-style: none; }
 }
 
 .btn-outline:hover {
-  border-color: #fbbf24;
-  background: rgba(245, 158, 11, 0.14);
-  color: #fde68a;
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.18);
+  color: #e0f2fe;
   transform: translateY(-3px);
 }
 
@@ -573,10 +584,11 @@ ul { list-style: none; }
 section.section[style*="linear-gradient"] {
   max-width: none;
   background:
-    radial-gradient(circle at 20% 30%, rgba(245, 158, 11, 0.18), transparent 50%),
-    linear-gradient(145deg, #0c0a09 0%, #1c1917 100%) !important;
-  border-top: 1px solid rgba(245, 158, 11, 0.18);
-  border-bottom: 1px solid rgba(245, 158, 11, 0.18);
+    radial-gradient(circle at 18% 28%, rgba(245, 158, 11, 0.16), transparent 48%),
+    radial-gradient(circle at 82% 72%, rgba(14, 165, 233, 0.18), transparent 50%),
+    linear-gradient(145deg, #070d1b 0%, #0f172a 100%) !important;
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
 }
 
 section.section[style*="background: #fff"] {
@@ -659,7 +671,7 @@ section.section[style*="background: #fff"] > * {
   padding: 2.35rem 2rem;
 }
 
-/* Interactive cursor-following warm gold spotlight */
+/* Interactive cursor-following dual gold-cyan spotlight */
 .feature-card::after,
 .product-card::after,
 .case-card::after,
@@ -670,8 +682,9 @@ section.section[style*="background: #fff"] > * {
   inset: 0;
   background: radial-gradient(
     480px circle at var(--mouse-x, 50%) var(--mouse-y, -200px),
-    rgba(245, 158, 11, 0.14),
-    transparent 45%
+    rgba(14, 165, 233, 0.13),
+    rgba(245, 158, 11, 0.08) 38%,
+    transparent 55%
   );
   opacity: 0;
   transition: opacity 0.35s ease;
@@ -696,7 +709,7 @@ section.section[style*="background: #fff"] > * {
   opacity: 1;
 }
 
-/* Top brushed-gold architectural accent bar */
+/* Top architectural gold-to-cyan precision accent bar */
 .feature-card::before,
 .product-card::before,
 .case-card::before {
@@ -706,7 +719,7 @@ section.section[style*="background: #fff"] > * {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, #f59e0b, #fde68a, #d97706, transparent);
+  background: linear-gradient(90deg, transparent, #f59e0b 32%, #38bdf8 68%, transparent);
   opacity: 0;
   transition: opacity 0.35s ease;
   z-index: 2;
@@ -769,15 +782,16 @@ section.section[style*="background: #fff"] > * {
 .product-image, .case-card .product-image {
   height: 200px;
   background:
-    radial-gradient(circle at 30% 30%, rgba(245, 158, 11, 0.2), transparent 60%),
-    linear-gradient(135deg, #1c1917 0%, #292524 100%) !important;
+    radial-gradient(circle at 25% 28%, rgba(245, 158, 11, 0.18), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.20), transparent 55%),
+    linear-gradient(135deg, #0b1120 0%, #172542 100%) !important;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fde68a !important;
   font-size: 3rem;
   overflow: hidden;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.18);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
 }
 
 .product-info, .case-card .product-info {
@@ -1225,12 +1239,12 @@ td .status-offline, .stat-card .status-offline {
 }
 
 .sidebar {
-  background: linear-gradient(180deg, #141210 0%, #0c0a09 100%);
-  color: #fafaf9;
+  background: linear-gradient(180deg, #0f172a 0%, #070d1b 100%);
+  color: #f8fafc;
   padding: 1.75rem 1.35rem;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid rgba(245, 158, 11, 0.16);
+  border-right: 1px solid rgba(56, 189, 248, 0.18);
 }
 
 .sidebar-brand {
@@ -1542,10 +1556,12 @@ tr:hover td { background: rgba(245, 158, 11, 0.04); }
 
 /* ===== Footer ===== */
 footer {
-  background: linear-gradient(180deg, #141210 0%, #090807 100%);
-  color: #d6d3d1;
+  background:
+    radial-gradient(circle at 85% 0%, rgba(14, 165, 233, 0.12), transparent 45%),
+    linear-gradient(180deg, #0f172a 0%, #060b16 100%);
+  color: #cbd5e1;
   padding: 4.5rem 2rem 2rem;
-  border-top: 1px solid rgba(245, 158, 11, 0.2);
+  border-top: 1px solid rgba(56, 189, 248, 0.22);
 }
 
 .footer-grid {
@@ -1594,6 +1610,9 @@ footer {
 .particle-canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
   z-index: 1;
   pointer-events: none;
 }
@@ -1614,12 +1633,12 @@ footer {
 .reveal-delay-3 { transition-delay: 0.24s; }
 
 .gradient-text {
-  background: linear-gradient(95deg, #ffffff 0%, #fde68a 32%, #f59e0b 65%, #ffffff 100%);
+  background: linear-gradient(95deg, #ffffff 0%, #fde68a 30%, #38bdf8 66%, #ffffff 100%);
   background-size: 220% auto;
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: gradientMove 5s ease-in-out infinite;
+  animation: gradientMove 6s ease-in-out infinite;
 }
 
 @keyframes gradientMove {
@@ -1663,8 +1682,8 @@ footer {
 
 /* Marquee Showcase Strip */
 .architectural-marquee {
-  background: #141210;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.18);
+  background: #0d1629;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
   padding: 1.1rem 0;
   overflow: hidden;
   white-space: nowrap;
@@ -1681,7 +1700,7 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  color: #a8a29e;
+  color: #94a3b8;
   font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -1689,7 +1708,7 @@ footer {
 }
 
 .marquee-item span {
-  color: #fbbf24;
+  color: #38bdf8;
 }
 
 @keyframes marqueeScroll {
@@ -1793,17 +1812,18 @@ textarea:focus-visible,
   gap: 0.4rem;
   padding: 0.32rem 0.78rem !important;
   border-radius: 999px;
-  background: rgba(245, 158, 11, 0.13);
-  border: 1px solid rgba(245, 158, 11, 0.42);
-  color: var(--accent) !important;
+  background: rgba(14, 165, 233, 0.13);
+  border: 1px solid rgba(14, 165, 233, 0.42);
+  color: #0284c7 !important;
   font-weight: 700 !important;
   font-size: 0.84rem !important;
   white-space: nowrap;
 }
 
 .dark-theme .nav-link-3d {
-  color: #fde68a !important;
-  background: rgba(245, 158, 11, 0.16);
+  color: #7dd3fc !important;
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.42);
 }
 
 .nav-link-3d::after {
@@ -1811,11 +1831,11 @@ textarea:focus-visible,
 }
 
 .nav-link-3d:hover {
-  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-  color: #0c0a09 !important;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  color: #060b16 !important;
   border-color: transparent;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.38);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.42);
 }
 
 .nav-3d-dot {
@@ -1829,14 +1849,14 @@ textarea:focus-visible,
 
 .flagship-3d-showcase {
   background:
-    radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.22), transparent 48%),
-    radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.14), transparent 52%),
-    linear-gradient(145deg, #0c0a09 0%, #171412 55%, #0f1420 100%);
-  border: 1.5px solid rgba(245, 158, 11, 0.38);
+    radial-gradient(circle at 14% 16%, rgba(245, 158, 11, 0.19), transparent 46%),
+    radial-gradient(circle at 86% 82%, rgba(14, 165, 233, 0.22), transparent 52%),
+    linear-gradient(145deg, #070d1b 0%, #0f172a 55%, #13223a 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
   border-radius: 28px;
   padding: 3rem 2.5rem;
-  color: #fafaf9;
-  box-shadow: 0 32px 75px -15px rgba(12, 10, 9, 0.65), 0 0 45px -10px rgba(245, 158, 11, 0.2);
+  color: #f8fafc;
+  box-shadow: 0 32px 75px -15px rgba(2, 6, 23, 0.68), 0 0 45px -10px rgba(14, 165, 233, 0.22);
   position: relative;
   overflow: hidden;
 }
@@ -1882,10 +1902,10 @@ textarea:focus-visible,
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1.1rem;
-  background: rgba(12, 10, 9, 0.88);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(7, 13, 27, 0.90);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
   font-size: 0.78rem;
-  color: #d6d3d1;
+  color: #cbd5e1;
 }
 
 .flagship-stage-preview {
@@ -1986,14 +2006,14 @@ html[dir="rtl"] .footer-col a:hover {
 /* ===== Services Interactive 3D Smart Home Requirements Planner ===== */
 .planner-3d-shell {
   background:
-    radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.2), transparent 46%),
-    radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.14), transparent 50%),
-    linear-gradient(150deg, #0b0908 0%, #161311 55%, #0d1320 100%);
-  border: 1.5px solid rgba(245, 158, 11, 0.36);
+    radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.17), transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(14, 165, 233, 0.22), transparent 52%),
+    linear-gradient(150deg, #070d1b 0%, #0b1120 52%, #132038 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.36);
   border-radius: 26px;
   padding: 2rem;
-  color: #fafaf9;
-  box-shadow: 0 32px 75px -16px rgba(12, 10, 9, 0.65), 0 0 40px -10px rgba(245, 158, 11, 0.18);
+  color: #f8fafc;
+  box-shadow: 0 32px 75px -16px rgba(2, 6, 23, 0.7), 0 0 42px -10px rgba(14, 165, 233, 0.22);
 }
 
 .planner-grid {
@@ -2017,8 +2037,8 @@ html[dir="rtl"] .footer-col a:hover {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 0.35rem;
-  background: rgba(12, 10, 9, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(7, 13, 27, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.16);
   border-radius: 12px;
   padding: 0.3rem;
 }
@@ -2188,8 +2208,8 @@ html[dir="rtl"] .footer-col a:hover {
   align-items: center;
   gap: 0.45rem;
   padding: 0.65rem 1rem;
-  background: rgba(16, 14, 12, 0.94);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(11, 17, 32, 0.95);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
 }
 
 .planner-scenes-label {
@@ -2484,8 +2504,8 @@ html[dir="rtl"] .footer-col a:hover {
 }
 
 .planner-slider-box {
-  background: rgba(12, 10, 9, 0.55);
-  border: 1px solid rgba(253, 230, 138, 0.16);
+  background: rgba(7, 13, 27, 0.62);
+  border: 1px solid rgba(56, 189, 248, 0.18);
   border-radius: 14px;
   padding: 0.9rem 1rem;
 }
@@ -2590,8 +2610,8 @@ html[dir="rtl"] .footer-col a:hover {
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.75rem 1rem;
-  background: rgba(12, 10, 9, 0.92);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(7, 13, 27, 0.94);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
 }
 
 .planner-toolbar-group {
@@ -2666,9 +2686,9 @@ html[dir="rtl"] .footer-col a:hover {
 .planner-canvas-tip {
   padding: 0.55rem 1rem;
   font-size: 0.76rem;
-  color: #a8a29e;
-  background: rgba(12, 10, 9, 0.88);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  background: rgba(7, 13, 27, 0.92);
+  border-top: 1px solid rgba(56, 189, 248, 0.14);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -2676,8 +2696,8 @@ html[dir="rtl"] .footer-col a:hover {
 }
 
 .planner-bom-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(253, 230, 138, 0.22);
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.24);
   border-radius: 18px;
   padding: 1.35rem 1.5rem;
 }
@@ -2690,8 +2710,8 @@ html[dir="rtl"] .footer-col a:hover {
 }
 
 .bom-item {
-  background: rgba(12, 10, 9, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(7, 13, 27, 0.62);
+  border: 1px solid rgba(56, 189, 248, 0.14);
   border-radius: 12px;
   padding: 0.75rem 0.9rem;
   display: flex;

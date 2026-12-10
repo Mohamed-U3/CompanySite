@@ -33,28 +33,31 @@ if (!window.__u3WowModuleLoaded) {
     const ctx = canvas.getContext("2d");
     let width, height;
     let particles = [];
-    const particleCount = 68;
+    const particleCount = 92;
     const mouse = { x: null, y: null };
-    const radius = 160;
+    const radius = 210;
 
     function resize() {
-      width = canvas.width = canvas.offsetWidth || window.innerWidth;
-      height = canvas.height = canvas.offsetHeight || window.innerHeight;
+      const parent = canvas.parentElement;
+      width = canvas.width = (parent && parent.clientWidth) || canvas.offsetWidth || window.innerWidth;
+      height = canvas.height = (parent && parent.clientHeight) || canvas.offsetHeight || window.innerHeight;
       initParticles();
     }
 
     function initParticles() {
       particles = [];
       for (let i = 0; i < particleCount; i++) {
-        const warmTone = Math.random() > 0.35 ? "251, 191, 36" : "253, 230, 138";
+        // Dual Architectural Warmth (Gold) + Precision Tech (Cyan) mesh constellation
+        const pick = Math.random();
+        const tone = pick > 0.5 ? "56, 189, 248" : (pick > 0.2 ? "251, 191, 36" : "253, 230, 138");
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.42,
-          vy: (Math.random() - 0.5) * 0.42,
-          size: Math.random() * 2.3 + 0.8,
-          opacity: Math.random() * 0.55 + 0.15,
-          rgb: warmTone,
+          vx: (Math.random() - 0.5) * 0.48,
+          vy: (Math.random() - 0.5) * 0.48,
+          size: Math.random() * 4.2 + 2.0,
+          opacity: Math.random() * 0.55 + 0.30,
+          rgb: tone,
         });
       }
     }
@@ -75,8 +78,8 @@ if (!window.__u3WowModuleLoaded) {
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < radius && dist > 0) {
             const force = (radius - dist) / radius;
-            p.x -= (dx / dist) * force * 1.6;
-            p.y -= (dy / dist) * force * 1.6;
+            p.x -= (dx / dist) * force * 2.0;
+            p.y -= (dy / dist) * force * 2.0;
           }
         }
 
@@ -86,15 +89,21 @@ if (!window.__u3WowModuleLoaded) {
           const dy = p.y - p2.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
 
-          if (dist < 130) {
+          if (dist < 175) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(245, 158, 11, ${(1 - dist / 130) * 0.16})`;
-            ctx.lineWidth = 0.6;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 175) * 0.26})`;
+            ctx.lineWidth = 1.05;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
           }
         }
+
+        // Soft luminous outer halo + crisp node core
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.rgb}, ${p.opacity * 0.20})`;
+        ctx.fill();
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
